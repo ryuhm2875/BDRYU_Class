@@ -292,7 +292,7 @@ const FB_CFG = {
 };
 const FB_VER = '10.12.2';
 const DEFAULT_TITLE = 'English Book Report and Poetry Showcase';
-const STALE_MS = 6 * 60 * 60 * 1000;
+const STALE_MS = 30 * 24 * 60 * 60 * 1000;   // 30일 동안 쓰지 않은 방 번호만 다시 씀
 
 const qs = new URLSearchParams(location.search);
 const JOIN = (qs.get('join') || '').replace(/\D/g, '');
@@ -480,6 +480,22 @@ function countVotes(list = ballots()) { const c = {}; list.forEach(([, v]) => v.
 async function publishMeta() {
   if (!S.code || !DB.api) return;
   await DB.api.update(roomPath(S.code) + '/meta', { title: S.title, phase: S.phase === 'reveal' || S.phase === 'done' ? 'closed' : S.phase, cands: S.cands, ts: DB.now() }).catch(() => {});
+  await saveHost();
+}
+/* 선생님 설정을 서버에도 저장 → 다른 PC에서 방 번호 + 비밀번호로 불러오기 */
+async function saveHost() {
+  if (!S.code || !DB.api || !S.pinHash) return;
+  await DB.api.set(roomPath(S.code) + '/host', { pin: S.pinHash, title: S.title, votersText: S.votersText, candsText: S.candsText, voters: S.voters, cands: S.cands, phase: S.phase === 'setup' ? 'lobby' : S.phase, hidden: !!S.hidden, ts: DB.now() }).catch(() => {});
+}
+async function pinHash(pin) {
+  const d = new TextEncoder().encode('showcase-vote:' + pin);
+  if (crypto.subtle) { const h = await crypto.subtle.digest('SHA-256', d); return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join(''); }
+  let h = 5381; d.forEach(b => { h = ((h << 5) + h + b) >>> 0; }); return 'd' + h.toString(16);
+}
+async function prefetch() {
+  if (!S.code || !DB.api) return;
+  const [j, v] = await Promise.all([DB.api.get(roomPath(S.code) + '/joined').catch(() => null), DB.api.get(roomPath(S.code) + '/votes').catch(() => null)]);
+  J = j || {}; V = v || {};
 }
 function subscribe() {
   unsub.forEach(f => f()); unsub = [];
@@ -497,11 +513,12 @@ function teacherMain() {
   document.body.innerHTML = '<div id="app"></div><div id="stage" hidden></div>';
   const fit = () => { const st = $('#stage'); const s = Math.min(innerWidth / 1280, innerHeight / 720); st.style.transform = `translate(-50%,-50%) scale(${s})`; };
   addEventListener('resize', fit); fit();
-  DB.init().then(() => { DB.onConn(v => document.querySelectorAll('.net').forEach(e => e.classList.toggle('on', v))); if (S.code && S.phase !== 'setup') subscribe(); go(); })
+  DB.init().then(async () => { DB.onConn(v => document.querySelectorAll('.net').forEach(e => e.classList.toggle('on', v))); if (S.code && S.phase !== 'setup') { await prefetch(); subscribe(); } go(); })
     .catch(() => { go(); modal('인터넷 연결을 확인해 주세요', 'Firebase에 연결하지 못했어요. 학교 와이파이를 확인한 뒤 새로고침해 주세요.', [{ label: '확인', cls: 'blurple' }]); });
 }
 function go() {
   saveT();
+  if (S.code && S.phase !== 'setup') saveHost();
   const ph = S.phase, st = $('#stage'), app = $('#app');
   if (ph === 'setup') { st.hidden = true; app.hidden = false; built = 'setup'; return buildSetup(); }
   app.hidden = true; st.hidden = false; app.innerHTML = '';
@@ -540,9 +557,19 @@ function buildSetup() {
         <textarea id="ct" placeholder="이서준&#10;정예린">${esc(S.candsText)}</textarea>
         <div class="meta"><span id="cn">0명</span><button class="linkbtn" id="copy" type="button">투표자 명단 그대로 가져오기</button></div></div>
     </div>
+    <div class="field"><label for="pin"><small>TEACHER PIN</small>선생님 비밀번호</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="20" autocomplete="new-password" placeholder="${S.pinHash ? '비워 두면 지금 비밀번호 그대로' : '숫자 4자리 이상'}">
+      <div class="meta"><span>다른 PC에서 이 방을 불러올 때 써요. 큰 화면에는 나오지 않아요.</span></div></div>
     <div class="row2"><span class="err" id="err"></span>
       ${has ? `<button class="btn ghost" id="newroom" type="button">새 방으로 만들기</button>` : ''}
       <button class="btn green" id="save" type="button">${has ? `방 ${S.code}으로 돌아가기 →` : '방 만들기 CREATE →'}</button></div>
+    <div class="field" style="margin-top:18px"><label><small>LOAD ROOM</small>다른 PC에서 만든 방 불러오기</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="lcode" inputmode="numeric" maxlength="4" placeholder="방 번호 4자리" aria-label="방 번호" style="flex:1 1 140px">
+        <input id="lpin" type="password" inputmode="numeric" maxlength="20" placeholder="선생님 비밀번호" aria-label="선생님 비밀번호" autocomplete="current-password" style="flex:1 1 160px">
+        <button class="btn blurple sm" id="load" type="button" style="height:58px">불러오기 LOAD</button>
+      </div>
+      <span class="err" id="lerr"></span></div>
   </div></div>`;
   const vt = $('#vt'), ct = $('#ct');
   const cnt = () => { $('#vn').textContent = parseList(vt.value).length + '명'; $('#cn').textContent = parseList(ct.value).length + '명'; };
@@ -554,6 +581,10 @@ function buildSetup() {
     S.title = norm($('#ttl').value) ? $('#ttl').value.trim().slice(0, 60) : DEFAULT_TITLE;
     S.votersText = vt.value; S.candsText = ct.value; S.voters = voters; S.cands = cands; S.hidden = false;
     if (!DB.api) { $('#err').textContent = '인터넷에 연결되지 않았어요. 새로고침해 주세요.'; return; }
+    const pin = $('#pin').value.trim();
+    if (pin && pin.length < 4) { $('#err').textContent = '비밀번호는 4자리 이상으로 정해 주세요.'; return; }
+    if (!pin && !S.pinHash) { $('#err').textContent = '선생님 비밀번호를 정해 주세요. 다른 PC에서 불러올 때 필요해요.'; $('#pin').focus(); return; }
+    if (pin) S.pinHash = await pinHash(pin);
     if (fresh || !S.code) {
       $('#save').disabled = true;
       let code = null;
@@ -569,6 +600,21 @@ function buildSetup() {
     S.phase = 'lobby'; await publishMeta(); subscribe(); go();
   };
   $('#save').onclick = () => save(false);
+  $('#load').onclick = async () => {
+    const code = $('#lcode').value.replace(/\D/g, ''), pin = $('#lpin').value.trim(), err = $('#lerr');
+    if (code.length !== 4) { err.textContent = '방 번호 4자리를 적어 주세요.'; return; }
+    if (!pin) { err.textContent = '선생님 비밀번호를 적어 주세요.'; return; }
+    if (!DB.api) { err.textContent = '인터넷에 연결되지 않았어요.'; return; }
+    err.textContent = '찾는 중…'; $('#load').disabled = true;
+    const h = await DB.api.get(roomPath(code) + '/host').catch(() => null);
+    $('#load').disabled = false;
+    if (!h) { err.textContent = '그 번호의 방이 없어요. 번호를 다시 확인해 주세요.'; return; }
+    const ph = await pinHash(pin);
+    if (h.pin !== ph) { err.textContent = '비밀번호가 맞지 않아요.'; return; }
+    unsub.forEach(f => f()); unsub = [];
+    S = { title: h.title || DEFAULT_TITLE, votersText: h.votersText || '', candsText: h.candsText || '', voters: h.voters || [], cands: h.cands || [], code, phase: h.phase || 'lobby', hidden: !!h.hidden, pinHash: ph };
+    await prefetch(); subscribe(); go();
+  };
   const nr = $('#newroom'); if (nr) nr.onclick = () => modal('새 방을 만들까요?', `지금 방(${S.code})의 접속 기록과 표는 그대로 두고, 새 방 번호로 처음부터 시작해요.`, [{ label: '취소' }, { label: '새 방 만들기', cls: 'green', fn: () => save(true) }]);
 }
 
@@ -650,7 +696,7 @@ function buildLive() {
     <div class="ticker"><span class="k">속보</span><div class="m"><span id="tk"></span></div></div></div>`;
   wireTools(st);
   ui.board = Board($('#board'), S.cands);
-  $('#hide').onclick = () => { S.hidden = !S.hidden; saveT(); applyHidden(true); };
+  $('#hide').onclick = () => { S.hidden = !S.hidden; saveT(); saveHost(); applyHidden(true); };
   $('#close').onclick = () => modal('투표를 마감할까요?', `지금까지 ${ballots().length}명이 투표했어요. 마감하면 학생들은 더 이상 투표할 수 없어요.`, [{ label: '취소' }, { label: '투표 마감', cls: 'magenta', fn: async () => { S.phase = 'closed'; await publishMeta(); go(); } }]);
   applyHidden(false); updateLive(false); setTicker();
 }

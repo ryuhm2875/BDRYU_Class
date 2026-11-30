@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>쇼케이스 투표 · Showcase Vote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* =====================================================================
+   쇼케이스 투표 · 디자인: Discord 느낌 (짙은 남색 + 블러플·초록·자홍)
+   ===================================================================== */
+:root{
+  --bg:#0a0d3a; --raised:#1e2353; --deep:#05072a; --onyx:#23272a;
+  --blurple:#5865f2; --green:#35ed7e; --magenta:#ec48bd; --cyan:#00b0f4;
+  --muted:#b9bdf2; --dim:#8a90c8; --line:#3b4290;
+  --sans:Inter,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  --kr:"Noto Sans KR",Inter,-apple-system,"Apple SD Gothic Neo",sans-serif;
+}
+*{box-sizing:border-box;word-break:keep-all}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:none;color:inherit}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+/* 공통 움직임 */
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,-40px) scale(1.2)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes blink{50%{opacity:.2}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(53,237,126,.6)}50%{box-shadow:0 0 32px 8px rgba(53,237,126,.5)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes breathe{50%{opacity:.45}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes lead{0%,100%{box-shadow:0 0 30px rgba(236,72,189,.35)}50%{box-shadow:0 0 70px rgba(236,72,189,.7)}}
+@keyframes rise{0%{background:rgba(88,101,242,.6)}100%{background:rgba(10,13,58,.5)}}
+@keyframes hit{0%{background:rgba(53,237,126,.45)}100%{background:rgba(10,13,58,.5)}}
+@keyframes plus{0%{transform:translateY(8px);opacity:0}20%{transform:translateY(0);opacity:1}75%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
+@keyframes up{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes flip{0%{transform:perspective(900px) rotateY(90deg) rotate(-2deg) scale(.9)}100%{transform:perspective(900px) rotateY(0) rotate(-2deg) scale(1)}}
+@keyframes slam{0%{transform:scale(3.2) rotate(-12deg);opacity:0}55%{transform:scale(.9) rotate(-12deg);opacity:1}70%{transform:scale(1.04) rotate(-12deg)}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+@keyframes fall{0%{transform:translate3d(0,-40px,0) rotate(0)}100%{transform:translate3d(var(--dx),var(--fy,780px),0) rotate(var(--rot))}}
+@keyframes bannerIn{0%{transform:translate(-50%,-50%) scale(.3) rotate(-6deg);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1) rotate(-3deg);opacity:1}25%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}85%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3) rotate(-3deg)}}
+@keyframes curtain{0%{transform:translateY(-100%)}100%{transform:translateY(0)}}
+@keyframes qmark{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.1)}}
+@keyframes spotIn{0%{opacity:0;transform:scale(.4) translateY(40px)}60%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes rays{100%{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes ripple{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.55);opacity:0}}
+@keyframes caretB{50%{opacity:0}}
+@keyframes dots{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+@keyframes podium{0%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+.blob{position:absolute;border-radius:9999px;filter:blur(120px);pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:6px 14px;border-radius:50px}
+.live{background:var(--magenta)}
+.live i{width:8px;height:8px;border-radius:9999px;background:#fff;animation:blink 1.2s infinite}
+.btn{height:56px;padding:0 28px;border-radius:12px;font-family:var(--kr);font-weight:900;font-size:19px;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s, filter .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.green{background:var(--green);color:#000}
+.btn.blurple{background:var(--blurple);color:#fff}
+.btn.white{background:#fff;color:#000}
+.btn.magenta{background:var(--magenta);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:700}
+.btn.sm{height:46px;padding:0 18px;font-size:16px}
+.btn.glow{animation:glow 1.8s ease-in-out infinite}
+.btn:disabled{background:var(--raised)!important;color:var(--dim)!important;animation:none!important;border:none}
+.en{font-family:Inter,sans-serif;font-weight:800;letter-spacing:.5px}
+
+/* =========================== 선생님: 무대 =========================== */
+#stage{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;overflow:hidden;background:var(--bg)}
+.view{position:absolute;inset:0;display:flex;flex-direction:column}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;padding:20px 32px 0;height:64px;flex-shrink:0}
+.top .l{display:flex;align-items:center;gap:14px}
+.top .t{font-family:var(--kr);font-weight:900;font-size:24px}
+.top .r{display:flex;align-items:center;gap:22px;font-size:15px;font-weight:700;color:var(--muted)}
+.net{width:10px;height:10px;border-radius:9999px;background:var(--dim);display:inline-block}
+.net.on{background:var(--green);box-shadow:0 0 10px var(--green)}
+.tool{background:rgba(255,255,255,.08);color:var(--muted);font-size:13px;font-weight:700;padding:6px 12px;border-radius:50px}
+.tool:hover{color:#fff;background:rgba(255,255,255,.16)}
+.body{position:relative;display:flex;gap:24px;padding:18px 32px 24px;flex-grow:1;min-height:0}
+.card{background:rgba(30,35,83,.85);border-radius:16px}
+.grad{background:linear-gradient(160deg,var(--magenta),#8b3fd9 70%,var(--blurple));border-radius:40px}
+
+/* 대기실 */
+.qrside{width:360px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 24px;box-shadow:0 3px 68px rgba(236,72,189,.35);flex-shrink:0}
+.showtitle{font-weight:800;font-size:30px;line-height:1.02;text-align:center;text-transform:uppercase}
+.showtitle b{color:var(--green);font-weight:800}
+.qrbox{width:224px;height:224px;background:#fff;border-radius:24px;padding:12px;animation:floaty 3s ease-in-out infinite;box-shadow:0 12px 40px rgba(10,13,58,.45)}
+.qrbox svg{width:100%;height:100%;display:block}
+.qrside p{margin:0;font-size:18px;font-weight:700;text-align:center;line-height:1.45}
+.code{background:rgba(10,13,58,.55);font-weight:700;font-size:15px;padding:8px 18px;border-radius:50px}
+.code b{font-weight:800;font-size:22px;color:var(--green);letter-spacing:2px}
+.url{font-size:12px;color:rgba(255,255,255,.75);word-break:break-all;text-align:center}
+.roster{flex-grow:1;display:flex;flex-direction:column;gap:14px;padding:22px 26px;min-width:0}
+.rhead{display:flex;align-items:flex-end;justify-content:space-between}
+.rhead h2{margin:0;font-family:var(--kr);font-weight:900;font-size:30px}
+.rhead h2 small{display:block;font-family:Inter;font-size:13px;font-weight:800;color:var(--cyan);letter-spacing:2px;margin-bottom:4px}
+.cnt{font-weight:700;font-size:20px;color:var(--muted)}
+.cnt b{font-weight:800;font-size:52px;line-height:1;color:var(--green)}
+.prog{height:14px;background:var(--bg);border-radius:9999px;overflow:hidden;flex-shrink:0}
+.prog div{height:100%;border-radius:9999px;background:linear-gradient(90deg,var(--blurple),var(--green),var(--blurple));background-size:200% 100%;animation:shimmer 2.5s linear infinite;transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
+.chips{display:grid;gap:10px;align-content:start;flex-grow:1;min-height:0}
+.chip{position:relative;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;font-family:var(--kr);font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+.chip .d{width:10px;height:10px;border-radius:9999px;flex-shrink:0;background:var(--line)}
+.chip.off{border:2px dashed rgba(88,101,242,.55);color:var(--dim);background:transparent;animation:breathe 2.4s ease-in-out infinite}
+.chip.on{background:var(--blurple);color:#fff;box-shadow:0 6px 20px rgba(88,101,242,.45)}
+.chip.on .d{background:var(--green);box-shadow:0 0 10px var(--green)}
+.chip.pop{animation:pop .5s both}
+.chip.extra{background:#3a2f9a}
+.chip .tag{margin-left:auto;font-size:11px;font-weight:800;background:var(--magenta);border-radius:50px;padding:2px 8px}
+.hint{margin:0;font-size:14px;color:var(--muted)}
+.actions{display:flex;justify-content:flex-end;gap:12px;flex-shrink:0}
+
+/* 개표 보드 */
+.boardwrap{flex-grow:1;position:relative;padding:16px;min-width:0;overflow:hidden}
+.board{position:relative;height:100%}
+.row{position:absolute;left:0;right:0;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:14px;background:rgba(10,13,58,.5);transition:top .8s cubic-bezier(.3,1.3,.4,1);height:var(--rh)}
+.row .rk{width:calc(var(--rh)*.68);height:calc(var(--rh)*.68);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:calc(var(--rh)*.34);background:var(--raised);color:var(--muted);transition:background .4s}
+.row .nm{width:120px;font-family:var(--kr);font-weight:900;font-size:calc(var(--rh)*.36);flex-shrink:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.row .tr{display:block;flex-grow:1;height:calc(var(--rh)*.48);background:var(--bg);border-radius:9999px;overflow:hidden}
+.row .bar{height:100%;width:0;border-radius:9999px;background:var(--line);transition:width .9s cubic-bezier(.2,.9,.3,1.15),background .4s}
+.row .ct{width:70px;text-align:right;font-weight:800;font-size:calc(var(--rh)*.44)}
+.row .pc{width:62px;text-align:right;font-size:calc(var(--rh)*.26);font-weight:500;color:var(--muted)}
+.row .mv{width:52px;text-align:center;font-size:13px;font-weight:800;padding:4px 0;border-radius:50px;flex-shrink:0}
+.row .mv.up{background:var(--green);color:#000;animation:up 1s ease-in-out infinite}
+.row .mv.dn{background:var(--magenta);color:#fff}
+.row .mv.new{background:var(--cyan);color:#000;animation:up 1s ease-in-out infinite}
+.row.zero{opacity:.55}
+.row.lead{background:rgba(53,237,126,.12)}
+.row.r1 .rk{background:var(--green);color:#000;box-shadow:0 0 18px rgba(53,237,126,.7)}
+.row.r1 .bar{background:linear-gradient(90deg,#35ed7e,#9dffc4)}
+.row.r2 .rk{background:var(--blurple);color:#fff}
+.row.r2 .bar{background:linear-gradient(90deg,#5865f2,#8f99ff)}
+.row.r3 .rk{background:var(--magenta);color:#fff}
+.row.r3 .bar{background:linear-gradient(90deg,#ec48bd,#ff8fdc)}
+.row.rise{animation:rise 1.6s ease-out}
+.row.hit{animation:hit 1.4s ease-out}
+.row .plus{position:absolute;right:130px;top:0;font-weight:800;font-size:calc(var(--rh)*.4);color:var(--green);animation:plus 1.3s ease-out forwards;pointer-events:none}
+
+.side{width:300px;display:flex;flex-direction:column;gap:14px;flex-shrink:0}
+.leadcard{padding:22px 26px;display:flex;flex-direction:column;gap:4px;animation:lead 2.4s ease-in-out infinite}
+.leadcard .k{align-self:flex-start;background:#000;font-size:13px;font-weight:800;padding:4px 12px;border-radius:50px;letter-spacing:1px}
+.leadcard .n{font-family:var(--kr);font-weight:900;font-size:52px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leadcard .n.many{font-size:30px;white-space:normal;line-height:1.3}
+.leadcard .v{font-size:20px;font-weight:700}
+.leadcard .g{font-size:15px;font-weight:500;opacity:.92}
+.info{padding:16px 18px;font-size:15px;line-height:1.7;color:var(--muted)}
+.info b{color:#fff}
+.ctrl{margin-top:auto;background:var(--onyx);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ctrl span{font-size:12px;font-weight:700;color:var(--dim);letter-spacing:1px}
+.ctrl div{display:flex;gap:8px}
+.ctrl .btn{flex:1 1 0;padding:0 10px}
+
+.ticker{display:flex;align-items:center;height:56px;background:var(--blurple);overflow:hidden;flex-shrink:0}
+.ticker .k{position:relative;z-index:1;height:100%;display:flex;align-items:center;padding:0 22px;background:#000;font-family:var(--kr);font-weight:900;font-size:21px;flex-shrink:0}
+.ticker .m{flex-grow:1;overflow:hidden;white-space:nowrap}
+.ticker .m span{display:inline-block;font-family:var(--kr);font-size:20px;font-weight:700;padding-left:40px;animation:marquee var(--dur,20s) linear infinite}
+
+.curtain{position:absolute;inset:0;z-index:5;border-radius:16px;background:repeating-linear-gradient(135deg,#1e2353 0 24px,#232a66 24px 48px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:curtain .7s cubic-bezier(.3,1.3,.4,1)}
+.curtain .q{font-weight:800;font-size:120px;line-height:1;color:var(--magenta);text-shadow:0 0 40px rgba(236,72,189,.7);animation:qmark 2s ease-in-out infinite}
+.curtain .s{font-family:var(--kr);font-weight:900;font-size:30px}
+.curtain .e{font-size:14px;font-weight:800;color:var(--cyan);letter-spacing:3px}
+
+.banner{position:absolute;left:50%;top:46%;z-index:20;padding:22px 48px;border-radius:24px;background:var(--green);color:#000;text-align:center;box-shadow:0 0 80px rgba(53,237,126,.7);animation:bannerIn 2.6s ease-out forwards;pointer-events:none}
+.banner .e{font-weight:800;font-size:22px;letter-spacing:3px}
+.banner .k{font-family:var(--kr);font-weight:900;font-size:56px;line-height:1.15}
+
+/* 마감·최종 */
+.center{flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;position:relative}
+.big{font-family:var(--kr);font-weight:900;font-size:64px;line-height:1.1}
+.big small{display:block;font-family:Inter;font-weight:800;font-size:20px;letter-spacing:4px;color:var(--cyan);margin-bottom:8px}
+.sub{font-size:20px;color:var(--muted)}
+.sub b{color:var(--green);font-size:30px}
+.ballotside{width:340px;display:flex;flex-direction:column;gap:16px;padding:22px;flex-shrink:0}
+.ballot{background:#fff;color:var(--bg);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 14px 40px rgba(0,0,0,.4);transform:rotate(-2deg);min-height:176px}
+.ballot.flip{animation:flip .7s cubic-bezier(.2,.9,.3,1.3)}
+.ballot .no{font-size:13px;font-weight:800;color:var(--blurple);letter-spacing:1px}
+.ballot .p{display:flex;align-items:center;gap:12px;font-family:var(--kr);font-size:30px;font-weight:900}
+.ballot .p i{width:28px;height:28px;border-radius:9999px;flex-shrink:0}
+.ballot.blank{background:rgba(255,255,255,.06);color:var(--dim);box-shadow:none;border:2px dashed var(--line);align-items:center;justify-content:center;font-family:var(--kr);font-weight:700}
+.rcount{font-size:15px;font-weight:700;color:var(--muted)}
+.rcount b{font-weight:800;font-size:40px;color:var(--green)}
+
+.spot{position:absolute;inset:0;z-index:30;background:rgba(5,7,42,.92);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden}
+.spot .ray{position:absolute;left:50%;top:50%;width:1600px;height:1600px;background:repeating-conic-gradient(rgba(88,101,242,.16) 0 10deg,transparent 10deg 20deg);transform:translate(-50%,-50%);animation:rays 30s linear infinite;pointer-events:none}
+.spot .place{position:relative;font-weight:800;font-size:30px;letter-spacing:6px;animation:spotIn .6s both}
+.spot .names{position:relative;display:flex;gap:28px;flex-wrap:wrap;justify-content:center;max-width:1100px}
+.spot .names div{font-family:var(--kr);font-weight:900;font-size:110px;line-height:1.1;animation:spotIn .8s .25s both;text-shadow:0 0 50px rgba(88,101,242,.8)}
+.spot .names.many div{font-size:72px}
+.spot .vv{position:relative;font-size:26px;font-weight:700;color:var(--muted);animation:spotIn .6s .5s both}
+.spot .stamp{position:relative;margin-top:6px;border:6px solid var(--green);color:var(--green);border-radius:18px;padding:6px 26px;font-family:var(--kr);font-weight:900;font-size:52px;background:rgba(10,13,58,.6);opacity:0;animation:slam .7s 1.1s cubic-bezier(.3,1.4,.5,1) forwards}
+.spot .go{position:absolute;right:32px;bottom:28px}
+.p1 .names div{color:var(--green);text-shadow:0 0 60px rgba(53,237,126,.8)}
+.p2 .names div{color:#fff}
+.p3 .names div{color:#ff8fdc}
+
+.podiums{display:flex;align-items:flex-end;justify-content:center;gap:22px;height:400px}
+.pod{width:250px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pod .who{font-family:var(--kr);font-weight:900;font-size:30px;text-align:center;line-height:1.25;animation:spotIn .6s both}
+.pod .who small{display:block;font-family:Inter;font-size:16px;color:var(--muted);font-weight:700}
+.pod .blk{width:100%;border-radius:20px 20px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:16px;font-weight:800;font-size:56px;transform-origin:bottom;animation:podium .8s cubic-bezier(.2,.9,.3,1.2) both}
+.others{font-size:16px;color:var(--muted);max-width:1100px;line-height:1.7}
+
+#confetti{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#confetti i{position:absolute;top:0;width:10px;height:16px;border-radius:2px;animation:fall var(--t) cubic-bezier(.3,.6,.6,1) var(--d) forwards}
+
+/* 선생님: 설정 화면 (일반 페이지) */
+.setup{min-height:100%;padding:40px 20px 80px;position:relative;overflow:hidden}
+.setup .in{position:relative;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.setup h1{margin:0;font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;text-transform:uppercase}
+.setup h1 b{color:var(--green);font-weight:800}
+.setup .lead{margin:0;color:var(--muted);font-size:17px;line-height:1.6}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:720px){.fields{grid-template-columns:minmax(0,1fr)}}
+.field{background:rgba(30,35,83,.85);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.field label{font-family:var(--kr);font-weight:900;font-size:20px}
+.field label small{display:block;font-family:Inter;font-size:12px;font-weight:800;letter-spacing:2px;color:var(--cyan);margin-bottom:2px}
+.field textarea,.field input{width:100%;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:#fff;font:500 17px/1.6 var(--kr);padding:12px 14px}
+.field textarea{height:300px;resize:vertical}
+.field textarea:focus,.field input:focus{border-color:var(--blurple);outline:none;box-shadow:0 0 0 4px rgba(88,101,242,.25)}
+.field .meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);gap:8px}
+.linkbtn{background:none;color:var(--cyan);font-weight:700;font-size:14px;padding:0}
+.linkbtn:hover{text-decoration:underline}
+.setup .row2{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.setup .back{color:var(--cyan);text-decoration:none;font-size:15px}
+.err{color:#ff8fdc;font-weight:700;font-size:15px}
+
+/* 모달 */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(5,7,42,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--raised);border-radius:24px;padding:28px;max-width:480px;width:100%;display:flex;flex-direction:column;gap:14px;animation:pop .35s both;box-shadow:0 3px 68px rgba(69,42,124,.5)}
+.modal h3{margin:0;font-family:var(--kr);font-weight:900;font-size:24px}
+.modal p{margin:0;color:var(--muted);font-size:16px;line-height:1.6}
+.modal .bs{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+
+/* =========================== 학생: 휴대폰 =========================== */
+.phone{min-height:100%;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.phone .bar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0;position:relative}
+.phone .wrap{position:relative;flex-grow:1;display:flex;flex-direction:column;gap:16px;padding:28px 22px calc(24px + env(safe-area-inset-bottom));max-width:480px;width:100%;margin:0 auto}
+.phone .ttl{font-weight:800;font-size:26px;line-height:1.05;text-align:center;text-transform:uppercase}
+.phone .ttl b{color:var(--green);font-weight:800}
+.phone .lbl{font-family:var(--kr);font-size:15px;font-weight:700}
+.phone input{height:58px;border-radius:16px;border:2px solid var(--blurple);background:var(--raised);color:#fff;font:700 20px var(--kr);padding:0 16px;box-shadow:0 0 0 4px rgba(88,101,242,.25);width:100%}
+.phone input:focus{outline:none;border-color:var(--green)}
+.phone .btn{width:100%}
+.phone .note{background:var(--raised);border-radius:16px;padding:16px;font-size:14px;line-height:1.6;color:var(--muted);text-align:center}
+.phone h2{margin:0;font-family:var(--kr);font-weight:900;font-size:28px}
+.phone h2 small{display:block;font-family:Inter;font-size:12px;font-weight:800;letter-spacing:2px;color:var(--cyan);margin-bottom:2px}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick{min-height:52px;border-radius:14px;font-family:var(--kr);font-size:17px;font-weight:700;background:var(--raised);color:#fff;padding:8px 10px;transition:transform .15s}
+.pick.sel{background:var(--blurple);box-shadow:0 6px 18px rgba(88,101,242,.5);animation:pop .4s both}
+.pick.sel::before{content:"✓ "}
+.pick:disabled{opacity:.35}
+.sticky{position:sticky;bottom:0;padding-top:10px;background:linear-gradient(transparent,var(--bg) 30%)}
+.ok{position:relative;width:124px;height:124px;margin:0 auto 22px}
+.ok span{position:absolute;inset:0;border-radius:9999px;border:4px solid var(--green);animation:ripple 1.6s ease-out infinite}
+.ok div{position:absolute;inset:0;border-radius:9999px;background:var(--green);display:flex;align-items:center;justify-content:center;animation:pop .6s both}
+.mine{background:var(--raised);border-radius:16px;padding:16px 20px;font-size:17px;line-height:1.8;text-align:center}
+.mine b{color:var(--green)}
+.wait{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.wait i{width:14px;height:14px;border-radius:9999px;background:var(--blurple);animation:dots 1.4s infinite}
+.wait i:nth-child(2){animation-delay:.2s;background:var(--magenta)}
+.wait i:nth-child(3){animation-delay:.4s;background:var(--green)}
+.centerp{flex-grow:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
+.phone #confetti{position:fixed}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="qr.js"></script>
+<script>
+/* =====================================================================
+   쇼케이스 투표 · 류봉두의 게임 주머니
+   - 주소 그대로 열면: 교실 화면(선생님)
+   - 주소 뒤 ?join=1234 : 학생 휴대폰 화면 (큰 화면의 QR로 들어옴)
+   - 주소 뒤 ?local=1 : 인터넷 없이 같은 브라우저 창끼리 시험해 보기
+   - Firebase Realtime Database: rooms/vote-1234 아래만 사용
+     (품사 경매·음운 부루마블·RYUNO와 같은 appleday-quiz 프로젝트)
+   ===================================================================== */
+const FB_CFG = {
+  apiKey: "AIzaSyBC6k6vLymeoesuzrtBa5nEqUMXAYJTGB0",
+  authDomain: "appleday-quiz.firebaseapp.com",
+  databaseURL: "https://appleday-quiz-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "appleday-quiz",
+  storageBucket: "appleday-quiz.firebasestorage.app",
+  messagingSenderId: "854361619311",
+  appId: "1:854361619311:web:cd065f07f3172b7029869a"
+};
+const FB_VER = '10.12.2';
+const DEFAULT_TITLE = 'English Book Report and Poetry Showcase';
+const STALE_MS = 6 * 60 * 60 * 1000;
+
+const qs = new URLSearchParams(location.search);
+const JOIN = (qs.get('join') || '').replace(/\D/g, '');
+const LOCAL = qs.has('local');
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const norm = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+/* 이름 → 데이터베이스 열쇠 (한글·기호 상관없이 안전하게) */
+const nkey = name => 'n' + Array.from(new TextEncoder().encode(name)).map(b => b.toString(16).padStart(2, '0')).join('');
+const roomPath = code => `rooms/vote-${code}`;
+const parseList = t => { const seen = new Set(), out = []; String(t || '').split(/[\n,]/).map(norm).forEach(n => { if (n && !seen.has(n)) { seen.add(n); out.push(n); } }); return out; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ===================== 데이터베이스 (Firebase 또는 시험용) ===================== */
+const DB = { api: null, ok: false, offset: 0, cbs: [],
+  now() { return Date.now() + this.offset; },
+  onConn(cb) { this.cbs.push(cb); cb(this.ok); },
+  _conn(v) { this.ok = v; this.cbs.forEach(f => f(v)); },
+  async init() {
+    if (this.api) return this.api;
+    if (LOCAL) { this.api = localDB(); this._conn(true); return this.api; }
+    const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s); });
+    await load(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app-compat.js`);
+    await load(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database-compat.js`);
+    if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
+    const d = firebase.database();
+    d.ref('.info/serverTimeOffset').on('value', s => { this.offset = s.val() || 0; });
+    d.ref('.info/connected').on('value', s => this._conn(!!s.val()));
+    this.api = {
+      set: (p, v) => d.ref(p).set(clean(v)),
+      update: (p, v) => d.ref(p).update(clean(v)),
+      remove: p => d.ref(p).remove(),
+      get: p => d.ref(p).get().then(s => s.val()),
+      on: (p, cb) => { const r = d.ref(p), f = s => cb(s.val()); r.on('value', f); return () => r.off('value', f); }
+    };
+    return this.api;
+  }
+};
+/* 같은 브라우저의 여러 창끼리만 통하는 가짜 DB (?local=1) */
+function localDB() {
+  const ch = new BroadcastChannel('sv-local'), KEY = 'sv-local-db';
+  let tree = ls.get(KEY, {}); const subs = [];
+  const parts = p => p.split('/').filter(Boolean);
+  const get = p => parts(p).reduce((o, k) => o == null ? undefined : o[k], tree);
+  const setAt = (p, v) => { const ks = parts(p); let o = tree; for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; } if (v == null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = clean(v); };
+  const rel = (a, b) => a === b || a.startsWith(b + '/') || b.startsWith(a + '/');
+  const notify = p => subs.forEach(s => { if (rel(s.p, p)) s.cb(clean(get(s.p)) ?? null); });
+  const apply = op => { if (op.o === 'set') setAt(op.p, op.v); else if (op.o === 'upd') Object.entries(op.v).forEach(([k, v]) => setAt(op.p + '/' + k, v)); else setAt(op.p, null); notify(op.p); };
+  ch.onmessage = e => { tree = ls.get(KEY, tree); apply(e.data); };
+  const run = op => { apply(op); ls.set(KEY, tree); ch.postMessage(op); return Promise.resolve(); };
+  return {
+    set: (p, v) => run({ o: 'set', p, v: clean(v) }), update: (p, v) => run({ o: 'upd', p, v: clean(v) }), remove: p => run({ o: 'rm', p }),
+    get: p => Promise.resolve(clean(get(p)) ?? null),
+    on: (p, cb) => { const s = { p, cb }; subs.push(s); setTimeout(() => cb(clean(get(p)) ?? null)); return () => subs.splice(subs.indexOf(s), 1); }
+  };
+}
+
+/* ===================== 소리 (작은 효과음) ===================== */
+const SND = { ctx: null, on: ls.get('sv-sound', true),
+  wake() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+  tone(f, d = .12, type = 'sine', at = 0, vol = .18) {
+    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02);
+  },
+  tick() { this.tone(880, .08, 'triangle'); this.tone(1320, .1, 'triangle', .07); },
+  join() { this.tone(660, .1, 'sine'); this.tone(990, .14, 'sine', .08); },
+  flip() { this.tone(420, .06, 'square', 0, .06); this.tone(700, .09, 'triangle', .05); },
+  lead() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .18, 'triangle', i * .09)); },
+  drum() { for (let i = 0; i < 10; i++) this.tone(140 + i * 8, .07, 'square', i * .07, .07); },
+  fanfare() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this.tone(f, i > 4 ? .4 : .2, 'triangle', i * .13, .2)); },
+  stamp() { this.tone(90, .3, 'sawtooth', 0, .25); this.tone(60, .4, 'sine', .02, .3); }
+};
+addEventListener('pointerdown', () => SND.wake());
+
+function confetti(host, n = 120) {
+  let box = $('#confetti', host); if (!box) { box = document.createElement('div'); box.id = 'confetti'; host.appendChild(box); }
+  const cols = ['#35ed7e', '#5865f2', '#ec48bd', '#00b0f4', '#ffffff', '#ffd23f'];
+  const w = host.clientWidth || 1280;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i');
+    p.style.cssText = `left:${Math.random() * w}px;background:${cols[i % cols.length]};--t:${2.4 + Math.random() * 2}s;--d:${Math.random() * .8}s;--dx:${(Math.random() - .5) * 240}px;--rot:${(Math.random() - .5) * 1440}deg;--fy:${(host.clientHeight || 720) + 60}px;width:${6 + Math.random() * 8}px;height:${10 + Math.random() * 10}px`;
+    box.appendChild(p); setTimeout(() => p.remove(), 5500);
+  }
+}
+function modal(title, body, buttons) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${body}</p><div class="bs"></div></div>`;
+  const bs = $('.bs', m);
+  buttons.forEach(b => { const e = document.createElement('button'); e.className = 'btn sm ' + (b.cls || 'ghost'); e.textContent = b.label; e.onclick = () => { m.remove(); b.fn && b.fn(); }; bs.appendChild(e); });
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  document.body.appendChild(m); const f = bs.lastChild; f && f.focus();
+}
+function tween(el, to, dur = 700) {
+  const from = +el.dataset.v || 0; el.dataset.v = to; if (from === to) { el.textContent = to; return; }
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const blobs = () => `<div class="blob" style="width:520px;height:520px;left:-160px;top:-200px;background:#5865f2;opacity:.5;animation:drift 12s ease-in-out infinite"></div>
+<div class="blob" style="width:420px;height:420px;right:-120px;bottom:-160px;background:#ec48bd;opacity:.4;animation:drift 14s ease-in-out infinite reverse"></div>
+<div class="blob" style="width:300px;height:300px;right:320px;top:-160px;background:#35ed7e;opacity:.22;animation:drift 10s ease-in-out infinite"></div>`;
+
+/* =====================================================================
+   개표 보드: 후보 줄이 순위대로 자리를 바꾸며 움직입니다
+   ===================================================================== */
+function Board(el, cands) {
+  const n = Math.max(1, cands.length), H = el.clientHeight || 520;
+  const gap = n > 12 ? 4 : n > 8 ? 6 : 8;
+  const rh = Math.max(24, Math.min(62, (H - (n - 1) * gap) / n));
+  el.style.setProperty('--rh', rh + 'px');
+  const rows = {}; let prevRank = null;
+  cands.forEach((name, i) => {
+    const r = document.createElement('div'); r.className = 'row zero';
+    r.innerHTML = `<span class="rk">-</span><span class="nm">${esc(name)}</span><span class="tr"><span class="bar" style="display:block"></span></span><span class="ct" data-v="0">0</span><span class="pc">0%</span><span class="mv"></span>`;
+    r.style.top = (i * (rh + gap)) + 'px'; el.appendChild(r);
+    rows[name] = { el: r, i, c: 0, mvT: 0 };
+  });
+  return {
+    rows,
+    /* cnt: {이름: 표}, opt.hits: 방금 표를 받은 이름들, opt.moves: 등락 표시 */
+    update(cnt, opt = {}) {
+      const list = cands.map(nm => ({ nm, c: cnt[nm] || 0, i: rows[nm].i }));
+      list.sort((a, b) => b.c - a.c || a.i - b.i);
+      const total = list.reduce((s, x) => s + x.c, 0), max = Math.max(1, list[0] ? list[0].c : 1);
+      const rank = {}; list.forEach((x, p) => { rank[x.nm] = (p > 0 && x.c === list[p - 1].c) ? rank[list[p - 1].nm] : p + 1; });
+      list.forEach((x, p) => {
+        const R = rows[x.nm], e = R.el, rk = x.c > 0 ? rank[x.nm] : null;
+        e.style.top = (p * (rh + gap)) + 'px';
+        e.classList.toggle('zero', x.c === 0);
+        e.classList.toggle('r1', rk === 1); e.classList.toggle('r2', rk === 2); e.classList.toggle('r3', rk === 3);
+        e.classList.toggle('lead', rk === 1);
+        $('.rk', e).textContent = rk || '-';
+        $('.bar', e).style.width = (x.c / max * 100) + '%';
+        tween($('.ct', e), x.c);
+        $('.pc', e).textContent = total ? (x.c / total * 100).toFixed(1) + '%' : '0%';
+        if (opt.moves && prevRank) {
+          const was = prevRank[x.nm], mv = $('.mv', e);
+          if (x.c > 0 && R.c === 0) { mv.className = 'mv new'; mv.textContent = 'NEW'; R.mvT = Date.now(); }
+          else if (was && rk && rk < was) { mv.className = 'mv up'; mv.textContent = '▲' + (was - rk); R.mvT = Date.now(); e.classList.remove('rise'); void e.offsetWidth; e.classList.add('rise'); }
+          else if (was && rk && rk > was) { mv.className = 'mv dn'; mv.textContent = '▼' + (rk - was); R.mvT = Date.now(); }
+          const me = R; clearTimeout(me.mvTimer); me.mvTimer = setTimeout(() => { if (Date.now() - me.mvT >= 5500) { mv.className = 'mv'; mv.textContent = ''; } }, 5600);
+        }
+        if (opt.hits && opt.hits.includes(x.nm)) {
+          e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit');
+          const pl = document.createElement('span'); pl.className = 'plus'; pl.textContent = '+' + opt.hits.filter(h => h === x.nm).length; e.appendChild(pl); setTimeout(() => pl.remove(), 1400);
+        }
+        R.c = x.c;
+      });
+      prevRank = {}; list.forEach(x => { prevRank[x.nm] = x.c > 0 ? rank[x.nm] : null; });
+      const leaders = list.filter(x => x.c > 0 && rank[x.nm] === 1);
+      const second = list.find(x => x.c > 0 && rank[x.nm] > 1);
+      return { list, rank, total, leaders, second };
+    }
+  };
+}
+
+/* =====================================================================
+   선생님(교실 화면)
+   ===================================================================== */
+const LS_T = 'sv-teacher-v1';
+let S = ls.get(LS_T, null) || { title: DEFAULT_TITLE, votersText: '', candsText: '', code: null, phase: 'setup', hidden: false, voters: [], cands: [] };
+let J = {}, V = {};           // 접속한 학생, 낸 표 (DB에서 실시간)
+let unsub = [];
+let built = null;             // 지금 그려진 화면 이름
+let ui = {};                  // 화면별 요소와 상태
+const saveT = () => ls.set(LS_T, S);
+
+function roster() {           // 명단 + 명단 밖에서 들어온 이름
+  const names = S.voters.slice(), set = new Set(names);
+  Object.values(J).forEach(j => { if (j && j.name && !set.has(j.name)) { set.add(j.name); names.push(j.name); } });
+  return names;
+}
+const joinedNames = () => new Set(Object.values(J).filter(Boolean).map(j => j.name));
+const ballots = () => Object.entries(V).filter(([k, v]) => v && Array.isArray(v.picks));
+function countVotes(list = ballots()) { const c = {}; list.forEach(([, v]) => v.picks.forEach(p => { c[p] = (c[p] || 0) + 1; })); return c; }
+
+async function publishMeta() {
+  if (!S.code || !DB.api) return;
+  await DB.api.update(roomPath(S.code) + '/meta', { title: S.title, phase: S.phase === 'reveal' || S.phase === 'done' ? 'closed' : S.phase, cands: S.cands, ts: DB.now() }).catch(() => {});
+}
+function subscribe() {
+  unsub.forEach(f => f()); unsub = [];
+  if (!S.code) return;
+  unsub.push(DB.api.on(roomPath(S.code) + '/joined', v => { J = v || {}; onData('joined'); }));
+  unsub.push(DB.api.on(roomPath(S.code) + '/votes', v => { V = v || {}; onData('votes'); }));
+}
+function onData(what) {
+  if (built === 'lobby') updateLobby(what === 'joined');
+  if (built === 'live') updateLive(what === 'votes');
+  if (built === 'closed') updateClosed();
+}
+
+function teacherMain() {
+  document.body.innerHTML = '<div id="app"></div><div id="stage" hidden></div>';
+  const fit = () => { const st = $('#stage'); const s = Math.min(innerWidth / 1280, innerHeight / 720); st.style.transform = `translate(-50%,-50%) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  DB.init().then(() => { DB.onConn(v => document.querySelectorAll('.net').forEach(e => e.classList.toggle('on', v))); if (S.code && S.phase !== 'setup') subscribe(); go(); })
+    .catch(() => { go(); modal('인터넷 연결을 확인해 주세요', 'Firebase에 연결하지 못했어요. 학교 와이파이를 확인한 뒤 새로고침해 주세요.', [{ label: '확인', cls: 'blurple' }]); });
+}
+function go() {
+  saveT();
+  const ph = S.phase, st = $('#stage'), app = $('#app');
+  if (ph === 'setup') { st.hidden = true; app.hidden = false; built = 'setup'; return buildSetup(); }
+  app.hidden = true; st.hidden = false; app.innerHTML = '';
+  if (ph === 'lobby') buildLobby();
+  else if (ph === 'voting') buildLive();
+  else if (ph === 'closed') buildClosed();
+  else if (ph === 'reveal') buildReveal();
+  else if (ph === 'done') buildDone();
+}
+function topBar(title, right = '') {
+  return `<div class="top"><div class="l"><span class="pill live"><i></i>LIVE</span><span class="t">${title}</span></div>
+  <div class="r">${right}<button class="tool" data-act="sound">${SND.on ? '소리 ON' : '소리 OFF'}</button><button class="tool" data-act="full">전체화면</button><span class="net${DB.ok ? ' on' : ''}" title="연결 상태"></span></div></div>`;
+}
+function wireTools(root) {
+  if (root.dataset.wired) return; root.dataset.wired = 1;
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'sound') { SND.on = !SND.on; ls.set('sv-sound', SND.on); b.textContent = SND.on ? '소리 ON' : '소리 OFF'; }
+    if (b.dataset.act === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); }
+  });
+}
+
+/* ---------- 1. 설정: 투표자·후보 명단 ---------- */
+function buildSetup() {
+  const app = $('#app'), has = !!S.code;
+  app.innerHTML = `<div class="setup">${blobs()}<div class="in">
+    <a class="back" href="index.html">‹ 게임 주머니</a>
+    <h1>Showcase Vote<br><b>쇼케이스 투표 만들기</b></h1>
+    <p class="lead">투표자와 후보를 한 줄에 한 명씩 적어 주세요. 쉼표로 구분해도 됩니다.<br>명단에 없는 이름으로 들어온 학생도 투표할 수 있어요.</p>
+    <div class="field"><label for="ttl"><small>TITLE</small>행사 제목</label><input id="ttl" value="${esc(S.title)}" maxlength="60"></div>
+    <div class="fields">
+      <div class="field"><label for="vt"><small>VOTERS</small>투표자 명단</label>
+        <textarea id="vt" placeholder="김하늘&#10;이서준&#10;박지우">${esc(S.votersText)}</textarea>
+        <div class="meta"><span id="vn">0명</span></div></div>
+      <div class="field"><label for="ct"><small>CANDIDATES</small>후보 (발표한 학생)</label>
+        <textarea id="ct" placeholder="이서준&#10;정예린">${esc(S.candsText)}</textarea>
+        <div class="meta"><span id="cn">0명</span><button class="linkbtn" id="copy" type="button">투표자 명단 그대로 가져오기</button></div></div>
+    </div>
+    <div class="row2"><span class="err" id="err"></span>
+      ${has ? `<button class="btn ghost" id="newroom" type="button">새 방으로 만들기</button>` : ''}
+      <button class="btn green" id="save" type="button">${has ? `방 ${S.code}으로 돌아가기 →` : '방 만들기 CREATE →'}</button></div>
+  </div></div>`;
+  const vt = $('#vt'), ct = $('#ct');
+  const cnt = () => { $('#vn').textContent = parseList(vt.value).length + '명'; $('#cn').textContent = parseList(ct.value).length + '명'; };
+  vt.oninput = ct.oninput = cnt; cnt();
+  $('#copy').onclick = () => { ct.value = vt.value; cnt(); };
+  const save = async fresh => {
+    const voters = parseList(vt.value), cands = parseList(ct.value);
+    if (cands.length < 2) { $('#err').textContent = '후보를 두 명 이상 적어 주세요.'; return; }
+    S.title = norm($('#ttl').value) ? $('#ttl').value.trim().slice(0, 60) : DEFAULT_TITLE;
+    S.votersText = vt.value; S.candsText = ct.value; S.voters = voters; S.cands = cands; S.hidden = false;
+    if (!DB.api) { $('#err').textContent = '인터넷에 연결되지 않았어요. 새로고침해 주세요.'; return; }
+    if (fresh || !S.code) {
+      $('#save').disabled = true;
+      let code = null;
+      for (let t = 0; t < 15 && !code; t++) {
+        const c = String(1000 + Math.floor(Math.random() * 9000));
+        const m = await DB.api.get(roomPath(c) + '/meta').catch(() => null);
+        if (!m || !m.ts || DB.now() - m.ts > STALE_MS) code = c;
+      }
+      if (!code) { $('#err').textContent = '방 번호를 만들지 못했어요. 다시 눌러 주세요.'; $('#save').disabled = false; return; }
+      await DB.api.remove(roomPath(code)).catch(() => {});
+      S.code = code; S.wiped = false; J = {}; V = {};
+    }
+    S.phase = 'lobby'; await publishMeta(); subscribe(); go();
+  };
+  $('#save').onclick = () => save(false);
+  const nr = $('#newroom'); if (nr) nr.onclick = () => modal('새 방을 만들까요?', `지금 방(${S.code})의 접속 기록과 표는 그대로 두고, 새 방 번호로 처음부터 시작해요.`, [{ label: '취소' }, { label: '새 방 만들기', cls: 'green', fn: () => save(true) }]);
+}
+
+/* ---------- 2. 대기실: QR + 접속 현황 ---------- */
+function buildLobby() {
+  built = 'lobby'; ui = { seen: new Set(joinedNames()) };
+  const st = $('#stage'), url = new URL(location.pathname + '?join=' + S.code + (LOCAL ? '&local=1' : ''), location.href).href;
+  st.innerHTML = `<div class="view">${blobs()}${topBar('WAITING ROOM · 대기실', '<span class="en" style="color:var(--cyan)">STANDBY</span>')}
+    <div class="body">
+      <div class="qrside grad">
+        <div class="showtitle">${titleHTML()}</div>
+        <div class="qrbox">${qrSVG(url)}</div>
+        <p>휴대폰으로 찍고<br>이름을 입력하세요</p>
+        <span class="code">방 번호 ROOM <b>${S.code}</b></span>
+        <span class="url">${esc(url.replace(/^https?:\/\//, ''))}</span>
+      </div>
+      <div class="roster card">
+        <div class="rhead"><h2><small>PLAYERS</small>투표자 접속 현황</h2><span class="cnt"><b id="jn">0</b> / <span id="jt">0</span>명</span></div>
+        <div class="prog"><div id="jp" style="width:0"></div></div>
+        <div class="chips" id="chips"></div>
+        <p class="hint" id="jh"></p>
+        <div class="actions"><button class="btn ghost sm" id="edit">명단 수정</button><button class="btn green" id="start">투표 시작 START →</button></div>
+      </div>
+    </div></div>`;
+  wireTools(st);
+  $('#edit').onclick = () => { S.phase = 'setup'; go(); };
+  $('#start').onclick = () => {
+    const r = roster(), j = joinedNames(), miss = r.filter(n => !j.has(n)).length;
+    const startIt = async () => { SND.wake(); SND.lead(); S.phase = 'voting'; await publishMeta(); go(); };
+    if (miss > 0) modal('아직 접속하지 않은 학생이 있어요', `${miss}명이 아직 들어오지 않았어요. 그래도 투표를 시작할까요?<br>늦게 들어온 학생도 투표할 수 있어요.`, [{ label: '기다리기' }, { label: '그래도 시작', cls: 'green', fn: startIt }]);
+    else startIt();
+  };
+  $('#chips').addEventListener('click', e => {
+    const c = e.target.closest('.chip.on'); if (!c) return;
+    const name = c.dataset.name;
+    modal(`${name} 접속 해제`, '이 이름의 접속을 끊을까요? 이름을 잘못 쳤을 때 쓰면 됩니다. (이미 낸 표는 남아요)', [{ label: '취소' }, { label: '접속 해제', cls: 'magenta', fn: () => DB.api.remove(roomPath(S.code) + '/joined/' + nkey(name)) }]);
+  });
+  updateLobby(false);
+}
+function titleHTML() {
+  const t = S.title || DEFAULT_TITLE, m = t.match(/^(.*?)\s+(and\s+.*)$/i);
+  return m ? `${esc(m[1])}<br><b>${esc(m[2])}</b>` : esc(t);
+}
+function updateLobby(fromJoin) {
+  const r = roster(), j = joinedNames(), listed = new Set(S.voters), n = r.length;
+  const on = r.filter(x => j.has(x)).length;
+  tween($('#jn'), on, 400); $('#jt').textContent = n;
+  $('#jp').style.width = (n ? on / n * 100 : 0) + '%';
+  const cols = n <= 12 ? 4 : n <= 20 ? 5 : n <= 30 ? 6 : 7, rows = Math.max(1, Math.ceil(n / cols));
+  const area = 330, h = Math.max(30, Math.min(56, (area - (rows - 1) * 10) / rows)), fs = Math.max(13, Math.min(20, h * .37));
+  const box = $('#chips'); box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  let fresh = 0;
+  box.innerHTML = r.map(name => {
+    const isOn = j.has(name), isNew = isOn && !ui.seen.has(name); if (isNew) fresh++;
+    return isOn
+      ? `<button class="chip on${listed.has(name) ? '' : ' extra'}${isNew ? ' pop' : ''}" data-name="${esc(name)}" style="height:${h}px;font-size:${fs}px" title="눌러서 접속 해제"><span class="d"></span>${esc(name)}${listed.has(name) ? '' : '<span class="tag">NEW</span>'}</button>`
+      : `<div class="chip off" style="height:${h}px;font-size:${fs}px"><span class="d"></span>${esc(name)}</div>`;
+  }).join('');
+  ui.seen = new Set(j);
+  if (fromJoin && fresh) SND.join();
+  const all = n > 0 && on === n;
+  $('#start').classList.toggle('glow', all);
+  $('#jh').textContent = all ? '모두 들어왔어요! ALL READY · 투표를 시작하세요' : `접속하면 이름 칸이 파랗게 켜져요 · 명단에 없는 이름은 NEW 표시 · 이름 칸을 누르면 접속 해제`;
+}
+
+/* ---------- 3. 실시간 개표 ---------- */
+function buildLive() {
+  built = 'live'; ui = { msgs: ['투표가 시작되었어요! VOTING IS OPEN', '휴대폰에서 두 명을 골라 주세요 · PICK TWO'], nBallots: ballots().length, leaders: null };
+  const st = $('#stage');
+  st.innerHTML = `<div class="view">${blobs()}${topBar('LIVE COUNT · 실시간 개표', `<span>투표 완료 <b style="color:#fff" id="vd">0</b> / <span id="vt">0</span>명</span><span>투표율 TURNOUT <b class="en" style="font-size:38px;color:var(--green)" id="vr">0%</b></span>`)}
+    <div class="body">
+      <div class="boardwrap card"><div class="board" id="board"></div></div>
+      <div class="side">
+        <div class="leadcard grad" id="lc"></div>
+        <div class="info card" id="inf"></div>
+        <div class="ctrl"><span>TEACHER · 선생님 조작</span><div><button class="btn blurple sm" id="hide"></button><button class="btn white sm" id="close">투표 마감</button></div></div>
+      </div>
+    </div>
+    <div class="ticker"><span class="k">속보</span><div class="m"><span id="tk"></span></div></div></div>`;
+  wireTools(st);
+  ui.board = Board($('#board'), S.cands);
+  $('#hide').onclick = () => { S.hidden = !S.hidden; saveT(); applyHidden(true); };
+  $('#close').onclick = () => modal('투표를 마감할까요?', `지금까지 ${ballots().length}명이 투표했어요. 마감하면 학생들은 더 이상 투표할 수 없어요.`, [{ label: '취소' }, { label: '투표 마감', cls: 'magenta', fn: async () => { S.phase = 'closed'; await publishMeta(); go(); } }]);
+  applyHidden(false); updateLive(false); setTicker();
+}
+function applyHidden(anim) {
+  $('#hide').textContent = S.hidden ? '보이기 SHOW' : '가리기 HIDE';
+  ['#board', '#lc'].forEach(sel => {
+    const host = sel === '#board' ? $('.boardwrap') : $('#lc');
+    let c = $('.curtain', host);
+    if (S.hidden && !c) {
+      c = document.createElement('div'); c.className = 'curtain'; if (!anim) c.style.animation = 'none';
+      c.innerHTML = sel === '#board' ? '<div class="q">?</div><div class="s">지금부터 순위는 비밀!</div><div class="e">SECRET MODE · 마지막에 공개합니다</div>' : '<div class="q" style="font-size:80px">?</div><div class="e">WHO\'S FIRST?</div>';
+      if (sel === '#lc') { c.style.borderRadius = '40px'; }
+      host.style.position = 'relative'; host.appendChild(c);
+    } else if (!S.hidden && c) c.remove();
+  });
+  if (anim) SND.flip();
+}
+function updateLive(fromVotes) {
+  const r = roster(), b = ballots(), voted = new Set(b.map(([, v]) => v.name));
+  const nVoted = voted.size, n = Math.max(r.length, nVoted);
+  tween($('#vd'), nVoted, 400); $('#vt').textContent = n;
+  $('#vr').textContent = (n ? Math.round(nVoted / n * 1000) / 10 : 0) + '%';
+  const res = ui.board.update(countVotes(b), { moves: true });
+  /* 1위 카드 */
+  const lc = $('#lc'), L = res.leaders; let cur = $('.curtain', lc);
+  if (!L.length) lc.innerHTML = `<span class="k">현재 1위 · LEADER</span><span class="n">?</span><span class="v">아직 표가 없어요</span><span class="g">첫 표를 기다리는 중…</span>`;
+  else {
+    const c = L[0].c, pct = res.total ? (c / res.total * 100).toFixed(1) : 0;
+    lc.innerHTML = `<span class="k">${L.length > 1 ? '공동 1위 · TIE' : '현재 1위 · LEADER'}</span><span class="n${L.length > 1 ? ' many' : ''}">${L.map(x => esc(x.nm)).join(' · ')}</span><span class="v">${c}표 · ${pct}%</span><span class="g">${L.length > 1 ? '손에 땀을 쥐는 접전!' : res.second ? `2위와 ${c - res.second.c}표 차` : '단독 질주 중!'}</span>`;
+  }
+  if (cur) lc.appendChild(cur);
+  const left = Math.max(0, r.length - nVoted);
+  $('#inf').innerHTML = `남은 투표자 <b>${left}명</b><br>${left ? `최대 ${left * 2}표가 더 나올 수 있어요` : '모두 투표했어요! 마감해도 좋아요'}`;
+  /* 사건: 새 표, 선두 교체 */
+  if (fromVotes && b.length > ui.nBallots) {
+    const k = b.length; SND.tick();
+    pushMsg(k === 1 ? '첫 표가 들어왔어요! FIRST BALLOT' : `${k}번째 투표지 도착! · BALLOT #${k}`);
+  }
+  ui.nBallots = b.length;
+  const ids = L.map(x => x.nm).join('|');
+  if (ui.leaders !== null && fromVotes && L.length === 1 && ids !== ui.leaders) {
+    pushMsg(`선두 교체! ${L[0].nm}, 1위로 올라섰어요 · LEAD CHANGE`);
+    if (!S.hidden) { banner('LEAD CHANGE', `${L[0].nm} 1위!`); SND.lead(); }
+  }
+  ui.leaders = ids;
+}
+function pushMsg(m) { if (/BALLOT/.test(m)) ui.msgs = ui.msgs.filter(x => !/BALLOT/.test(x)); ui.msgs.unshift(m); ui.msgs = ui.msgs.slice(0, 4); setTicker(); }
+function setTicker() {
+  const tk = $('#tk'); if (!tk) return;
+  const text = ui.msgs.join('   ·   ') + '   ·   ';
+  tk.textContent = text + text; tk.style.setProperty('--dur', Math.max(14, text.length * .28) + 's');
+  tk.style.animation = 'none'; void tk.offsetWidth; tk.style.animation = '';
+}
+function banner(en, kr) {
+  const b = document.createElement('div'); b.className = 'banner';
+  b.innerHTML = `<div class="e">${esc(en)}</div><div class="k">${esc(kr)}</div>`;
+  $('#stage').appendChild(b); setTimeout(() => b.remove(), 2700);
+}
+
+/* ---------- 4. 마감 ---------- */
+function buildClosed() {
+  built = 'closed';
+  const st = $('#stage');
+  st.innerHTML = `<div class="view">${blobs()}${topBar('VOTING CLOSED · 투표 마감')}
+    <div class="center">
+      <div class="big"><small>VOTING CLOSED</small>투표가 마감되었습니다</div>
+      <div class="sub">모인 투표지 <b id="cb">0</b>장 · 이제 한 장씩 열어 볼까요?</div>
+      <div style="display:flex;gap:12px;margin-top:10px">
+        <button class="btn ghost" id="reopen">투표 다시 열기</button>
+        <button class="btn ghost" id="skip">결과 바로 보기</button>
+        <button class="btn green glow" id="rev">최종 공개 FINAL REVEAL →</button>
+      </div>
+    </div></div>`;
+  wireTools(st);
+  $('#reopen').onclick = async () => { S.phase = 'voting'; await publishMeta(); go(); };
+  $('#rev').onclick = () => { SND.wake(); S.phase = 'reveal'; go(); };
+  $('#skip').onclick = () => modal('결과를 바로 볼까요?', '한 장씩 여는 연출 없이 최종 순위로 바로 넘어가요.', [{ label: '취소' }, { label: '바로 보기', cls: 'green', fn: () => { S.phase = 'done'; go(); } }]);
+  updateClosed();
+}
+function updateClosed() { const e = $('#cb'); if (e) tween(e, ballots().length, 500); }
+
+/* ---------- 5. 최종 공개: 한 장씩 ---------- */
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildReveal() {
+  built = 'reveal';
+  const order = shuffle(ballots().map(([, v]) => v.picks.filter(p => S.cands.includes(p))).filter(p => p.length));
+  ui = { order, i: 0, cnt: {}, auto: null, busy: false };
+  const st = $('#stage');
+  st.innerHTML = `<div class="view">${blobs()}${topBar('FINAL COUNT · 최종 개표', `<span class="rcount">투표지 BALLOT <b id="ri">0</b> / ${order.length}장</span>`)}
+    <div class="body">
+      <div class="ballotside card">
+        <span class="pill" style="align-self:flex-start;background:var(--magenta);font-size:13px">방금 열린 투표지</span>
+        <div class="ballot blank" id="bal">아직 열지 않았어요<br>NEXT를 눌러 시작!</div>
+        <p class="hint" style="line-height:1.6">누가 냈는지는 보이지 않아요.<br>고른 두 사람만 공개됩니다.</p>
+        <div class="actions" style="margin-top:auto;justify-content:stretch"><button class="btn ghost sm" id="auto" style="flex:1">자동 AUTO</button><button class="btn blurple sm" id="next" style="flex:1.3">다음 장 NEXT →</button></div>
+      </div>
+      <div class="boardwrap card"><div class="board" id="board"></div></div>
+    </div></div>`;
+  wireTools(st);
+  ui.board = Board($('#board'), S.cands); ui.board.update({});
+  $('#next').onclick = () => { stopAuto(); revealNext(); };
+  $('#auto').onclick = () => { if (ui.auto) stopAuto(); else { $('#auto').textContent = '멈춤 STOP'; revealNext(); ui.auto = setInterval(() => { if (ui.i >= ui.order.length) stopAuto(); else revealNext(); }, 2300); } };
+  if (!order.length) { $('#bal').innerHTML = '투표지가 없어요'; setNextToRanking(); }
+}
+function stopAuto() { if (ui.auto) { clearInterval(ui.auto); ui.auto = null; } const a = $('#auto'); if (a) a.textContent = '자동 AUTO'; }
+async function revealNext() {
+  if (ui.busy) return;
+  if (ui.i >= ui.order.length) return startRanking();
+  ui.busy = true;
+  const picks = ui.order[ui.i]; ui.i++;
+  const bal = $('#bal'), cols = ['var(--blurple)', 'var(--magenta)'];
+  bal.className = 'ballot'; void bal.offsetWidth; bal.classList.add('flip');
+  bal.innerHTML = `<span class="no">BALLOT No.${ui.i}</span>` + picks.map((p, k) => `<div class="p"><i style="background:${cols[k % 2]}"></i>${esc(p)}</div>`).join('');
+  SND.flip(); tween($('#ri'), ui.i, 300);
+  await sleep(650);
+  picks.forEach(p => { ui.cnt[p] = (ui.cnt[p] || 0) + 1; });
+  const res = ui.board.update(ui.cnt, { hits: picks }); SND.tick();
+  const ids = res.leaders.map(x => x.nm).join('|');
+  if (ui.lastLead && res.leaders.length === 1 && ids !== ui.lastLead && !ui.auto) banner('LEAD CHANGE', `${res.leaders[0].nm} 1위!`);
+  ui.lastLead = ids;
+  ui.busy = false;
+  if (ui.i >= ui.order.length) { stopAuto(); setNextToRanking(); }
+}
+function setNextToRanking() {
+  const n = $('#next'); n.textContent = '순위 발표 RANKING →'; n.className = 'btn green sm glow'; n.style.flex = '1.3';
+  n.onclick = startRanking; const a = $('#auto'); a.disabled = true;
+}
+function finalResult() {
+  const cnt = countVotes(ballots()), list = S.cands.map((nm, i) => ({ nm, c: cnt[nm] || 0, i })).sort((a, b) => b.c - a.c || a.i - b.i);
+  list.forEach((x, p) => { x.rank = (p > 0 && x.c === list[p - 1].c) ? list[p - 1].rank : p + 1; });
+  return list;
+}
+function startRanking() {
+  stopAuto();
+  const list = finalResult().filter(x => x.c > 0);
+  ui.stages = [3, 2, 1].map(r => ({ r, who: list.filter(x => x.rank === r) })).filter(s => s.who.length);
+  ui.si = 0; showSpot();
+}
+function showSpot() {
+  const st = $('#stage'); let sp = $('.spot', st); if (sp) sp.remove();
+  if (ui.si >= ui.stages.length) { S.phase = 'done'; return go(); }
+  const s = ui.stages[ui.si], label = { 1: '1ST PLACE · 1위', 2: '2ND PLACE · 2위', 3: '3RD PLACE · 3위' }[s.r];
+  sp = document.createElement('div'); sp.className = 'spot p' + s.r;
+  sp.innerHTML = `<div class="ray"></div><div class="place">${label}</div>
+    <div class="names${s.who.length > 2 ? ' many' : ''}">${s.who.map(x => `<div>${esc(x.nm)}</div>`).join('')}</div>
+    <div class="vv">${s.who[0].c}표${s.who.length > 1 ? ' · 공동 ' + s.r + '위' : ''}</div>
+    ${s.r === 1 ? '<div class="stamp">축하합니다!</div>' : ''}
+    <button class="btn ${s.r === 1 ? 'green' : 'blurple'} sm go">${ui.si + 1 < ui.stages.length ? '다음 순위 NEXT →' : '결과 정리 RESULTS →'}</button>`;
+  st.appendChild(sp);
+  $('.go', sp).onclick = () => { ui.si++; showSpot(); };
+  if (s.r === 1) { SND.drum(); setTimeout(() => { SND.stamp(); SND.fanfare(); confetti(st, 160); }, 1150); setTimeout(() => confetti(st, 100), 2200); }
+  else { SND.lead(); confetti(st, 40); }
+}
+
+/* ---------- 6. 결과 정리 ---------- */
+function buildDone() {
+  built = 'done';
+  const list = finalResult(), by = r => list.filter(x => x.rank === r && x.c > 0);
+  const pod = (r, h, bg, fg) => { const w = by(r); return `<div class="pod"><div class="who" style="animation-delay:${(4 - r) * .25 + .5}s">${w.length ? w.map(x => esc(x.nm)).join('<br>') + `<small>${w[0].c}표</small>` : ''}</div><div class="blk" style="height:${h}px;background:${bg};color:${fg};animation-delay:${(4 - r) * .25}s">${r}</div></div>`; };
+  const rest = list.filter(x => x.rank > 3 || x.c === 0);
+  const st = $('#stage');
+  st.innerHTML = `<div class="view">${blobs()}${topBar('RESULTS · 최종 결과')}
+    <div class="center" style="gap:16px">
+      <div class="showtitle" style="font-size:28px">${titleHTML()}</div>
+      <div class="podiums">${pod(2, 190, 'var(--blurple)', '#fff')}${pod(1, 260, 'var(--green)', '#000')}${pod(3, 140, 'var(--magenta)', '#fff')}</div>
+      ${rest.length ? `<div class="others">${rest.map(x => `${x.c > 0 ? x.rank + '위' : ''} ${esc(x.nm)} ${x.c}표`).join('  ·  ')}</div>` : ''}
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn ghost sm" id="again">개표 다시 보기</button><button class="btn blurple sm" id="csv">투표 기록 내려받기</button><button class="btn ghost sm" id="wipe">이 방 기록 지우기</button><button class="btn ghost sm" id="home">새 투표 만들기</button></div>
+    </div></div>`;
+  wireTools(st);
+  setTimeout(() => confetti(st, 120), 900);
+  $('#again').onclick = () => { if (!ballots().length) return modal('기록이 없어요', '이 방의 투표 기록이 지워져서 다시 볼 수 없어요.', [{ label: '확인', cls: 'blurple' }]); S.phase = 'reveal'; go(); };
+  $('#csv').onclick = downloadCSV;
+  $('#wipe').onclick = () => modal('이 방 기록을 지울까요?', `방 ${S.code}의 접속 기록과 누가 누구에게 투표했는지가 서버에서 모두 지워져요. 되돌릴 수 없으니 필요하면 먼저 [투표 기록 내려받기]를 눌러 주세요.<br>지금 화면의 결과는 새로고침 전까지 남아 있어요.`, [{ label: '취소' }, { label: '기록 지우기', cls: 'magenta', fn: async () => {
+    unsub.forEach(f => f()); unsub = [];
+    try { await DB.api.remove(roomPath(S.code)); S.wiped = true; saveT(); modal('지웠어요', '서버에 남아 있던 이 방의 기록을 모두 지웠어요.', [{ label: '확인', cls: 'blurple' }]); }
+    catch (e) { modal('지우지 못했어요', '인터넷 연결을 확인하고 다시 눌러 주세요.', [{ label: '확인', cls: 'blurple' }]); }
+  } }]);
+  $('#home').onclick = () => modal('새 투표를 만들까요?', '명단은 그대로 남아요. 방 번호는 새로 만들어집니다.', [{ label: '취소' }, { label: '새 투표', cls: 'green', fn: () => { unsub.forEach(f => f()); unsub = []; S.code = null; S.phase = 'setup'; J = {}; V = {}; go(); } }]);
+}
+
+/* 투표 기록: 엑셀에서 열리는 CSV (한글 깨짐 방지 BOM 포함) */
+function downloadCSV() {
+  const b = ballots().map(([, v]) => v).sort((x, y) => (x.t || 0) - (y.t || 0));
+  if (!b.length) return modal('기록이 없어요', '내려받을 투표 기록이 없어요. 이미 지웠다면 다시 받을 수 없어요.', [{ label: '확인', cls: 'blurple' }]);
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const when = t => { if (!t) return ''; const d = new Date(t), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; };
+  const lines = [[S.title], ['방 번호', S.code], [], ['순위', '후보', '득표'], ...finalResult().map(x => [x.c > 0 ? x.rank : '-', x.nm, x.c]), [], ['투표자', '고른 사람 1', '고른 사람 2', '제출 시각'], ...b.map(v => [v.name, v.picks[0], v.picks[1], when(v.t)])];
+  const csv = '\ufeff' + lines.map(r => r.map(q).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `쇼케이스투표_${S.code}_${when(Date.now()).slice(0, 10)}.csv`; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* =====================================================================
+   학생(휴대폰)
+   ===================================================================== */
+const LS_S = 'sv-student-' + JOIN;
+const DEV = ls.get('sv-dev', null) || (() => { const d = uid() + uid(); ls.set('sv-dev', d); return d; })();
+let me = ls.get(LS_S, null);   // {name}
+let M = undefined, myVote = null, picks = [], stuUnsub = [];
+
+function studentMain() {
+  document.body.innerHTML = '<div class="phone" id="ph"></div>';
+  paint('<div class="centerp"><div class="wait"><i></i><i></i><i></i></div><p class="note">연결하는 중… CONNECTING</p></div>');
+  DB.init().then(() => {
+    stuUnsub.push(DB.api.on(roomPath(JOIN) + '/meta', v => { M = v; route(); }));
+    if (me) watchMe();
+  }).catch(() => paint(`<div class="centerp"><h2><small>OFFLINE</small>인터넷 연결을 확인해 주세요</h2><button class="btn blurple" onclick="location.reload()">다시 시도</button></div>`));
+}
+function paint(inner, bar = '') {
+  $('#ph').innerHTML = `<div class="blob" style="width:300px;height:300px;left:-80px;top:-60px;background:#5865f2;opacity:.55;animation:drift 9s ease-in-out infinite"></div>
+  <div class="blob" style="width:260px;height:260px;right:-100px;bottom:-60px;background:#ec48bd;opacity:.35;animation:drift 11s ease-in-out infinite reverse"></div>
+  ${bar}<div class="wrap">${inner}</div>`;
+}
+function stuTitle() { const t = (M && M.title) || DEFAULT_TITLE, m = t.match(/^(.*?)\s+(and\s+.*)$/i); return m ? `${esc(m[1])}<br><b>${esc(m[2])}</b>` : esc(t); }
+function watchMe() {
+  stuUnsub.push(DB.api.on(roomPath(JOIN) + '/votes/' + nkey(me.name), v => { myVote = v; route(); }));
+}
+function route() {
+  if (M === undefined) return;
+  if (!M) return paint(`<div class="centerp"><h2><small>ROOM NOT FOUND</small>방을 찾을 수 없어요</h2><p class="note">방 번호 <b>${esc(JOIN)}</b>를 확인해 주세요.<br>큰 화면의 QR을 다시 찍어 보세요.</p></div>`);
+  if (!me) return showJoin();
+  if (myVote) return showDone();
+  if (M.phase === 'lobby') return showWait();
+  if (M.phase === 'voting') return showVote();
+  return paint(`<div class="centerp"><h2><small>VOTING CLOSED</small>투표가 마감되었어요</h2><p class="note">앞의 큰 화면에서 결과를 함께 봐요!</p></div>`);
+}
+function showJoin(err = '') {
+  if ($('#nm')) { $('#jerr').textContent = err; return; }
+  paint(`<div class="ttl">${stuTitle()}</div>
+    <p class="note" style="background:none;padding:0">투표에 참여하려면 이름을 입력하세요<br>Type your name to join</p>
+    <label class="lbl" for="nm" style="margin-top:14px">내 이름 · NAME</label>
+    <input id="nm" maxlength="20" autocomplete="off" autocapitalize="off" placeholder="이름">
+    <span class="err" id="jerr">${esc(err)}</span>
+    <button class="btn blurple" id="enter">입장하기 ENTER</button>
+    <p class="note" style="margin-top:auto">입장 후 선생님이 투표를 시작할 때까지 기다려 주세요</p>`);
+  const nm = $('#nm'); nm.focus();
+  nm.onkeydown = e => { if (e.key === 'Enter') doJoin(); };
+  $('#enter').onclick = () => doJoin();
+}
+async function doJoin(force = false) {
+  const name = norm($('#nm').value);
+  if (!name) return showJoin('이름을 입력해 주세요.');
+  $('#enter').disabled = true;
+  const k = nkey(name), path = roomPath(JOIN) + '/joined/' + k;
+  const cur = await DB.api.get(path).catch(() => null);
+  if (cur && cur.dev && cur.dev !== DEV && !force) {
+    $('#enter').disabled = false;
+    return modal('이미 들어온 이름이에요', `'${esc(name)}' 이름으로 다른 기기가 접속해 있어요. 본인이 맞다면 들어가기를 눌러 주세요. 아니라면 이름을 다르게 적어 주세요.`, [{ label: '이름 다시 쓰기' }, { label: '제가 맞아요', cls: 'blurple', fn: () => doJoin(true) }]);
+  }
+  await DB.api.set(path, { name, dev: DEV, t: DB.now() });
+  me = { name }; ls.set(LS_S, me); SND.wake(); watchMe(); route();
+}
+function leave() {
+  modal('이름을 바꿀까요?', '지금 접속을 끊고 이름을 다시 입력해요.', [{ label: '취소' }, { label: '이름 바꾸기', cls: 'blurple', fn: async () => {
+    await DB.api.remove(roomPath(JOIN) + '/joined/' + nkey(me.name)).catch(() => {});
+    stuUnsub.splice(1).forEach(f => f()); me = null; myVote = null; ls.del(LS_S); route();
+  } }]);
+}
+function showWait() {
+  paint(`<div class="centerp">
+      <div class="ttl">${stuTitle()}</div>
+      <h2><small>WAITING ROOM</small>${esc(me.name)} 님, 입장 완료!</h2>
+      <div class="wait"><i></i><i></i><i></i></div>
+      <p class="note">선생님이 투표를 시작하면<br>화면이 저절로 바뀌어요</p>
+      <button class="linkbtn" id="lv" style="margin:0 auto">이름을 잘못 썼어요</button>
+    </div>`);
+  $('#lv').onclick = leave;
+}
+function showVote() {
+  const cands = (M.cands || []);
+  picks = picks.filter(p => cands.includes(p));
+  if ($('#picks') && $('#picks').dataset.c === cands.join('|')) return renderPicks();
+  paint(`<div style="display:flex;justify-content:space-between;align-items:center"><h2><small>VOTE</small>투표하기</h2><span class="pill live" id="pc">0 / 2표</span></div>
+    <p class="note" style="background:none;padding:0;text-align:left">서로 다른 두 명을 골라 주세요 · Pick 2 different people<br>다시 누르면 취소돼요</p>
+    <div class="picks" id="picks" data-c="${esc(cands.join('|'))}">${cands.map(c => `<button class="pick" data-n="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="sticky"><button class="btn green" id="sub" disabled>제출하기 SUBMIT</button></div>`);
+  $('#picks').onclick = e => {
+    const b = e.target.closest('.pick'); if (!b || b.disabled) return;
+    const n = b.dataset.n, i = picks.indexOf(n);
+    if (i >= 0) picks.splice(i, 1); else if (picks.length < 2) picks.push(n);
+    SND.wake(); SND.tone(picks.includes(n) ? 880 : 440, .08, 'triangle'); renderPicks();
+  };
+  $('#sub').onclick = () => modal('이대로 낼까요?', `<b style="color:#35ed7e">${esc(picks[0])}</b> · <b style="color:#35ed7e">${esc(picks[1])}</b><br>한 번 내면 바꿀 수 없어요.`, [{ label: '다시 고르기' }, { label: '제출하기', cls: 'green', fn: submitVote }]);
+  renderPicks();
+}
+function renderPicks() {
+  document.querySelectorAll('.pick').forEach(b => { const s = picks.includes(b.dataset.n); if (b.classList.contains('sel') !== s) b.classList.toggle('sel', s); b.disabled = !s && picks.length >= 2; });
+  $('#pc').textContent = picks.length + ' / 2표';
+  const sub = $('#sub'); sub.disabled = picks.length !== 2;
+  sub.textContent = picks.length === 2 ? '제출하기 SUBMIT' : picks.length === 1 ? '한 명 더 골라 주세요' : '두 명을 골라 주세요';
+  sub.classList.toggle('glow', picks.length === 2);
+}
+async function submitVote() {
+  if (picks.length !== 2 || picks[0] === picks[1]) return;
+  const path = roomPath(JOIN) + '/votes/' + nkey(me.name);
+  const meta = await DB.api.get(roomPath(JOIN) + '/meta').catch(() => M);
+  if (!meta || meta.phase !== 'voting') { M = meta; return route(); }
+  const ex = await DB.api.get(path).catch(() => null);
+  if (ex) { myVote = ex; return route(); }
+  await DB.api.set(path, { name: me.name, picks: picks.slice(), t: DB.now() });
+}
+function showDone() {
+  if ($('#done')) return;
+  paint(`<div class="centerp" id="done">
+      <div class="ok"><span></span><div><svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></div></div>
+      <h2 style="font-size:34px"><small>COMPLETE</small>투표 완료!</h2>
+      <div class="mine">내가 고른 사람<br>${(myVote.picks || []).map(p => `<b>${esc(p)}</b>`).join(' · ')}</div>
+      <p class="note" style="background:none">앞의 큰 화면에서 개표 결과를 확인하세요</p>
+    </div>`);
+  SND.tone(784, .12, 'triangle'); SND.tone(1175, .2, 'triangle', .1);
+  confetti($('#ph'), 70);
+}
+
+if (JOIN) studentMain(); else teacherMain();
+</script>
+</body>
+</html>

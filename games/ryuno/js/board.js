@@ -5,14 +5,14 @@
    - 전자칠판: 테이블 여러 개를 한꺼번에 / 모둠 태블릿: 테이블 하나
    - [선생님] 판: 멈춤 · 깜짝 문제 · 난이도 · 학생 관리 · 별 순위 · 소리
    ────────────────────────────────────────────────────────────── */
-import { Net, P, newCode } from "./net.js?v=202612011328";
-import { STALE_MS } from "./firebase-config.js?v=202612011328";
-import * as E from "./engine.js?v=202612011328";
-import { COLOR_INFO } from "./cards.js?v=202612011328";
-import { shuffle } from "./rng.js?v=202612011328";
-import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, chartHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsOn, fsToggle } from "./ui.js?v=202612011328";
-import { initBank, pickQuestion, openManager, LV_NAME } from "./qbank.js?v=202612011328";
-import { Sound, fxOf } from "./sound.js?v=202612011328";
+import { Net, P, newCode } from "./net.js?v=202612011358";
+import { STALE_MS } from "./firebase-config.js?v=202612011358";
+import * as E from "./engine.js?v=202612011358";
+import { COLOR_INFO } from "./cards.js?v=202612011358";
+import { shuffle } from "./rng.js?v=202612011358";
+import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, chartHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsOn, fsToggle } from "./ui.js?v=202612011358";
+import { initBank, pickQuestion, openManager, LV_NAME } from "./qbank.js?v=202612011358";
+import { Sound, fxOf } from "./sound.js?v=202612011358";
 
 const LS = "ryuno-host-v1";
 const LEVELS = {

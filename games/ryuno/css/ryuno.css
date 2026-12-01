@@ -57,10 +57,12 @@ h2{font-size:22px;font-weight:900;margin:28px 0 12px}
 @media (max-width:720px){.hcards{display:none}}
 
 /* ================= 카드 =================
-   크기: 감싸는 곳의 --cw. 모든 글자는 em 이라 카드 크기를 따라감 */
+   크기: 감싸는 곳의 --cw. 모든 글자는 em 이라 카드 크기를 따라감
+   isolation: 카드마다 쌓임 맥락을 따로 둠 — 안쪽 z-index(원판·배지)가
+   카드 밖으로 새어 손패에서 옆 카드 위로 올라오지 않게 */
 .card{width:var(--cw,100px);height:calc(var(--cw,100px)*1.5);font-size:calc(var(--cw,100px)/10);
   --art:linear-gradient(transparent,transparent);--tint:0,0,0;--tintA:0;
-  border-radius:.9em;border:.4em solid #fff;position:relative;flex:none;color:#fff;overflow:hidden;
+  border-radius:.9em;border:.4em solid #fff;position:relative;isolation:isolate;flex:none;color:#fff;overflow:hidden;
   box-shadow:0 .25em .9em rgba(0,0,0,.45);transition:transform .15s ease,box-shadow .15s ease,opacity .15s}
 /* 테두리는 조음방법 색 그대로 — 한눈에 4색이 갈리게 */
 .card.red{background:var(--red);--tint:229,50,45;--tintA:.32;border-color:#F2544E}

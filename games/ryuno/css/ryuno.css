@@ -59,26 +59,42 @@ h2{font-size:22px;font-weight:900;margin:28px 0 12px}
 /* ================= 카드 =================
    크기: 감싸는 곳의 --cw. 모든 글자는 em 이라 카드 크기를 따라감 */
 .card{width:var(--cw,100px);height:calc(var(--cw,100px)*1.5);font-size:calc(var(--cw,100px)/10);
-  border-radius:.9em;border:.45em solid #fff;position:relative;flex:none;color:#fff;overflow:hidden;
+  --art:linear-gradient(transparent,transparent);--tint:0,0,0;--tintA:0;
+  border-radius:.9em;border:.4em solid #fff;position:relative;flex:none;color:#fff;overflow:hidden;
   box-shadow:0 .25em .9em rgba(0,0,0,.45);transition:transform .15s ease,box-shadow .15s ease,opacity .15s}
-.card.red{background:var(--red)}.card.blue{background:var(--blue)}.card.grn{background:var(--grn)}
-.card.yel{background:var(--yel);color:#3a2a00}
-.card.blk{background:#151515}
-.card::before{content:"";position:absolute;inset:.35em;border-radius:.55em;border:.12em solid rgba(255,255,255,.35)}
-.card.yel::before{border-color:rgba(58,42,0,.25)}
-.card .cm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.card .cm span{width:72%;aspect-ratio:1/1;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
-  font-size:4.6em;font-weight:900;line-height:1;transform:rotate(-8deg);box-shadow:inset 0 -.06em 0 rgba(0,0,0,.12)}
-.card .cm span.sym{font-size:3.4em}
-.card.red .cm span{color:var(--red)}.card.blue .cm span{color:var(--blue)}.card.grn .cm span{color:var(--grn)}.card.yel .cm span{color:#B98500}
-.card.blk .cm span{background:conic-gradient(var(--red) 0 25%,var(--blue) 0 50%,var(--grn) 0 75%,var(--yel) 0);color:#fff;
-  text-shadow:0 .04em .12em rgba(0,0,0,.6)}
-.card .ck{position:absolute;top:.5em;left:.7em;font-size:1.7em;font-weight:900;line-height:1}
-.card .ck.r{top:auto;left:auto;bottom:1.9em;right:.7em;transform:rotate(180deg)}
-.card .cb{position:absolute;left:0;right:0;bottom:.55em;text-align:center;font-style:normal;font-size:1.05em;font-weight:700;white-space:nowrap;opacity:.95}
-.card.back{background:#151515}
-.card.back .cm span{background:none;box-shadow:none;width:auto;aspect-ratio:auto;color:var(--y);font-size:2.3em;font-style:italic;transform:rotate(-20deg);letter-spacing:-.04em}
-.card.back::before{border-color:rgba(254,229,0,.5)}
+/* 테두리는 조음방법 색 그대로 — 한눈에 4색이 갈리게 */
+.card.red{background:var(--red);--tint:229,50,45;--tintA:.32;border-color:#F2544E}
+.card.blue{background:var(--blue);--tint:31,111,209;--tintA:.32;border-color:#4A8FE6}
+.card.grn{background:var(--grn);--tint:34,164,71;--tintA:.32;border-color:#3CC066}
+.card.yel{background:var(--yel);--tint:242,183,5;--tintA:.28;border-color:#F8CF4A}
+.card.blk{background:#151515;--tint:10,12,20;--tintA:.14;border-color:#EDEDED}
+/* 카드 그림(35종) — 색 기운을 살짝 얹어 조음방법 색이 그림 위에서도 남게 */
+.card::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(var(--tint),var(--tintA)),rgba(var(--tint),var(--tintA))),var(--art);
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  box-shadow:inset 0 0 .7em rgba(var(--tint),.5)}
+.card::before{content:"";position:absolute;inset:.3em;border-radius:.6em;border:.1em solid rgba(255,255,255,.42);z-index:1;pointer-events:none}
+.card .cm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}
+/* 가운데 글자: 어두운 원판 + 흰 글자 + 그림자 → 그림 위에서도 0.1초에 읽힘 */
+.card .cm span{width:64%;aspect-ratio:1/1;border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,rgba(14,16,24,.42),rgba(8,10,16,.66));
+  border:.04em solid rgba(255,255,255,.52);
+  display:flex;align-items:center;justify-content:center;font-size:4.6em;font-weight:900;line-height:1;
+  transform:rotate(-8deg);color:#fff;
+  text-shadow:0 .025em .05em rgba(0,0,0,.95),0 0 .12em rgba(0,0,0,.85);
+  box-shadow:0 .08em .3em rgba(0,0,0,.5),inset 0 0 .45em rgba(0,0,0,.35)}
+.card .cm span.sym{font-size:3.3em}
+.card .ck{position:absolute;top:.45em;left:.6em;font-size:1.7em;font-weight:900;line-height:1;z-index:3;
+  color:#fff;text-shadow:0 .04em .07em rgba(0,0,0,.95),0 0 .22em rgba(0,0,0,.8)}
+.card .ck.r{top:auto;left:auto;bottom:1.95em;right:.6em;transform:rotate(180deg)}
+/* 아래 배지(조음 위치 · 세기): 어두운 알약 위 흰 글자 */
+.card .cb{position:absolute;left:.3em;right:.3em;bottom:.5em;z-index:3;text-align:center;font-style:normal;
+  font-size:.98em;font-weight:700;white-space:nowrap;color:#fff;padding:.1em .25em;letter-spacing:-.01em;border-radius:1em;
+  background:rgba(8,10,14,.6);text-shadow:0 .04em .07em rgba(0,0,0,.9);overflow:hidden;text-overflow:ellipsis}
+.card.back{background:#0d1424;border-color:#E7D6A2}
+/* 뒷면은 그림이 카드 안을 꽉 채움 — 글자는 그림의 문장(紋章)을 가려서 숨김 */
+.card.back .cm{display:none}
+.card.back::before{border-color:rgba(254,229,0,.45)}
 .card.land{animation:land .28s cubic-bezier(.2,1.4,.4,1)}
 @keyframes land{from{transform:translateY(-40%) rotate(-12deg) scale(1.15);opacity:.2}to{transform:none;opacity:1}}
 
@@ -397,17 +413,13 @@ body.player{overflow:hidden}
 @keyframes bob{50%{translate:0 -6px}}
 
 /* ---------- 카드 ---------- */
-/* 변경: 색 위에 비스듬한 빛 + 아래쪽 그림자 그라디언트를 얹어 입체감. 색 자체는 그대로라 칠판에서도 구분 잘 됨 */
+/* 그림 위에 아주 옅은 광택만 남김 (색은 테두리·색기운이 맡음) */
 .card.red,.card.blue,.card.grn,.card.yel{background-image:
-  radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.30),rgba(255,255,255,0) 55%),
-  linear-gradient(180deg,rgba(255,255,255,0) 55%,rgba(0,0,0,.20))}
-.card.blk{background-image:radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%)}
-.card.back{background-image:repeating-linear-gradient(135deg,rgba(254,229,0,.06) 0 6px,transparent 6px 14px),
-  radial-gradient(ellipse at 50% 40%,#2a2a2a,#111 75%)}
+  radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}
+.card.blk{background-image:radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 55%)}
+.card.back{background-image:radial-gradient(ellipse at 50% 40%,#1b2740,#0a1120 78%)}
 /* 변경: 흰 테두리 안쪽에 아주 얇은 그림자를 둬 테두리가 종이처럼 살짝 떠 보이게 */
 .card{box-shadow:inset 0 0 0 .08em rgba(0,0,0,.12),0 .25em .9em rgba(0,0,0,.45)}
-/* 변경: 가운데 흰 원에 살짝 볼록한 광택 */
-.card .cm span{box-shadow:inset 0 -.08em 0 rgba(0,0,0,.14),inset 0 .1em .2em rgba(255,255,255,.9),0 .06em .2em rgba(0,0,0,.18)}
 /* 변경: 낼 수 있는 카드는 노란 테두리가 숨쉬듯 빛남 (학생이 고를 카드를 바로 찾게) */
 .hand .card.can{animation:canpulse 1.4s ease-in-out infinite}
 @keyframes canpulse{50%{box-shadow:0 0 0 .3em var(--y),0 0 1.4em rgba(254,229,0,.7),0 .3em 1em rgba(0,0,0,.5)}}

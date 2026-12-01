@@ -3,11 +3,11 @@
    - 공개 정보(pub)와 내 손패(hands/나)만 구독합니다.
    - 하는 일은 모두 신호함(inbox)에 '요청'으로 보내고, 판정은 칠판이 합니다.
    ────────────────────────────────────────────────────────────── */
-import { Net, P } from "./net.js?v=202612011358";
-import { DECK, CONS, COLORS, COLOR_INFO, describe } from "./cards.js?v=202612011358";
-import { matchReason, canPlay, sameFace, RULES } from "./engine.js?v=202612011358";
-import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, rulesHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsToggle, lastLine } from "./ui.js?v=202612011358";
-import { Sound, fxOf } from "./sound.js?v=202612011358";
+import { Net, P } from "./net.js?v=202612011703";
+import { DECK, CONS, COLORS, COLOR_INFO, describe } from "./cards.js?v=202612011703";
+import { matchReason, canPlay, sameFace, RULES } from "./engine.js?v=202612011703";
+import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, rulesHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsToggle, lastLine, ic } from "./ui.js?v=202612011703";
+import { Sound, fxOf } from "./sound.js?v=202612011703";
 
 const ORDER = Object.keys(CONS);
 const sortKey = i => {
@@ -87,7 +87,7 @@ export function Player(code, name, ctx) {
       g("status").className = "status wait";
       g("status").innerHTML = msg;
       ["opps", "desc", "lastl"].forEach(k => g(k).innerHTML = "");
-      g("acts").innerHTML = `<button class="pill" data-rules="1">📖 규칙 보기</button>`;
+      g("acts").innerHTML = `<button class="pill" data-rules="1">${ic("book")} 규칙 보기</button>`;
       g("top").innerHTML = ""; g("deck").innerHTML = ""; g("cname").textContent = ""; g("dir").textContent = "";
       g("hand").innerHTML = "";
       if (g("modal").dataset.kind !== "rules") g("modal").className = "modal";
@@ -125,7 +125,7 @@ export function Player(code, name, ctx) {
     const st = g("status");
     if (V.phase === "end") { st.className = "status " + (V.winner === me ? "win" : "end"); st.innerHTML = V.winner === me ? "🏆 내가 이겼어요!" : `${esc(nm(V.winner))} 승리! 다음 판을 기다려요.`; }
     else if (V.quiz && V.quiz.target === me) { st.className = "status quiz"; st.innerHTML = `방어 문제! <b data-dl="${V.quiz.dl}"></b>`; }
-    else if (V.quiz) { st.className = "status"; st.innerHTML = `🛡️ ${esc(nm(V.quiz.target))} 방어 문제 푸는 중… <b data-dl="${V.quiz.dl}"></b>`; }
+    else if (V.quiz) { st.className = "status"; st.innerHTML = `${ic("shield")} ${esc(nm(V.quiz.target))} 방어 문제 푸는 중… <b data-dl="${V.quiz.dl}"></b>`; }
     else if (dl) { st.className = "status wait"; st.innerHTML = Net.now() < deal.at ? `🔀 새 테이블 발표 중… <span class="muted">${hand.tid}번 테이블</span>` : "카드를 받는 중…"; }
     else if (mine && V.atk) { st.className = "status mine atk"; st.innerHTML = `⚔ +${V.atk.n} 공격! 받아칠까요? <b data-dl="${V.dl}"></b>`; }
     else if (mine) { st.className = "status mine"; st.innerHTML = `${hand.drawn != null ? "뽑은 카드를 낼까요?" : "내 차례!"} <b data-dl="${V.dl}"></b>`; }
@@ -135,7 +135,7 @@ export function Player(code, name, ctx) {
     const at = V.p.indexOf(me), order = V.p.map((_, k) => V.p[(at + V.dir * (k + 1) + V.p.length * 7) % V.p.length]).filter(p => p !== me);
     g("opps").innerHTML = order.map(p => {
       const tag = V.uno && V.uno.pid === p ? (V.uno.safe ? `<i class="tag uno">류노!</i>` : `<i class="tag warn">1장!</i>`)
-        : V.atk && V.turn === p ? `<i class="tag warn">⚔+${V.atk.n}</i>` : V.quiz && V.quiz.target === p ? `<i class="tag q">🛡️</i>` : "";
+        : V.atk && V.turn === p ? `<i class="tag warn">⚔+${V.atk.n}</i>` : V.quiz && V.quiz.target === p ? `<i class="tag q">${ic("shield")}</i>` : "";
       return `<div class="opp ${V.turn === p ? "now" : ""} ${seats[p] && seats[p].on ? "" : "gone"}"><span>${esc(nm(p))}</span><b>${dl ? dealCount(V.p.indexOf(p), V.p.length, Net.now() - deal.at) : V.n[p]}</b>${tag}</div>`;
     }).join("");
     g("lastl").textContent = dl ? "" : lastLine(V.ev, nm);
@@ -195,7 +195,7 @@ export function Player(code, name, ctx) {
       if (m.dataset.q !== V.quiz.q + V.seq) {
         m.dataset.q = V.quiz.q + V.seq; answered = null;
         m.className = "modal on";
-        m.innerHTML = `<div class="mbox quiz"><div class="mh">🛡️ 방어 문제 · 맞히면 ${(V.quiz.n || 4) - 2}장만! <b data-dl="${V.quiz.dl}"></b></div>
+        m.innerHTML = `<div class="mbox quiz"><div class="mh">${ic("shield")} 방어 문제 · 맞히면 ${(V.quiz.n || 4) - 2}장만! <b data-dl="${V.quiz.dl}"></b></div>
           <div class="mq">${esc(V.quiz.q)}</div>
           <div class="mo">${V.quiz.opts.map((o, k) => `<button data-ans="${k}">${esc(o)}</button>`).join("")}</div></div>`;
       }

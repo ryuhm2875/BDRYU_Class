@@ -1,11 +1,39 @@
 /* ──────────────────────────────────────────────────────────────
    RYUNO · 칠판과 학생 화면이 함께 쓰는 그림·글
    ────────────────────────────────────────────────────────────── */
-import { DECK, CONS, COLOR_INFO, ACTION_NAME } from "./cards.js?v=202611180818";
+import { DECK, CONS, COLOR_INFO, ACTION_NAME } from "./cards.js?v=202612011328";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const 이가 = w => /[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? "이" : "가";
 export const 을를 = w => /[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? "을" : "를";
+
+/* ---------- 카드 그림 35종 (games/ryuno/img/*.webp, ASCII 이름) ----------
+   카드 한 장 = 그림 한 장. 글자는 그림 위에 그대로 얹습니다 */
+const CONS_ART = {
+  "ㅂ": "cons_b", "ㅃ": "cons_bb", "ㅍ": "cons_p",
+  "ㄷ": "cons_d", "ㄸ": "cons_dd", "ㅌ": "cons_t",
+  "ㄱ": "cons_g", "ㄲ": "cons_gg", "ㅋ": "cons_k",
+  "ㅅ": "cons_s", "ㅆ": "cons_ss", "ㅎ": "cons_h",
+  "ㅈ": "cons_j", "ㅉ": "cons_jj", "ㅊ": "cons_ch",
+  "ㅁ": "cons_m", "ㄴ": "cons_n", "ㅇ": "cons_ng", "ㄹ": "cons_r"
+};
+const VOW_ART = {
+  "ㅣ": "vow_i", "ㅔ": "vow_e", "ㅐ": "vow_ae", "ㅟ": "vow_wi", "ㅚ": "vow_oe",
+  "ㅡ": "vow_eu", "ㅓ": "vow_eo", "ㅏ": "vow_a", "ㅜ": "vow_u", "ㅗ": "vow_o"
+};
+export const artName = i => {
+  const c = DECK[i];
+  if (c.k === "n") return CONS_ART[c.j];
+  if (c.k === "wild") return VOW_ART[c.j];
+  return c.k;                                     // skip · rev · d2 · w4 · swap
+};
+/* url() 은 이 변수를 쓰는 CSS 파일 위치를 기준으로 풀리므로, 문서 기준 절대 주소로 넘깁니다 */
+const artVar = n => `--art:url('${new URL(`img/${n}.webp`, document.baseURI).href}')`;
+/* o.attr 에 이미 style="…" 이 있으면(손패의 --k, 바닥의 --fx) 그 안에 이어 붙입니다 */
+const withArt = (attr = "", n) => {
+  const v = artVar(n);
+  return /style="/.test(attr) ? attr.replace(/style="/, `style="${v};`) : `${attr} style="${v}"`;
+};
 
 /* ---------- 카드 한 장 ----------
    크기는 감싸는 곳의 --cw(카드 너비)로 정합니다. 글자는 모두 그 비율로 커짐 */
@@ -14,12 +42,12 @@ export function cardHTML(i, o = {}) {
   const cls = ["card"];
   if (c.c == null) cls.push("blk"); else cls.push(c.c);
   if (o.cls) cls.push(o.cls);
-  const attr = o.attr || "";
+  const attr = withArt(o.attr, artName(i));
   let mid, corner, badge;
   if (c.k === "n") {
     const x = CONS[c.j];
     mid = c.j; corner = c.j;
-    badge = `${x.p} · ${x.s || x.sub || "세기 없음"}`;
+    badge = `${x.p}·${x.s || x.sub || "세기 없음"}`;
   } else if (c.k === "wild") {
     mid = c.j; corner = c.j; badge = "단모음 와일드";
   } else if (c.k === "w4") {
@@ -32,7 +60,7 @@ export function cardHTML(i, o = {}) {
   const sym = c.k !== "n" && c.k !== "wild" ? " sym" : "";
   return `<div class="${cls.join(" ")}" ${attr}><b class="ck">${corner}</b><div class="cm"><span class="${sym}">${mid}</span></div><b class="ck r">${corner}</b><i class="cb">${badge}</i></div>`;
 }
-export const backHTML = (o = {}) => `<div class="card back ${o.cls || ""}"><div class="cm"><span>RYUNO</span></div></div>`;
+export const backHTML = (o = {}) => `<div class="card back ${o.cls || ""}" ${withArt("", "back")}><div class="cm"><span>RYUNO</span></div></div>`;
 
 export const colorName = c => c ? `${COLOR_INFO[c].name} · ${COLOR_INFO[c].manner}` : "";
 

@@ -5,10 +5,10 @@
    ?local=1           → 인터넷 없이 한 브라우저 탭끼리 시험
    ?tab=1             → 탭마다 다른 사람으로 접속 (PC 한 대로 시험할 때)
    ────────────────────────────────────────────────────────────── */
-import { Net, P, CODE_RE } from "./net.js?v=202612011358";
-import { Board } from "./board.js?v=202612011358";
-import { Player } from "./player.js?v=202612011358";
-import { esc, rulesHTML } from "./ui.js?v=202612011358";
+import { Net, P, CODE_RE } from "./net.js?v=202612011703";
+import { Board } from "./board.js?v=202612011703";
+import { Player } from "./player.js?v=202612011703";
+import { esc, rulesHTML, ic } from "./ui.js?v=202612011703";
 
 const QS = new URLSearchParams(location.search);
 const $app = document.getElementById("app");
@@ -58,7 +58,7 @@ function Home() {
     <div class="hero"><div class="hcards"><i class="c1">ㄷ</i><i class="c2">ㄴ</i><i class="c3">ㅈ</i></div>
       <h1>한글 음운으로 하는<br>우노, <span class="y">류노!</span></h1>
       <p class="lead">색이 같거나, 조음 위치가 같거나, 소리 세기가 같으면 낼 수 있어요.<br>손에 든 카드를 가장 먼저 다 내면 이겨요.</p>
-      <button class="pill ghost" id="rl">📖 규칙 보기</button></div>
+      <button class="pill ghost" id="rl">${ic("book")} 규칙 보기</button></div>
     <div class="grid2 homegrid">
       <div class="box host"><h2 style="margin-top:0">칠판 · 모둠 태블릿</h2>
         <p class="muted" style="margin-bottom:18px">방 번호와 QR을 띄우고 게임판을 보여 줍니다. 이 기기가 심판을 맡아요.</p>

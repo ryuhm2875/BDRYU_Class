@@ -5,14 +5,14 @@
    - 전자칠판: 테이블 여러 개를 한꺼번에 / 모둠 태블릿: 테이블 하나
    - [선생님] 판: 멈춤 · 깜짝 문제 · 난이도 · 학생 관리 · 별 순위 · 소리
    ────────────────────────────────────────────────────────────── */
-import { Net, P, newCode } from "./net.js?v=202612011358";
-import { STALE_MS } from "./firebase-config.js?v=202612011358";
-import * as E from "./engine.js?v=202612011358";
-import { COLOR_INFO } from "./cards.js?v=202612011358";
-import { shuffle } from "./rng.js?v=202612011358";
-import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, chartHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsOn, fsToggle } from "./ui.js?v=202612011358";
-import { initBank, pickQuestion, openManager, LV_NAME } from "./qbank.js?v=202612011358";
-import { Sound, fxOf } from "./sound.js?v=202612011358";
+import { Net, P, newCode } from "./net.js?v=202612011703";
+import { STALE_MS } from "./firebase-config.js?v=202612011703";
+import * as E from "./engine.js?v=202612011703";
+import { COLOR_INFO } from "./cards.js?v=202612011703";
+import { shuffle } from "./rng.js?v=202612011703";
+import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, chartHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsOn, fsToggle, ic } from "./ui.js?v=202612011703";
+import { initBank, pickQuestion, openManager, LV_NAME } from "./qbank.js?v=202612011703";
+import { Sound, fxOf } from "./sound.js?v=202612011703";
 
 const LS = "ryuno-host-v1";
 const LEVELS = {
@@ -423,7 +423,7 @@ function renderLobby() {
       <div class="muted small">${esc(ctx.joinURL(code).replace(/^https?:\/\//, ""))}</div>
     </div>
     <div class="lb-right">
-      <h2>들어온 사람 <b class="y">${on.length}</b>명${ids.length > on.length || H.round || Object.keys(H.stars).length ? ` <button class="pill sm tidy" data-b="tidy">🧹 방 정리</button>` : ""}</h2>
+      <h2>들어온 사람 <b class="y">${on.length}</b>명${ids.length > on.length || H.round || Object.keys(H.stars).length ? ` <button class="pill sm tidy" data-b="tidy">${ic("tidy")} 방 정리</button>` : ""}</h2>
       <div class="chips">${ids.length ? ids.map(u => `<span class="chip ${seats[u].on ? "" : "off"}">${esc(seats[u].name)}${H.stars[u] ? ` <i>⭐${H.stars[u]}</i>` : ""}</span>`).join("") : `<span class="muted">QR을 찍거나 방 번호를 넣어 들어오세요.</span>`}</div>
       <div class="opt"><span>한 테이블 인원</span><div class="seg">${[3, 4, 5, 6].map(n => `<button data-size="${n}" class="${H.cfg.size === n ? "on" : ""}">${n}명</button>`).join("")}</div></div>
       <div class="opt"><span>방어 문제</span><div class="seg">${Object.entries(LEVELS).map(([k2, v]) => `<button data-lv="${k2}" class="${H.cfg.level === k2 ? "on" : ""}">${v.name}</button>`).join("")}</div>
@@ -627,9 +627,9 @@ function renderEnd(T) {
   $stage.innerHTML = `${head(`<span class="bround">${multi ? `<b class="tno">${T.id}번 테이블</b> · ` : ""}${T.rnd || 1}판 결과</span>`)}
     <h1 class="etitle">🏆 ${esc(nm(T.winner))} 승리!</h1>
     <div class="results g1 ${top.length ? "withstars" : ""}"><div class="res-t">
-      <ol>${E.ranking(T).map((p, i) => `<li class="${i === 0 ? "w" : ""}"><span>${i === 0 ? "🏆" : i + 1}</span>${esc(nm(p))}<b>${T.hands[p] ? T.hands[p].length : 0}장</b></li>`).join("")}</ol></div></div>
+      <ol>${E.ranking(T).map((p, i) => `<li class="${i === 0 ? "w" : ""}"><span>${i === 0 ? "🏆" : i + 1}</span>${esc(nm(p))}<b>${T.hands[p] ? T.hands[p].length : 0}장</b></li>`).join("")}</ol></div>${!multi && T.disc && T.disc.length ? `<div class="ecard">${cardHTML(T.disc[T.disc.length - 1])}<small>마지막으로 낸 카드</small></div>` : ""}</div>
     ${top.length ? `<div class="stars"><b>⭐ 별 순위</b>${top.map(([u, n], i) => `<span>${i + 1}. ${esc(nm(u))} <i>${n}</i></span>`).join("")}</div>` : ""}
-    <div class="ego"><button class="pill y xl" data-b="next">다음 판</button>${multi ? "" : `<button class="pill" data-b="tidy">🧹 방 정리</button><button class="pill" data-b="lobby">대기실로</button>`}</div>${zoomBar(T)}`;
+    <div class="ego"><button class="pill y xl" data-b="next">다음 판</button>${multi ? "" : `<button class="pill" data-b="tidy">${ic("tidy")} 방 정리</button><button class="pill" data-b="lobby">대기실로</button>`}</div>${zoomBar(T)}`;
   wire();
 }
 /* ---------- 겹쳐 뜨는 것: 멈춤 · 깜짝 문제 ---------- */
@@ -700,7 +700,7 @@ function renderPanel() {
     <details class="tp-sec" data-k="rec" ${opened.has("rec") ? "open" : ""}><summary>📋 기록 <span class="muted">별 순위 · 지난 판</span></summary>
       ${top.length ? `<div class="tp-stars">${top.map(([u, n], i) => `<span>${i + 1}. ${esc(nm(u))} <b>⭐${n}</b></span>`).join("")}</div><div class="muted small">승리 3 · 방어 성공 1 · 깜짝 문제 1</div>` : `<div class="muted small">아직 별이 없어요.</div>`}
       ${H.history.length ? `<div class="tp-hist">${H.history.slice(-8).reverse().map(h => `<div>${h.multi || h.tables ? `${h.id || ""}번 · ` : ""}${h.rnd || h.round || ""}판 🏆${esc(nm(h.winner || (h.tables && h.tables[0] && h.tables[0].winner)))}</div>`).join("")}</div>` : ""}
-      <div class="tp-row"><button class="pill sm" data-t="tidy">🧹 방 정리</button><button class="pill sm r" data-t="close-room">방 닫기</button></div></details>
+      <div class="tp-row"><button class="pill sm" data-t="tidy">${ic("tidy")} 방 정리</button><button class="pill sm r" data-t="close-room">방 닫기</button></div></details>
     <div class="muted small tp-foot">스페이스바: 모두 멈춤 / 다시 시작</div>`;
   $tp.onclick = e => {
     const b = e.target.closest("button"); if (!b) return;

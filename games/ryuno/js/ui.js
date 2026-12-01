@@ -1,7 +1,7 @@
 /* ──────────────────────────────────────────────────────────────
    RYUNO · 칠판과 학생 화면이 함께 쓰는 그림·글
    ────────────────────────────────────────────────────────────── */
-import { DECK, CONS, COLOR_INFO, ACTION_NAME } from "./cards.js?v=202612011358";
+import { DECK, CONS, COLOR_INFO, ACTION_NAME } from "./cards.js?v=202612011703";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const 이가 = w => /[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? "이" : "가";
@@ -37,6 +37,13 @@ const withArt = (attr = "", n) => {
 
 /* ---------- 카드 한 장 ----------
    크기는 감싸는 곳의 --cw(카드 너비)로 정합니다. 글자는 모두 그 비율로 커짐 */
+/* 작은 자리용 금빛 아이콘 (이모지 대신) — 승리 트로피·맞바꿈 카드는 이모지 그대로 */
+const ICONS = {
+  book: '<path d="M3 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zm18 0c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/>',
+  shield: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/>',
+  tidy: '<path d="M12 4a8 8 0 1 0 8 8h-2.4A5.6 5.6 0 1 1 12 6.4V9l4-4-4-4z"/>',
+};
+export const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[n]}</svg>`;
 export function cardHTML(i, o = {}) {
   const c = DECK[i];
   const cls = ["card"];

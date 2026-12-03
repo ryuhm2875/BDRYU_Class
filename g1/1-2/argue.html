@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>우리 학교에 필요한 것 — 주장하는 글쓰기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --bg:#FFFFFF; --soft:#F7F6F3; --line:#E9E9E7; --ink:#37352F; --mute:#787774;
+  --blue:#2383E2; --blue-soft:#E7F3FB; --green:#0F7B6C; --green-soft:#DDEDEA;
+  --orange:#D9730D; --orange-soft:#FBF3DB; --red:#E03E3E; --red-soft:#FBE4E4;
+  --r:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:'Noto Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-size:17px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* 로그인 */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--soft)}
+.login-box{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:36px 30px}
+.login-box .kicker{font-size:14px;color:var(--mute);margin:0 0 6px}
+.login-box h1{font-size:26px;line-height:1.4;margin:0 0 26px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-bottom:6px}
+input[type=text],input[type=password],textarea,select{width:100%;border:1px solid var(--line);border-radius:var(--r);
+  background:#fff;padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+textarea{resize:vertical;min-height:110px;line-height:1.75;word-break:keep-all}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:var(--r);
+  padding:12px 20px;font-weight:500;cursor:pointer;min-height:48px}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:active{filter:brightness(.92)}
+.btn-line{background:#fff;border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-wide{width:100%}
+.err{color:var(--red);font-size:15px;margin:10px 0 0;min-height:1em}
+
+/* 상단 */
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+.top .who{font-weight:700}
+.top .topic{flex:1;min-width:0;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.save{font-size:13px;color:var(--mute);white-space:nowrap}
+.save.ok::before{content:"● ";color:var(--green)}
+.save.ing::before{content:"● ";color:var(--orange)}
+.save.bad::before{content:"● ";color:var(--red)}
+nav.steps{max-width:860px;margin:0 auto;padding:0 20px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step-tab{border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:8px 6px;text-align:center;cursor:pointer;line-height:1.35}
+.step-tab b{display:block;font-size:15px}
+.step-tab span{font-size:12px;color:var(--mute)}
+.step-tab.on{border-color:var(--blue);background:var(--blue-soft)}
+.step-tab.done span{color:var(--green)}
+.step-tab.lock{opacity:.45;cursor:not-allowed}
+
+/* 본문 */
+main{max-width:860px;margin:0 auto;padding:28px 20px 120px}
+h2{font-size:24px;line-height:1.4;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 24px}
+.card{border:1px solid var(--line);border-radius:12px;padding:22px 22px 18px;margin-bottom:20px;background:#fff}
+.card h3{font-size:18px;margin:0 0 4px}
+.card .sub{font-size:15px;color:var(--mute);margin:0 0 16px}
+.q{margin-bottom:18px}
+.q > label{display:block;font-weight:500;margin-bottom:6px}
+.q .hint{display:block;font-size:14px;color:var(--mute);font-weight:400;margin-top:2px}
+.count{text-align:right;font-size:13px;color:var(--mute);margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.idea{border-top:1px dashed var(--line);padding-top:14px;margin-top:4px}
+.idea:first-of-type{border-top:0;padding-top:0}
+.idea-n{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:6px}
+.topic-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:19px;font-weight:500}
+.topic-line input{width:auto;flex:1;min-width:160px;font-size:18px}
+.preview{margin-top:12px;padding:14px 16px;background:var(--soft);border-radius:var(--r);font-size:18px;font-weight:700}
+.preview small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.tip{background:var(--orange-soft);border-radius:var(--r);padding:12px 16px;font-size:15px;margin-bottom:20px}
+.done-box{background:var(--green-soft);color:var(--green);border-radius:var(--r);padding:12px 16px;font-size:15px;font-weight:500;margin-bottom:18px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+details.memo{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:14px 18px;margin-bottom:20px}
+details.memo summary{cursor:pointer;font-weight:500}
+.memo-body{margin-top:12px;font-size:15px}
+.memo-body dt{color:var(--mute);font-size:13px;margin-top:10px}
+.memo-body dd{margin:2px 0 0;white-space:pre-wrap}
+fieldset{border:0;padding:0;margin:0}
+fieldset[disabled] textarea,fieldset[disabled] input,fieldset[disabled] select{background:var(--soft);color:#55534e}
+#final{min-height:520px;font-size:17px}
+
+/* 알림 */
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:var(--r);font-size:15px;transition:.2s;z-index:50;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#modal{position:fixed;inset:0;background:rgba(15,15,15,.35);display:flex;align-items:center;justify-content:center;padding:24px;z-index:40}
+.modal-box{background:#fff;border-radius:12px;max-width:420px;width:100%;padding:26px 24px 20px}
+.modal-box h4{margin:0 0 8px;font-size:19px}
+.modal-box p{margin:0 0 20px;color:var(--mute);font-size:15px;white-space:pre-line}
+
+@media (max-width:640px){
+  .row2{grid-template-columns:1fr}
+  .top .topic{display:none}
+  .card{padding:18px 16px 14px}
+}
+</style>
+</head>
+<body>
+
+<!-- ───────── 로그인 ───────── -->
+<section id="login">
+  <div class="login-box">
+    <p class="kicker">1학년 국어 · 쓰기 수행평가</p>
+    <h1>우리 학교에 필요한 것<br>주장하는 글쓰기</h1>
+    <div class="field"><label for="inId">학번 (예: 10203)</label>
+      <input type="text" id="inId" inputmode="numeric" autocomplete="off" maxlength="5"></div>
+    <div class="field"><label for="inName">이름</label>
+      <input type="text" id="inName" autocomplete="off" maxlength="10"></div>
+    <div class="field"><label for="inPw">수업 비밀번호</label>
+      <input type="password" id="inPw" autocomplete="off" placeholder="선생님이 알려 준 비밀번호"></div>
+    <button class="btn btn-blue btn-wide" id="btnLogin">시작하기</button>
+    <p class="err" id="loginErr"></p>
+  </div>
+</section>
+
+<!-- ───────── 작성 화면 ───────── -->
+<section id="app" class="hidden">
+  <header>
+    <div class="top">
+      <span class="who" id="who"></span>
+      <span class="topic" id="topTopic"></span>
+      <span class="save ok" id="saveState">저장됨</span>
+    </div>
+    <nav class="steps" id="stepNav"></nav>
+  </header>
+
+  <main>
+    <!-- 1차시 -->
+    <div class="panel" data-step="1">
+      <h2>1차시 · 논제 정하기</h2>
+      <p class="lead">우리 학교에 필요한 것을 떠올려 보고,<br>그중 하나를 골라 내 글의 논제로 정합니다.</p>
+
+      <div class="card">
+        <h3>① 우리 학교에 필요한 것은?</h3>
+        <p class="sub">생각나는 것을 1~3개 적어 주세요. 선생님만 봅니다.</p>
+        <div id="doneIdeas" class="done-box hidden">의견을 보냈습니다. 이제 ②에서 논제를 정해 보세요.</div>
+        <fieldset id="fsIdeas">
+          <div class="idea">
+            <div class="idea-n">의견 1 (필수)</div>
+            <div class="q"><label>필요한 것</label><input type="text" data-k="s1.i1w" maxlength="40" placeholder="예: 쉬는 시간에 쉴 수 있는 휴게 공간"></div>
+            <div class="q"><label>그렇게 생각한 까닭</label><textarea data-k="s1.i1y" rows="2" placeholder="예: 쉬는 시간에 앉아서 이야기할 곳이 복도밖에 없다."></textarea></div>
+          </div>
+          <div class="idea">
+            <div class="idea-n">의견 2 (선택)</div>
+            <div class="q"><label>필요한 것</label><input type="text" data-k="s1.i2w" maxlength="40"></div>
+            <div class="q"><label>그렇게 생각한 까닭</label><textarea data-k="s1.i2y" rows="2"></textarea></div>
+          </div>
+          <div class="idea">
+            <div class="idea-n">의견 3 (선택)</div>
+            <div class="q"><label>필요한 것</label><input type="text" data-k="s1.i3w" maxlength="40"></div>
+            <div class="q"><label>그렇게 생각한 까닭</label><textarea data-k="s1.i3y" rows="2"></textarea></div>
+          </div>
+          <div class="actions"><button class="btn btn-blue" id="btnIdeas">의견 보내기</button></div>
+        </fieldset>
+      </div>
+
+      <div class="card" id="cardTopic">
+        <h3>② 나의 논제 정하기</h3>
+        <p class="sub">위 의견 가운데 하나를 고르거나, 새로 정해도 됩니다.</p>
+        <fieldset id="fs1">
+          <div class="q">
+            <div class="topic-line">우리 학교에는
+              <input type="text" data-k="s1.need" maxlength="30" placeholder="필요한 것">
+              <span id="josa">이/가</span> 필요하다.</div>
+            <div class="preview"><small>내 논제</small><span id="topicPreview">우리 학교에는 ○○이/가 필요하다.</span></div>
+          </div>
+          <div class="q"><label>이 논제를 고른 까닭<span class="hint">어떤 문제를 겪었거나 보았는지 구체적으로 써 보세요.</span></label>
+            <textarea data-k="s1.why" rows="4"></textarea><div class="count"></div></div>
+          <div class="actions"><button class="btn btn-blue" data-submit="1">1차시 제출</button></div>
+        </fieldset>
+      </div>
+    </div>
+
+    <!-- 2차시 -->
+    <div class="panel hidden" data-step="2">
+      <h2>2차시 · 근거와 반론 준비하기</h2>
+      <p class="lead">주장을 뒷받침할 근거를 모으고,<br>반대쪽 생각에도 미리 답해 봅니다.</p>
+      <div class="tip">근거 두 가지는 <b>서로 다른 종류</b>로 골라 보세요.<br>자료를 가져왔다면 출처를 꼭 적습니다.</div>
+      <fieldset id="fs2">
+        <div class="card">
+          <h3>근거 1</h3>
+          <div class="q"><label>근거 내용<span class="hint">왜 필요한지 한두 문장으로 씁니다.</span></label>
+            <textarea data-k="s2.r1" rows="3"></textarea><div class="count"></div></div>
+          <div class="row2">
+            <div class="q"><label>근거의 종류</label>
+              <select data-k="s2.r1t"><option value="">고르세요</option><option>통계·설문 조사</option><option>사례·경험</option><option>전문가 의견</option><option>기사·책 내용</option><option>기타</option></select></div>
+            <div class="q"><label>출처</label><input type="text" data-k="s2.r1s" placeholder="예: ○○신문, 2025. 3. 2."></div>
+          </div>
+          <div class="q"><label>뒷받침 자료<span class="hint">수치, 사례, 인용한 말 등을 직접 정리해 씁니다.</span></label>
+            <textarea data-k="s2.r1d" rows="3"></textarea><div class="count"></div></div>
+        </div>
+        <div class="card">
+          <h3>근거 2</h3>
+          <div class="q"><label>근거 내용</label>
+            <textarea data-k="s2.r2" rows="3"></textarea><div class="count"></div></div>
+          <div class="row2">
+            <div class="q"><label>근거의 종류</label>
+              <select data-k="s2.r2t"><option value="">고르세요</option><option>통계·설문 조사</option><option>사례·경험</option><option>전문가 의견</option><option>기사·책 내용</option><option>기타</option></select></div>
+            <div class="q"><label>출처</label><input type="text" data-k="s2.r2s"></div>
+          </div>
+          <div class="q"><label>뒷받침 자료</label>
+            <textarea data-k="s2.r2d" rows="3"></textarea><div class="count"></div></div>
+        </div>
+        <div class="card">
+          <h3>예상되는 반론과 재반박</h3>
+          <div class="q"><label>예상되는 반론<span class="hint">내 주장에 반대하는 사람은 뭐라고 말할까요?</span></label>
+            <textarea data-k="s2.ob" rows="3"></textarea><div class="count"></div></div>
+          <div class="q"><label>나의 재반박<span class="hint">그 반론에 어떻게 답할 수 있을까요?</span></label>
+            <textarea data-k="s2.re" rows="3"></textarea><div class="count"></div></div>
+        </div>
+        <div class="actions"><button class="btn btn-blue" data-submit="2">2차시 제출</button></div>
+      </fieldset>
+    </div>
+
+    <!-- 3차시 -->
+    <div class="panel hidden" data-step="3">
+      <h2>3차시 · 초고 쓰기</h2>
+      <p class="lead">서론, 본론, 결론으로 나누어 씁니다.<br>문단마다 중심 생각이 하나씩 들어가게 해 보세요.</p>
+      <details class="memo" open><summary>내가 준비한 내용 보기</summary><dl class="memo-body" id="memo3"></dl></details>
+      <fieldset id="fs3">
+        <div class="card">
+          <div class="q"><label>서론<span class="hint">문제 상황을 소개하고, 나의 주장을 분명하게 밝힙니다.</span></label>
+            <textarea data-k="s3.intro" rows="5"></textarea><div class="count"></div></div>
+          <div class="q"><label>본론 1<span class="hint">근거 1과 뒷받침 자료, 그리고 그것이 왜 주장을 뒷받침하는지.</span></label>
+            <textarea data-k="s3.b1" rows="6"></textarea><div class="count"></div></div>
+          <div class="q"><label>본론 2<span class="hint">근거 2와 뒷받침 자료.</span></label>
+            <textarea data-k="s3.b2" rows="6"></textarea><div class="count"></div></div>
+          <div class="q"><label>본론 3<span class="hint">예상되는 반론과 그에 대한 재반박.</span></label>
+            <textarea data-k="s3.b3" rows="5"></textarea><div class="count"></div></div>
+          <div class="q"><label>결론<span class="hint">내용을 정리하고 주장을 다시 강조합니다.</span></label>
+            <textarea data-k="s3.end" rows="4"></textarea><div class="count"></div></div>
+          <div class="count" id="total3"></div>
+        </div>
+        <div class="actions"><button class="btn btn-blue" data-submit="3">3차시 제출</button></div>
+      </fieldset>
+    </div>
+
+    <!-- 4차시 -->
+    <div class="panel hidden" data-step="4">
+      <h2>4차시 · 고쳐 쓰고 완성하기</h2>
+      <p class="lead">초고를 한 편의 글로 모아 두었습니다.<br>읽어 보며 고친 뒤 최종 제출합니다.</p>
+      <div class="tip">고쳐 쓸 때 살펴볼 것<br>
+        · 주장이 서론과 결론에 분명하게 드러나는가?<br>
+        · 근거가 주장과 이어지는 까닭을 설명했는가?<br>
+        · 문단이 잘 나뉘고 순서가 자연스러운가?<br>
+        · 맞춤법과 띄어쓰기, 지나치게 긴 문장은 없는가?</div>
+      <fieldset id="fs4">
+        <div class="card">
+          <div class="q"><label>제목</label><input type="text" data-k="s4.title" maxlength="40"></div>
+          <div class="q"><label>최종 글<span class="hint">문단 사이는 한 줄 띄어 주세요.</span></label>
+            <textarea id="final" data-k="s4.essay"></textarea><div class="count"></div></div>
+        </div>
+        <div class="actions"><button class="btn btn-blue" data-submit="4">최종 제출</button></div>
+      </fieldset>
+    </div>
+  </main>
+</section>
+
+<div id="toast"></div>
+<div id="modal" class="hidden"><div class="modal-box"><h4 id="mTitle"></h4><p id="mText"></p>
+  <div class="actions"><button class="btn btn-line" id="mNo">취소</button><button class="btn btn-blue" id="mYes">제출하기</button></div></div></div>
+
+<script>
+/* ───────────────────────── 설정 ─────────────────────────
+   GAS_URL : 앱스 스크립트를 배포한 뒤 받은 웹 앱 주소를 넣습니다.
+   COLLECTION : 파이어베이스에 저장되는 이름 (독서 일지와 겹치지 않게)    */
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzMK7jbq8rGzcFGow4CTqon5zN3wNIYp_s98cvXu3ukn3wH539cScVV73ctoOPOFkecDA/exec";
+const COLLECTION = "argue_g1_2026";
+const LOG_GAP = 60 * 1000;   // 과정 기록을 시트로 보내는 최소 간격 (60초)
+const BIG_JUMP = 20;         // 한 번에 이보다 많은 글자가 들어오면 붙여넣기로 보고 되돌림
+
+const firebaseConfig = {apiKey:"AIzaSyBrH9cKPlqCXHCN45LMU7UIOAE2GwcSExk",authDomain:"book-fa0fe.firebaseapp.com",
+  projectId:"book-fa0fe",storageBucket:"book-fa0fe.firebasestorage.app",messagingSenderId:"443137722150",
+  appId:"1:443137722150:web:d2267751a5886fd2c0e3e7"};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+/* ───────────────────────── 상태 ───────────────────────── */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let user = null;            // {studentId, name}
+let data = {s1:{},s2:{},s3:{},s4:{},done:{}};
+let cur = 1;
+let saveTimer = null, lastLog = {}, dirtyLog = {};
+const STEP_NAMES = {1:"논제 정하기",2:"근거·반론",3:"초고",4:"고쳐쓰기"};
+const gasReady = () => /^https:\/\/script\.google\.com\//.test(GAS_URL);
+const lsKey = () => `argue_${user.studentId}_${user.name}`;
+
+/* ───────────────────────── 서버 통신 ───────────────────────── */
+async function gas(payload){
+  if(!gasReady()) return {success:false, message:"앱스 스크립트 주소(GAS_URL)가 설정되지 않았습니다."};
+  const res = await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
+  return res.json();
+}
+function gasBeacon(payload){
+  if(!gasReady()) return;
+  try{ navigator.sendBeacon(GAS_URL, new Blob([JSON.stringify(payload)],{type:"text/plain"})); }catch(e){}
+}
+
+/* ───────────────────────── 로그인 ───────────────────────── */
+$("#btnLogin").onclick = login;
+$("#inPw").addEventListener("keydown", e => { if(e.key === "Enter") login(); });
+async function login(){
+  const studentId = $("#inId").value.trim(), name = $("#inName").value.trim(), pw = $("#inPw").value;
+  const err = $("#loginErr"); err.textContent = "";
+  if(!/^\d{5}$/.test(studentId)) return err.textContent = "학번 다섯 자리를 입력해 주세요.";
+  if(!name) return err.textContent = "이름을 입력해 주세요.";
+  if(!pw) return err.textContent = "수업 비밀번호를 입력해 주세요.";
+  const b = $("#btnLogin"); b.disabled = true; b.textContent = "확인 중…";
+  try{
+    const r = await gas({type:"login", studentId, name, pw});
+    if(!r.success){ err.textContent = r.message || "로그인에 실패했습니다."; return; }
+    user = {studentId, name};
+    await loadData();
+    startApp();
+  }catch(e){ err.textContent = "서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요."; }
+  finally{ b.disabled = false; b.textContent = "시작하기"; }
+}
+
+async function loadData(){
+  let remote = null, local = null;
+  try{ const d = await db.collection(COLLECTION).doc(`${user.studentId}_${user.name}`).get(); if(d.exists) remote = d.data(); }catch(e){}
+  try{ local = JSON.parse(localStorage.getItem(lsKey()) || "null"); }catch(e){}
+  const pick = (remote && local) ? ((local._t || 0) > (remote._t || 0) ? local : remote) : (remote || local);
+  if(pick) data = Object.assign({s1:{},s2:{},s3:{},s4:{},done:{}}, pick);
+}
+
+/* ───────────────────────── 화면 ───────────────────────── */
+function startApp(){
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $("#who").textContent = `${user.studentId} ${user.name}`;
+  $$("[data-k]").forEach(el => {
+    const [s,k] = el.dataset.k.split(".");
+    el.value = data[s][k] || "";
+    guard(el);
+    el.addEventListener("input", () => onEdit(el));
+    el.addEventListener("change", () => onEdit(el));
+  });
+  $$("[data-submit]").forEach(b => b.onclick = () => askSubmit(+b.dataset.submit));
+  $("#btnIdeas").onclick = askIdeas;
+  // 처음 들어갈 차시: 아직 제출하지 않은 가장 앞 차시
+  cur = [1,2,3,4].find(n => !data.done[n]) || 4;
+  render();
+  document.addEventListener("visibilitychange", () => { if(document.hidden){ flushSave(); flushLog(true); } });
+  window.addEventListener("pagehide", () => { flushSave(); flushLog(true); });
+  setInterval(() => flushLog(false), 15 * 1000);
+}
+
+function unlocked(n){ return n === 1 || !!data.done[n-1]; }
+
+function render(){
+  // 차시 탭
+  $("#stepNav").innerHTML = [1,2,3,4].map(n => {
+    const cls = ["step-tab", n===cur?"on":"", data.done[n]?"done":"", unlocked(n)?"":"lock"].join(" ");
+    const st = data.done[n] ? "제출함" : (unlocked(n) ? "작성 중" : "잠김");
+    return `<button class="${cls}" data-go="${n}"><b>${n}차시</b><span>${STEP_NAMES[n]} · ${st}</span></button>`;
+  }).join("");
+  $$("[data-go]").forEach(b => b.onclick = () => {
+    const n = +b.dataset.go;
+    if(!unlocked(n)) return toast(`${n-1}차시를 먼저 제출해야 열립니다.`);
+    cur = n; render(); window.scrollTo({top:0});
+  });
+  $$(".panel").forEach(p => p.classList.toggle("hidden", +p.dataset.step !== cur));
+
+  // 1차시: ① 의견을 보내야 ② 논제가 열림
+  $("#fsIdeas").disabled = !!data.done.ideas;
+  $("#doneIdeas").classList.toggle("hidden", !data.done.ideas);
+  $("#btnIdeas").classList.toggle("hidden", !!data.done.ideas);
+  $("#cardTopic").style.opacity = data.done.ideas ? 1 : .45;
+  $("#fs1").disabled = !data.done.ideas || !!data.done[1];
+
+  // 차시 제출 후 잠금
+  [2,3,4].forEach(n => $("#fs"+n).disabled = !!data.done[n]);
+  [1,2,3,4].forEach(n => {
+    const btn = $(`[data-submit="${n}"]`);
+    btn.textContent = data.done[n] ? "제출 완료" : (n===4 ? "최종 제출" : `${n}차시 제출`);
+  });
+
+  if(cur === 3) fillMemo();
+  if(cur === 4 && !data.done[4] && !(data.s4.essay || "").trim()) prefillFinal();
+  updateTopic(); updateCounts();
+}
+
+function topicText(){
+  const need = (data.s1.need || "").trim();
+  return need ? `우리 학교에는 ${need}${josa(need)} 필요하다.` : "";
+}
+function josa(w){
+  const c = w.charCodeAt(w.length-1);
+  if(c < 0xAC00 || c > 0xD7A3) return "이/가";
+  return (c - 0xAC00) % 28 ? "이" : "가";
+}
+function updateTopic(){
+  const need = (data.s1.need || "").trim();
+  $("#josa").textContent = need ? josa(need) : "이/가";
+  $("#topicPreview").textContent = topicText() || "우리 학교에는 ○○이/가 필요하다.";
+  $("#topTopic").textContent = topicText();
+}
+function updateCounts(){
+  $$("textarea[data-k]").forEach(t => {
+    const c = t.parentElement.querySelector(".count");
+    if(c) c.textContent = `${t.value.length}자`;
+  });
+  const total = ["intro","b1","b2","b3","end"].reduce((a,k) => a + (data.s3[k] || "").length, 0);
+  $("#total3").textContent = `초고 전체 ${total}자`;
+}
+function esc(s){ return String(s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fillMemo(){
+  const s = data.s2, rows = [
+    ["논제", topicText()], ["고른 까닭", data.s1.why],
+    ["근거 1", s.r1], ["근거 1 자료", [s.r1d, s.r1s && `(출처: ${s.r1s})`].filter(Boolean).join(" ")],
+    ["근거 2", s.r2], ["근거 2 자료", [s.r2d, s.r2s && `(출처: ${s.r2s})`].filter(Boolean).join(" ")],
+    ["예상 반론", s.ob], ["재반박", s.re]];
+  $("#memo3").innerHTML = rows.map(([a,b]) => `<dt>${a}</dt><dd>${esc(b) || "—"}</dd>`).join("");
+}
+function prefillFinal(){
+  const s = data.s3;
+  const text = [s.intro, s.b1, s.b2, s.b3, s.end].map(x => (x || "").trim()).filter(Boolean).join("\n\n");
+  data.s4.essay = text;
+  const el = $("#final"); el.value = text; el._prev = text;
+  if(!data.s4.title) { data.s4.title = topicText().replace(/\.$/,""); $('[data-k="s4.title"]').value = data.s4.title; }
+  queueSave();
+}
+
+/* ───────────────────────── 붙여넣기 막기 ─────────────────────────
+   붙여넣기·끌어다 놓기·복사·잘라내기를 막고,
+   키보드 클립보드 기능처럼 이벤트 없이 한꺼번에 들어오는 글도 되돌립니다. */
+function guard(el){
+  el._prev = el.value;
+  const block = e => { e.preventDefault(); toast("붙여넣기는 쓸 수 없습니다. 직접 써 주세요."); };
+  ["paste","drop"].forEach(t => el.addEventListener(t, block));
+  ["copy","cut"].forEach(t => el.addEventListener(t, e => e.preventDefault()));
+  el.addEventListener("dragover", e => e.preventDefault());
+  el.addEventListener("beforeinput", e => {
+    if(/^insertFrom(Paste|Drop|Yank|PasteAsQuotation)/.test(e.inputType)) block(e);
+  });
+  el.addEventListener("input", e => {
+    if(el.tagName === "SELECT") return;
+    const jump = el.value.length - (el._prev || "").length;
+    if(jump > BIG_JUMP && e.inputType !== "insertLineBreak"){
+      const pos = Math.max(0, (el.selectionStart || 0) - jump);
+      el.value = el._prev; el.setSelectionRange(pos, pos);
+      toast("한꺼번에 많은 글자가 들어와 되돌렸습니다. 직접 써 주세요.");
+      e.stopImmediatePropagation();
+      return;
+    }
+    el._prev = el.value;
+  });
+}
+document.addEventListener("contextmenu", e => { if(e.target.matches("textarea,input")) e.preventDefault(); });
+
+/* ───────────────────────── 저장 ───────────────────────── */
+function onEdit(el){
+  const [s,k] = el.dataset.k.split(".");
+  if(data[s][k] === el.value) return;
+  data[s][k] = el.value;
+  dirtyLog[s] = true;
+  if(s === "s1") updateTopic();
+  updateCounts();
+  queueSave();
+}
+function setSave(cls, txt){ const e = $("#saveState"); e.className = "save " + cls; e.textContent = txt; }
+function queueSave(){
+  setSave("ing", "저장 중…");
+  data._t = Date.now();
+  try{ localStorage.setItem(lsKey(), JSON.stringify(data)); }catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 1500);
+}
+async function flushSave(){
+  clearTimeout(saveTimer); saveTimer = null;
+  if(!user) return;
+  try{
+    await db.collection(COLLECTION).doc(`${user.studentId}_${user.name}`).set(
+      Object.assign({}, data, {studentId:user.studentId, name:user.name, topic:topicText(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()}));
+    const t = new Date();
+    setSave("ok", `저장됨 ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`);
+  }catch(e){ setSave("bad", "저장 실패 · 기기에 임시 보관 중"); }
+}
+
+/* 과정 기록: 바뀐 차시만, 60초에 한 번 시트로 보냄 */
+function snapshot(s){
+  const n = +s.slice(1);
+  return formatStep(n === 1 ? "1" : String(n));
+}
+function flushLog(force){
+  if(!user) return;
+  const now = Date.now();
+  Object.keys(dirtyLog).forEach(s => {
+    if(!dirtyLog[s]) return;
+    if(!force && now - (lastLog[s] || 0) < LOG_GAP) return;
+    const payload = {type:"log", studentId:user.studentId, name:user.name, step:s.slice(1), content:snapshot(s)};
+    force ? gasBeacon(payload) : gas(payload).catch(() => {});
+    lastLog[s] = now; dirtyLog[s] = false;
+  });
+}
+
+/* 차시 내용을 사람이 읽기 좋은 글로 */
+function formatStep(n){
+  const a = data.s1, b = data.s2, c = data.s3, d = data.s4;
+  if(n === "ideas") return [1,2,3].filter(i => (a["i"+i+"w"]||"").trim())
+      .map(i => `${i}. ${a["i"+i+"w"].trim()} — ${(a["i"+i+"y"]||"").trim()}`).join("\n");
+  if(n === "1") return `[논제] ${topicText()}\n[고른 까닭] ${a.why||""}`;
+  if(n === "2") return [`[근거 1] ${b.r1||""}`, `  종류: ${b.r1t||""} / 출처: ${b.r1s||""}`, `  자료: ${b.r1d||""}`,
+      `[근거 2] ${b.r2||""}`, `  종류: ${b.r2t||""} / 출처: ${b.r2s||""}`, `  자료: ${b.r2d||""}`,
+      `[예상 반론] ${b.ob||""}`, `[재반박] ${b.re||""}`].join("\n");
+  if(n === "3") return [`[서론]\n${c.intro||""}`, `[본론 1]\n${c.b1||""}`, `[본론 2]\n${c.b2||""}`,
+      `[본론 3]\n${c.b3||""}`, `[결론]\n${c.end||""}`].join("\n\n");
+  return `[제목] ${d.title||""}\n\n${d.essay||""}`;
+}
+
+/* ───────────────────────── 제출 ───────────────────────── */
+function confirmBox(title, text){
+  return new Promise(res => {
+    $("#mTitle").textContent = title; $("#mText").textContent = text;
+    $("#modal").classList.remove("hidden");
+    $("#mYes").onclick = () => { $("#modal").classList.add("hidden"); res(true); };
+    $("#mNo").onclick = () => { $("#modal").classList.add("hidden"); res(false); };
+  });
+}
+async function askIdeas(){
+  if(!(data.s1.i1w||"").trim() || !(data.s1.i1y||"").trim()) return toast("의견 1의 필요한 것과 까닭을 모두 써 주세요.");
+  if(!await confirmBox("의견을 보낼까요?", "보낸 뒤에는 고칠 수 없습니다.")) return;
+  try{
+    const ideas = [1,2,3].map(i => ({what:(data.s1["i"+i+"w"]||"").trim(), why:(data.s1["i"+i+"y"]||"").trim()})).filter(x => x.what);
+    const r = await gas({type:"ideas", studentId:user.studentId, name:user.name, ideas});
+    if(!r.success) throw 0;
+    data.done.ideas = Date.now(); queueSave(); await flushSave(); render();
+    toast("의견을 보냈습니다.");
+  }catch(e){ toast("보내지 못했습니다. 다시 눌러 주세요."); }
+}
+const REQUIRED = {
+  1: [["s1","need","필요한 것"],["s1","why","고른 까닭"]],
+  2: [["s2","r1","근거 1"],["s2","r2","근거 2"],["s2","ob","예상 반론"],["s2","re","재반박"]],
+  3: [["s3","intro","서론"],["s3","b1","본론 1"],["s3","b2","본론 2"],["s3","end","결론"]],
+  4: [["s4","essay","최종 글"]]
+};
+async function askSubmit(n){
+  if(data.done[n]) return;
+  const miss = REQUIRED[n].filter(([s,k]) => !(data[s][k]||"").trim()).map(x => x[2]);
+  if(miss.length) return toast(`아직 비어 있습니다: ${miss.join(", ")}`);
+  const msg = n === 4 ? "최종 제출하면 더 이상 고칠 수 없습니다." : `제출하면 ${n}차시 내용은 고칠 수 없고,\n${n+1}차시가 열립니다.`;
+  if(!await confirmBox(n === 4 ? "최종 제출할까요?" : `${n}차시를 제출할까요?`, msg)) return;
+  try{
+    flushLog(true);
+    const payload = n === 4
+      ? {type:"final", studentId:user.studentId, name:user.name, topic:topicText(), title:data.s4.title||"", essay:data.s4.essay, chars:data.s4.essay.length}
+      : {type:"submit", studentId:user.studentId, name:user.name, step:String(n), topic:topicText(), content:formatStep(String(n))};
+    const r = await gas(payload);
+    if(!r.success) throw 0;
+    data.done[n] = Date.now(); queueSave(); await flushSave();
+    if(n < 4){ cur = n + 1; window.scrollTo({top:0}); }
+    render();
+    toast(n === 4 ? "최종 제출했습니다. 수고했어요!" : `${n}차시를 제출했습니다.`);
+  }catch(e){ toast("제출하지 못했습니다. 다시 눌러 주세요."); }
+}
+
+let tt;
+function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2600); }
+</script>
+</body>
+</html>

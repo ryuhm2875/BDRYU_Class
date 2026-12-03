@@ -551,7 +551,7 @@ function onEdit(el){
   const [s,k] = el.dataset.k.split(".");
   if(data[s][k] === el.value) return;
   data[s][k] = el.value;
-  dirtyLog[s] = true;
+  dirtyLog[(s === "s1" && /^i\d/.test(k)) ? "ideas" : s] = true;   // 1차시 ①의견은 따로 기록
   if(s === "s1") updateTopic();
   updateCounts();
   queueSave();
@@ -578,8 +578,8 @@ async function flushSave(){
 
 /* 과정 기록: 바뀐 차시만, 60초에 한 번 시트로 보냄 */
 function snapshot(s){
-  const n = +s.slice(1);
-  return formatStep(n === 1 ? "1" : String(n));
+  if(s === "ideas") return "[의견]\n" + formatStep("ideas");
+  return formatStep(s.slice(1));
 }
 function flushLog(force){
   if(!user) return;
@@ -587,7 +587,7 @@ function flushLog(force){
   Object.keys(dirtyLog).forEach(s => {
     if(!dirtyLog[s]) return;
     if(!force && now - (lastLog[s] || 0) < LOG_GAP) return;
-    const payload = {type:"log", studentId:user.studentId, name:user.name, step:s.slice(1), content:snapshot(s)};
+    const payload = {type:"log", studentId:user.studentId, name:user.name, step: s === "ideas" ? "1(의견)" : s.slice(1), content:snapshot(s)};
     force ? gasBeacon(payload) : gas(payload).catch(() => {});
     lastLog[s] = now; dirtyLog[s] = false;
   });
@@ -624,7 +624,16 @@ function handleFail(r){
   if(r && r.message){ toast(r.message); return true; }
   return false;
 }
-async function askIdeas(){
+/* 제출 중에는 버튼을 다시 누를 수 없게 */
+let busy = false;
+async function once(btn, fn){
+  if(busy) return;
+  busy = true; btn.disabled = true; const old = btn.textContent; btn.textContent = "보내는 중…";
+  try{ await fn(); } finally { busy = false; btn.disabled = false; btn.textContent = old; render(); }
+}
+function askIdeas(){ return once($("#btnIdeas"), askIdeasRun); }
+function askSubmit(n){ return once($(`[data-submit="${n}"]`), () => askSubmitRun(n)); }
+async function askIdeasRun(){
   if(locked) return;
   if(!(data.s1.i1w||"").trim() || !(data.s1.i1y||"").trim()) return toast("의견 1의 필요한 것과 까닭을 모두 써 주세요.");
   const again = !!data.done.ideas;
@@ -644,7 +653,7 @@ const REQUIRED = {
   3: [["s3","intro","서론"],["s3","b1","본론 1"],["s3","b2","본론 2"],["s3","end","결론"]],
   4: [["s4","essay","최종 글"]]
 };
-async function askSubmit(n){
+async function askSubmitRun(n){
   if(locked) return;
   const miss = REQUIRED[n].filter(([s,k]) => !(data[s][k]||"").trim()).map(x => x[2]);
   if(miss.length) return toast(`아직 비어 있습니다: ${miss.join(", ")}`);

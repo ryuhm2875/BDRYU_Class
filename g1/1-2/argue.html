@@ -80,6 +80,9 @@ h2{font-size:24px;line-height:1.4;margin:0 0 6px}
 .preview small{display:block;font-size:13px;color:var(--mute);font-weight:400}
 .tip{background:var(--orange-soft);border-radius:var(--r);padding:12px 16px;font-size:15px;margin-bottom:20px}
 .done-box{background:var(--green-soft);color:var(--green);border-radius:var(--r);padding:12px 16px;font-size:15px;font-weight:500;margin-bottom:18px}
+.lock-box{background:var(--red-soft);color:var(--red);border-radius:var(--r);padding:12px 16px;font-size:15px;font-weight:500;margin-bottom:22px}
+.count.short{color:var(--red)}
+.count.enough{color:var(--green)}
 .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 details.memo{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:14px 18px;margin-bottom:20px}
 details.memo summary{cursor:pointer;font-weight:500}
@@ -136,6 +139,7 @@ fieldset[disabled] textarea,fieldset[disabled] input,fieldset[disabled] select{b
   </header>
 
   <main>
+    <div id="lockBox" class="lock-box hidden">마감되었습니다. 지금은 쓴 글을 볼 수만 있습니다.<br>고쳐야 하면 선생님께 말씀드리세요.</div>
     <!-- 1차시 -->
     <div class="panel" data-step="1">
       <h2>1차시 · 논제 정하기</h2>
@@ -144,7 +148,7 @@ fieldset[disabled] textarea,fieldset[disabled] input,fieldset[disabled] select{b
       <div class="card">
         <h3>① 우리 학교에 필요한 것은?</h3>
         <p class="sub">생각나는 것을 1~3개 적어 주세요. 선생님만 봅니다.</p>
-        <div id="doneIdeas" class="done-box hidden">의견을 보냈습니다. 이제 ②에서 논제를 정해 보세요.</div>
+        <div id="doneIdeas" class="done-box hidden">의견을 보냈습니다. 이제 ②에서 논제를 정해 보세요.<br>의견을 고쳤다면 다시 보낼 수 있습니다.</div>
         <fieldset id="fsIdeas">
           <div class="idea">
             <div class="idea-n">의견 1 (필수)</div>
@@ -254,14 +258,16 @@ fieldset[disabled] textarea,fieldset[disabled] input,fieldset[disabled] select{b
         · 주장이 서론과 결론에 분명하게 드러나는가?<br>
         · 근거가 주장과 이어지는 까닭을 설명했는가?<br>
         · 문단이 잘 나뉘고 순서가 자연스러운가?<br>
-        · 맞춤법과 띄어쓰기, 지나치게 긴 문장은 없는가?</div>
+        · 맞춤법과 띄어쓰기, 지나치게 긴 문장은 없는가?<br>
+        <b>최종 글은 띄어쓰기 포함 1200자 이상</b>이어야 제출할 수 있습니다.<br>
+        같은 내용을 되풀이해 분량을 채우면 감점됩니다.</div>
       <fieldset id="fs4">
         <div class="card">
           <div class="q"><label>제목</label><input type="text" data-k="s4.title" maxlength="40"></div>
           <div class="q"><label>최종 글<span class="hint">문단 사이는 한 줄 띄어 주세요.</span></label>
-            <textarea id="final" data-k="s4.essay"></textarea><div class="count"></div></div>
+            <textarea id="final" data-k="s4.essay"></textarea><div class="count" id="count4"></div></div>
         </div>
-        <div class="actions"><button class="btn btn-blue" data-submit="4">최종 제출</button></div>
+        <div class="actions"><button class="btn btn-line" id="btnReload">초고 다시 불러오기</button><button class="btn btn-blue" data-submit="4">최종 제출</button></div>
       </fieldset>
     </div>
   </main>
@@ -279,6 +285,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzMK7jbq8rGzcFGow4CTqon
 const COLLECTION = "argue_g1_2026";
 const LOG_GAP = 60 * 1000;   // 과정 기록을 시트로 보내는 최소 간격 (60초)
 const BIG_JUMP = 20;         // 한 번에 이보다 많은 글자가 들어오면 붙여넣기로 보고 되돌림
+const MIN_FINAL = 1200;      // 최종 글 최소 글자 수 (띄어쓰기 포함)
 
 const firebaseConfig = {apiKey:"AIzaSyBrH9cKPlqCXHCN45LMU7UIOAE2GwcSExk",authDomain:"book-fa0fe.firebaseapp.com",
   projectId:"book-fa0fe",storageBucket:"book-fa0fe.firebasestorage.app",messagingSenderId:"443137722150",
@@ -292,6 +299,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 let user = null;            // {studentId, name}
 let data = {s1:{},s2:{},s3:{},s4:{},done:{}};
 let cur = 1;
+let locked = false;         // 마감되어 고칠 수 없는 상태
 let saveTimer = null, lastLog = {}, dirtyLog = {};
 const STEP_NAMES = {1:"논제 정하기",2:"근거·반론",3:"초고",4:"고쳐쓰기"};
 const gasReady = () => /^https:\/\/script\.google\.com\//.test(GAS_URL);
@@ -322,6 +330,7 @@ async function login(){
     const r = await gas({type:"login", studentId, name, pw});
     if(!r.success){ err.textContent = r.message || "로그인에 실패했습니다."; return; }
     user = {studentId, name};
+    locked = !!r.locked;
     await loadData();
     startApp();
   }catch(e){ err.textContent = "서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요."; }
@@ -349,6 +358,13 @@ function startApp(){
   });
   $$("[data-submit]").forEach(b => b.onclick = () => askSubmit(+b.dataset.submit));
   $("#btnIdeas").onclick = askIdeas;
+  $("#btnReload").onclick = async () => {
+    if(locked) return;
+    if(!await confirmBox("초고를 다시 불러올까요?", "지금 최종 글 칸의 내용은 3차시 초고로 바뀝니다.", "불러오기")) return;
+    prefillFinal(); updateCounts();
+  };
+  // 마감 여부를 3분마다 확인
+  setInterval(checkStatus, 3 * 60 * 1000);
   // 처음 들어갈 차시: 아직 제출하지 않은 가장 앞 차시
   cur = [1,2,3,4].find(n => !data.done[n]) || 4;
   render();
@@ -373,22 +389,28 @@ function render(){
   });
   $$(".panel").forEach(p => p.classList.toggle("hidden", +p.dataset.step !== cur));
 
-  // 1차시: ① 의견을 보내야 ② 논제가 열림
-  $("#fsIdeas").disabled = !!data.done.ideas;
-  $("#doneIdeas").classList.toggle("hidden", !data.done.ideas);
-  $("#btnIdeas").classList.toggle("hidden", !!data.done.ideas);
-  $("#cardTopic").style.opacity = data.done.ideas ? 1 : .45;
-  $("#fs1").disabled = !data.done.ideas || !!data.done[1];
+  // 마감 안내
+  $("#lockBox").classList.toggle("hidden", !locked);
 
-  // 차시 제출 후 잠금
-  [2,3,4].forEach(n => $("#fs"+n).disabled = !!data.done[n]);
+  // 1차시: ① 의견을 보내야 ② 논제가 열림. 보낸 뒤에도 고쳐서 다시 보낼 수 있음
+  $("#fsIdeas").disabled = locked;
+  $("#doneIdeas").classList.toggle("hidden", !data.done.ideas || locked);
+  $("#btnIdeas").classList.toggle("hidden", locked);
+  $("#btnIdeas").textContent = data.done.ideas ? "의견 다시 보내기" : "의견 보내기";
+  $("#cardTopic").style.opacity = data.done.ideas ? 1 : .45;
+  $("#fs1").disabled = !data.done.ideas || locked;
+
+  // 제출한 차시도 다시 고쳐서 낼 수 있음. 마감되면 모두 잠김
+  [2,3,4].forEach(n => $("#fs"+n).disabled = locked);
   [1,2,3,4].forEach(n => {
     const btn = $(`[data-submit="${n}"]`);
-    btn.textContent = data.done[n] ? "제출 완료" : (n===4 ? "최종 제출" : `${n}차시 제출`);
+    btn.classList.toggle("hidden", locked);
+    btn.textContent = data.done[n] ? (n===4 ? "고친 글 다시 제출" : "고쳐서 다시 제출") : (n===4 ? "최종 제출" : `${n}차시 제출`);
   });
+  $("#btnReload").classList.toggle("hidden", locked);
 
   if(cur === 3) fillMemo();
-  if(cur === 4 && !data.done[4] && !(data.s4.essay || "").trim()) prefillFinal();
+  if(cur === 4 && !locked && !(data.s4.essay || "").trim()) prefillFinal();
   updateTopic(); updateCounts();
 }
 
@@ -413,7 +435,21 @@ function updateCounts(){
     if(c) c.textContent = `${t.value.length}자`;
   });
   const total = ["intro","b1","b2","b3","end"].reduce((a,k) => a + (data.s3[k] || "").length, 0);
-  $("#total3").textContent = `초고 전체 ${total}자`;
+  $("#total3").textContent = `초고 전체 ${total}자 (최종 글은 ${MIN_FINAL}자 이상)`;
+  const n4 = (data.s4.essay || "").length, c4 = $("#count4"), b4 = $('[data-submit="4"]');
+  c4.textContent = locked ? `${n4}자` : n4 >= MIN_FINAL ? `${n4}자 · 제출할 수 있습니다` : `${n4}자 · ${MIN_FINAL - n4}자 더 써야 제출할 수 있습니다`;
+  c4.className = "count " + (n4 >= MIN_FINAL ? "enough" : "short");
+  b4.disabled = n4 < MIN_FINAL;
+}
+async function checkStatus(){
+  if(!user) return;
+  try{
+    const r = await gas({type:"status", studentId:user.studentId, name:user.name});
+    if(r.success && !!r.locked !== locked){
+      locked = !!r.locked; render();
+      toast(locked ? "마감되었습니다. 이제 볼 수만 있습니다." : "다시 고칠 수 있게 열렸습니다.");
+    }
+  }catch(e){}
 }
 function esc(s){ return String(s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function fillMemo(){
@@ -522,23 +558,33 @@ function formatStep(n){
 }
 
 /* ───────────────────────── 제출 ───────────────────────── */
-function confirmBox(title, text){
+function confirmBox(title, text, yes){
   return new Promise(res => {
     $("#mTitle").textContent = title; $("#mText").textContent = text;
+    $("#mYes").textContent = yes || "제출하기";
     $("#modal").classList.remove("hidden");
     $("#mYes").onclick = () => { $("#modal").classList.add("hidden"); res(true); };
     $("#mNo").onclick = () => { $("#modal").classList.add("hidden"); res(false); };
   });
 }
+/* 서버 답에서 마감 여부를 읽어 화면에 반영 */
+function handleFail(r){
+  if(r && r.locked){ locked = true; render(); toast("마감되어 제출할 수 없습니다."); return true; }
+  if(r && r.message){ toast(r.message); return true; }
+  return false;
+}
 async function askIdeas(){
+  if(locked) return;
   if(!(data.s1.i1w||"").trim() || !(data.s1.i1y||"").trim()) return toast("의견 1의 필요한 것과 까닭을 모두 써 주세요.");
-  if(!await confirmBox("의견을 보낼까요?", "보낸 뒤에는 고칠 수 없습니다.")) return;
+  const again = !!data.done.ideas;
+  if(!await confirmBox(again ? "고친 의견을 다시 보낼까요?" : "의견을 보낼까요?",
+    again ? "앞서 보낸 의견도 그대로 남고, 새 의견이 더해집니다." : "보낸 뒤에도 고쳐서 다시 보낼 수 있습니다.", "보내기")) return;
   try{
     const ideas = [1,2,3].map(i => ({what:(data.s1["i"+i+"w"]||"").trim(), why:(data.s1["i"+i+"y"]||"").trim()})).filter(x => x.what);
     const r = await gas({type:"ideas", studentId:user.studentId, name:user.name, ideas});
-    if(!r.success) throw 0;
+    if(!r.success){ if(handleFail(r)) return; throw 0; }
     data.done.ideas = Date.now(); queueSave(); await flushSave(); render();
-    toast("의견을 보냈습니다.");
+    toast(again ? "고친 의견을 보냈습니다." : "의견을 보냈습니다.");
   }catch(e){ toast("보내지 못했습니다. 다시 눌러 주세요."); }
 }
 const REQUIRED = {
@@ -548,22 +594,28 @@ const REQUIRED = {
   4: [["s4","essay","최종 글"]]
 };
 async function askSubmit(n){
-  if(data.done[n]) return;
+  if(locked) return;
   const miss = REQUIRED[n].filter(([s,k]) => !(data[s][k]||"").trim()).map(x => x[2]);
   if(miss.length) return toast(`아직 비어 있습니다: ${miss.join(", ")}`);
-  const msg = n === 4 ? "최종 제출하면 더 이상 고칠 수 없습니다." : `제출하면 ${n}차시 내용은 고칠 수 없고,\n${n+1}차시가 열립니다.`;
-  if(!await confirmBox(n === 4 ? "최종 제출할까요?" : `${n}차시를 제출할까요?`, msg)) return;
+  if(n === 4 && data.s4.essay.length < MIN_FINAL) return toast(`${MIN_FINAL - data.s4.essay.length}자 더 써야 제출할 수 있습니다.`);
+  const again = !!data.done[n];
+  const title = again ? "고친 내용을 다시 제출할까요?" : (n === 4 ? "최종 제출할까요?" : `${n}차시를 제출할까요?`);
+  const msg = again ? "앞서 낸 것도 그대로 남고,\n고친 것이 새로 더해집니다."
+    : (n === 4 ? "마감 전까지는 고쳐서 다시 제출할 수 있습니다." : `${n+1}차시가 열립니다.\n제출한 뒤에도 고쳐서 다시 낼 수 있습니다.`);
+  if(!await confirmBox(title, msg)) return;
   try{
     flushLog(true);
     const payload = n === 4
       ? {type:"final", studentId:user.studentId, name:user.name, topic:topicText(), title:data.s4.title||"", essay:data.s4.essay, chars:data.s4.essay.length}
       : {type:"submit", studentId:user.studentId, name:user.name, step:String(n), topic:topicText(), content:formatStep(String(n))};
     const r = await gas(payload);
-    if(!r.success) throw 0;
+    if(!r.success){ if(handleFail(r)) return; throw 0; }
+    const first = !again;
     data.done[n] = Date.now(); queueSave(); await flushSave();
-    if(n < 4){ cur = n + 1; window.scrollTo({top:0}); }
+    if(n < 4 && first){ cur = n + 1; window.scrollTo({top:0}); }
     render();
-    toast(n === 4 ? "최종 제출했습니다. 수고했어요!" : `${n}차시를 제출했습니다.`);
+    const rd = r.round ? ` (${r.round}차)` : "";
+    toast(n === 4 ? `최종 글을 제출했습니다${rd}. 수고했어요!` : `${n}차시를 제출했습니다${rd}.`);
   }catch(e){ toast("제출하지 못했습니다. 다시 눌러 주세요."); }
 }
 

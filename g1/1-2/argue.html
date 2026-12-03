@@ -102,6 +102,32 @@ fieldset[disabled] textarea,fieldset[disabled] input,fieldset[disabled] select{b
 .modal-box h4{margin:0 0 8px;font-size:19px}
 .modal-box p{margin:0 0 20px;color:var(--mute);font-size:15px;white-space:pre-line}
 
+/* 교사용 */
+.ad-bar{max-width:1200px;margin:0 auto;padding:0 20px 10px;display:flex;gap:8px;flex-wrap:wrap}
+.ad-bar select,.ad-bar input{width:auto;padding:8px 12px;font-size:15px}
+#admin .top{max-width:1200px}
+.ad-main{max-width:1200px}
+.ad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ad-card{display:flex;flex-direction:column;justify-content:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.ad-card:hover{border-color:var(--blue)}
+.ad-card.off{background:var(--soft);cursor:default;opacity:.7}
+.ad-card .nm{font-weight:700;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.ad-card .st{font-size:14px;margin-top:2px}
+.ad-card .tp{font-size:13px;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-card .sn{font-size:13px;color:#55534e;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.55}
+.dot{font-size:12px;font-weight:500;white-space:nowrap}
+.dot.live{color:var(--green)}.dot.idle{color:var(--orange)}.dot.none{color:var(--mute)}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--blue-soft);color:var(--blue);margin-left:4px}
+.badge.done{background:var(--green-soft);color:var(--green)}
+#adModal{position:fixed;inset:0;background:rgba(15,15,15,.35);z-index:45;display:flex;justify-content:flex-end}
+.ad-sheet{background:#fff;width:min(760px,100%);height:100%;display:flex;flex-direction:column}
+.ad-sheet-top{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.ad-sheet-top span{flex:1;color:var(--mute);font-size:14px}
+.ad-tabs{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap}
+.ad-tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:14px;cursor:pointer}
+.ad-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ad-text{flex:1;overflow:auto;margin:0;padding:16px 20px 40px;white-space:pre-wrap;word-break:keep-all;font:inherit;font-size:17px;line-height:1.8}
+
 @media (max-width:640px){
   .row2{grid-template-columns:1fr}
   .top .topic{display:none}
@@ -273,6 +299,28 @@ fieldset[disabled] textarea,fieldset[disabled] input,fieldset[disabled] select{b
   </main>
 </section>
 
+<!-- ───────── 교사용 실시간 현황 ───────── -->
+<section id="admin" class="hidden">
+  <header>
+    <div class="top">
+      <span class="who">실시간 현황</span>
+      <span class="topic" id="adSum"></span>
+      <span class="save ok" id="adTime">연결 중…</span>
+    </div>
+    <div class="ad-bar">
+      <select id="adClass"><option value="">전체 반</option></select>
+      <select id="adSort"><option value="id">학번순</option><option value="recent">최근 저장순</option><option value="step">진행 차시순</option></select>
+      <input type="text" id="adFind" placeholder="이름 찾기" autocomplete="off">
+    </div>
+  </header>
+  <main class="ad-main"><div class="ad-grid" id="adGrid"></div></main>
+</section>
+<div id="adModal" class="hidden"><div class="ad-sheet">
+  <div class="ad-sheet-top"><b id="adWho"></b><span id="adMeta"></span><button class="btn btn-line" id="adClose">닫기</button></div>
+  <div class="ad-tabs" id="adTabs"></div>
+  <pre class="ad-text" id="adText"></pre>
+</div></div>
+
 <div id="toast"></div>
 <div id="modal" class="hidden"><div class="modal-box"><h4 id="mTitle"></h4><p id="mText"></p>
   <div class="actions"><button class="btn btn-line" id="mNo">취소</button><button class="btn btn-blue" id="mYes">제출하기</button></div></div></div>
@@ -329,6 +377,7 @@ async function login(){
   try{
     const r = await gas({type:"login", studentId, name, pw});
     if(!r.success){ err.textContent = r.message || "로그인에 실패했습니다."; return; }
+    if(r.admin){ startAdmin(r.roster || []); return; }
     user = {studentId, name};
     locked = !!r.locked;
     await loadData();
@@ -414,8 +463,9 @@ function render(){
   updateTopic(); updateCounts();
 }
 
-function topicText(){
-  const need = (data.s1.need || "").trim();
+function topicText(){ return topicOf(data); }
+function topicOf(D){
+  const need = ((D.s1 && D.s1.need) || "").trim();
   return need ? `우리 학교에는 ${need}${josa(need)} 필요하다.` : "";
 }
 function josa(w){
@@ -544,11 +594,12 @@ function flushLog(force){
 }
 
 /* 차시 내용을 사람이 읽기 좋은 글로 */
-function formatStep(n){
-  const a = data.s1, b = data.s2, c = data.s3, d = data.s4;
+function formatStep(n, D){
+  D = D || data;
+  const a = D.s1||{}, b = D.s2||{}, c = D.s3||{}, d = D.s4||{};
   if(n === "ideas") return [1,2,3].filter(i => (a["i"+i+"w"]||"").trim())
       .map(i => `${i}. ${a["i"+i+"w"].trim()} — ${(a["i"+i+"y"]||"").trim()}`).join("\n");
-  if(n === "1") return `[논제] ${topicText()}\n[고른 까닭] ${a.why||""}`;
+  if(n === "1") return `[논제] ${topicOf(D)}\n[고른 까닭] ${a.why||""}`;
   if(n === "2") return [`[근거 1] ${b.r1||""}`, `  종류: ${b.r1t||""} / 출처: ${b.r1s||""}`, `  자료: ${b.r1d||""}`,
       `[근거 2] ${b.r2||""}`, `  종류: ${b.r2t||""} / 출처: ${b.r2s||""}`, `  자료: ${b.r2d||""}`,
       `[예상 반론] ${b.ob||""}`, `[재반박] ${b.re||""}`].join("\n");
@@ -617,6 +668,85 @@ async function askSubmit(n){
     const rd = r.round ? ` (${r.round}차)` : "";
     toast(n === 4 ? `최종 글을 제출했습니다${rd}. 수고했어요!` : `${n}차시를 제출했습니다${rd}.`);
   }catch(e){ toast("제출하지 못했습니다. 다시 눌러 주세요."); }
+}
+
+/* ───────────────────────── 교사용 실시간 현황 ─────────────────────────
+   관리자 학번·비밀번호로 로그인하면 열립니다. 학생 글을 실시간으로 읽기만 합니다. */
+let AD = {roster:[], docs:{}, open:null, tab:"now"};
+const STEP_LABEL = {1:"1차시 논제",2:"2차시 근거·반론",3:"3차시 초고",4:"4차시 고쳐쓰기"};
+function stepNow(D){
+  const d = D.done || {};
+  if(d[4]) return {n:4, label:"최종 제출함", done:true};
+  const n = [1,2,3,4].find(k => !d[k]) || 4;
+  return {n, label: (n === 1 && !d.ideas) ? "1차시 의견 쓰는 중" : STEP_LABEL[n] + " 쓰는 중"};
+}
+function stepText(D, n){ return n === 1 ? formatStep("ideas", D) + "\n\n" + formatStep("1", D) : formatStep(String(n), D); }
+function plainLen(D, n){
+  const x = n === 1 ? D.s1 : n === 2 ? D.s2 : n === 3 ? D.s3 : {e:(D.s4||{}).essay};
+  return Object.entries(x || {}).filter(([k]) => n !== 2 || !/t$|s$/.test(k)).reduce((a,[,v]) => a + String(v||"").length, 0);
+}
+function hm(t){ if(!t) return "—"; const d = new Date(t); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
+function docTime(D){ return D.updatedAt && D.updatedAt.toMillis ? D.updatedAt.toMillis() : (D._t || 0); }
+
+function startAdmin(roster){
+  AD.roster = roster.map(r => ({id:String(r.id), name:String(r.name)}));
+  $("#login").classList.add("hidden"); $("#admin").classList.remove("hidden");
+  const classes = [...new Set(AD.roster.map(r => r.id.slice(1,3)))].sort();
+  $("#adClass").innerHTML = `<option value="">전체 반</option>` + classes.map(c => `<option value="${c}">${+c}반</option>`).join("");
+  ["#adClass","#adSort"].forEach(s => $(s).onchange = drawAdmin);
+  $("#adFind").oninput = drawAdmin;
+  $("#adClose").onclick = () => { AD.open = null; $("#adModal").classList.add("hidden"); };
+  $("#adModal").onclick = e => { if(e.target.id === "adModal") $("#adClose").click(); };
+  db.collection(COLLECTION).onSnapshot(snap => {
+    snap.docChanges().forEach(ch => {
+      const D = ch.doc.data(), key = `${D.studentId}_${D.name}`;
+      if(ch.type === "removed") delete AD.docs[key]; else AD.docs[key] = D;
+    });
+    const t = new Date();
+    $("#adTime").className = "save ok";
+    $("#adTime").textContent = `갱신 ${hm(t)}:${String(t.getSeconds()).padStart(2,"0")}`;
+    drawAdmin(); if(AD.open) drawSheet();
+  }, () => { $("#adTime").className = "save bad"; $("#adTime").textContent = "연결 끊김"; });
+  setInterval(drawAdmin, 30 * 1000);   // '몇 분째 멈춤' 표시를 새로 고침
+}
+function drawAdmin(){
+  const now = Date.now(), cls = $("#adClass").value, q = $("#adFind").value.trim(), sort = $("#adSort").value;
+  // 명단 학생 + 명단에 없지만 글이 있는 학생
+  const keys = new Set(AD.roster.map(r => `${r.id}_${r.name}`));
+  const list = AD.roster.map(r => ({id:r.id, name:r.name, D:AD.docs[`${r.id}_${r.name}`]}))
+    .concat(Object.entries(AD.docs).filter(([k]) => !keys.has(k)).map(([,D]) => ({id:D.studentId, name:D.name, D})))
+    .filter(x => (!cls || x.id.slice(1,3) === cls) && (!q || x.name.includes(q)));
+  const by = {
+    id: (a,b) => a.id.localeCompare(b.id),
+    recent: (a,b) => (b.D ? docTime(b.D) : 0) - (a.D ? docTime(a.D) : 0),
+    step: (a,b) => (b.D ? stepNow(b.D).n + (stepNow(b.D).done ? 1 : 0) : 0) - (a.D ? stepNow(a.D).n + (stepNow(a.D).done ? 1 : 0) : 0)
+  };
+  list.sort(by[sort] || by.id);
+  const active = list.filter(x => x.D && now - docTime(x.D) < 2*60*1000).length;
+  const finals = list.filter(x => x.D && (x.D.done||{})[4]).length;
+  $("#adSum").textContent = `${list.length}명 · 지금 쓰는 중 ${active}명 · 최종 제출 ${finals}명`;
+  $("#adGrid").innerHTML = list.map(x => {
+    if(!x.D) return `<div class="ad-card off"><div class="nm">${esc(x.id)} ${esc(x.name)}<span class="dot none">미접속</span></div></div>`;
+    const s = stepNow(x.D), gap = now - docTime(x.D), min = Math.floor(gap / 60000);
+    const dot = gap < 2*60*1000 ? `<span class="dot live">● 쓰는 중</span>` : `<span class="dot idle">○ ${min < 60 ? min + "분 멈춤" : hm(docTime(x.D))}</span>`;
+    const txt = stepText(x.D, s.n).replace(/\[[^\]]*\]\s*/g, " ").replace(/\s+/g, " ").trim();
+    const snip = txt.length > 90 ? "…" + txt.slice(-90) : txt;
+    return `<button class="ad-card" data-key="${esc(x.id + "_" + x.name)}">
+      <div class="nm">${esc(x.id)} ${esc(x.name)}${dot}</div>
+      <div class="st">${esc(s.label)}<span class="badge${s.done ? " done" : ""}">${plainLen(x.D, s.n)}자</span></div>
+      <div class="tp">${esc(topicOf(x.D) || "논제 아직 없음")}</div>
+      <div class="sn">${esc(snip) || "—"}</div></button>`;
+  }).join("") || `<p class="lead">학생이 없습니다.</p>`;
+  $$(".ad-card[data-key]").forEach(c => c.onclick = () => { AD.open = c.dataset.key; AD.tab = "now"; drawSheet(); $("#adModal").classList.remove("hidden"); });
+}
+function drawSheet(){
+  const D = AD.docs[AD.open]; if(!D) return;
+  const s = stepNow(D), n = AD.tab === "now" ? s.n : +AD.tab;
+  $("#adWho").textContent = `${D.studentId} ${D.name}`;
+  $("#adMeta").textContent = `${s.label} · 마지막 저장 ${hm(docTime(D))}`;
+  $("#adTabs").innerHTML = [1,2,3,4].map(k => `<button data-t="${k}" class="${k === n ? "on" : ""}">${k}차시${(D.done||{})[k] ? " ✓" : ""}</button>`).join("");
+  $$("#adTabs button").forEach(b => b.onclick = () => { AD.tab = b.dataset.t; drawSheet(); });
+  $("#adText").textContent = stepText(D, n);
 }
 
 let tt;

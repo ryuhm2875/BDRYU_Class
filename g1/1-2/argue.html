@@ -332,7 +332,7 @@ fieldset[disabled] textarea,fieldset[disabled] input,fieldset[disabled] select{b
 const GAS_URL = "https://script.google.com/macros/s/AKfycbzMK7jbq8rGzcFGow4CTqon5zN3wNIYp_s98cvXu3ukn3wH539cScVV73ctoOPOFkecDA/exec";
 const COLLECTION = "argue_g1_2026";
 const LOG_GAP = 60 * 1000;   // 과정 기록을 시트로 보내는 최소 간격 (60초)
-const BIG_JUMP = 20;         // 한 번에 이보다 많은 글자가 들어오면 붙여넣기로 보고 되돌림
+const BIG_JUMP = 1;          // 한 번에 두 글자 이상 들어오면(키보드 클립보드·자동 완성·음성 입력) 되돌림
 const MIN_FINAL = 1200;      // 최종 글 최소 글자 수 (띄어쓰기 포함)
 
 const firebaseConfig = {apiKey:"AIzaSyBrH9cKPlqCXHCN45LMU7UIOAE2GwcSExk",authDomain:"book-fa0fe.firebaseapp.com",
@@ -537,7 +537,7 @@ function guard(el){
     if(jump > BIG_JUMP && e.inputType !== "insertLineBreak"){
       const pos = Math.max(0, (el.selectionStart || 0) - jump);
       el.value = el._prev; el.setSelectionRange(pos, pos);
-      toast("한꺼번에 많은 글자가 들어와 되돌렸습니다. 직접 써 주세요.");
+      toast("한꺼번에 여러 글자가 들어와 되돌렸습니다. 한 글자씩 직접 써 주세요.");
       e.stopImmediatePropagation();
       return;
     }

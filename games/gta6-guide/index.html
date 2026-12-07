@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F2EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0B10" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<title>GTA 6 공략 · 류봉두의 게임 주머니</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#F5F2EB; --surface:#FFFDF8; --surface-2:#EFEBE2; --line:#E2DDD1;
+  --ink:#14141A; --muted:#6C6C78; --faint:#8E8E99;
+  --accent:#D81E5B; --on-accent:#FFFFFF; --accent-soft:#FBE4EC;
+  --teal:#0B8474; --teal-soft:#DDF1ED;
+  --radius:16px;
+  --font-ui:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
+  --font-display:"Black Han Sans","Pretendard",sans-serif;
+  --font-cond:"Barlow Condensed","Pretendard",sans-serif;
+  --font-mono:"JetBrains Mono","Pretendard",monospace;
+  --sunset:linear-gradient(90deg,#D81E5B,#F0902E 55%,#0B8474);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0A0B10; --surface:#14161D; --surface-2:#1B1E27; --line:#282C37;
+    --ink:#F1F2F6; --muted:#9A9DAC; --faint:#7C8090;
+    --accent:#FF4D82; --on-accent:#12060B; --accent-soft:#33121F;
+    --teal:#37D6C0; --teal-soft:#0D2A27;
+    --sunset:linear-gradient(90deg,#FF4D82,#FFA53D 55%,#37D6C0);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font-ui);font-size:15px;line-height:1.55;
+  letter-spacing:-0.01em;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+.back{display:inline-block;margin-top:calc(14px + env(safe-area-inset-top));font-size:14.5px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent);text-decoration:underline}
+.back + header.hero{padding-top:10px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+@media (min-width:900px){ .wrap{max-width:900px} }
+
+/* ---------- header ---------- */
+header.hero{padding:calc(18px + env(safe-area-inset-top)) 0 0}
+.hero-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-cond);
+  letter-spacing:.14em;font-size:12px;color:var(--faint)}
+.hero-top .tag{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:400;font-size:40px;line-height:1.05;margin:10px 0 4px;letter-spacing:-0.02em}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{margin:0;color:var(--muted);font-size:13.5px}
+.rule{height:3px;border-radius:2px;background:var(--sunset);margin:16px 0 0;opacity:.9}
+
+.progress{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px 0 4px}
+.pnum{font-family:var(--font-cond);font-size:26px;line-height:1;letter-spacing:.02em}
+.pnum b{font-weight:600}
+.pnum span{color:var(--faint);font-size:16px}
+.pbar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.pbar i{display:block;height:100%;width:0%;border-radius:99px;background:var(--sunset);transition:width .35s ease}
+.ppct{font-family:var(--font-cond);font-size:14px;color:var(--muted);min-width:38px;text-align:right}
+
+/* ---------- tabs ---------- */
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);margin-top:10px}
+.tabrow{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none;padding:8px 0}
+.tabrow::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:0;background:transparent;font-family:var(--font-ui);font-size:13.5px;
+  color:var(--muted);padding:8px 12px;border-radius:999px;display:flex;align-items:center;gap:5px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+.tab .e{font-size:14px}
+
+/* ---------- generic ---------- */
+section[hidden]{display:none}
+h2.sec{font-size:12px;font-family:var(--font-cond);letter-spacing:.16em;
+  color:var(--faint);margin:28px 0 10px;font-weight:500}
+.lead{color:var(--muted);font-size:13.5px;margin:14px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:0;margin:10px 0;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none}
+.card-head::-webkit-details-marker{display:none}
+.card-head .ico{font-size:16px;line-height:1}
+.card-head .t{font-weight:700;font-size:14.5px;flex:1}
+.card-head .chev{width:8px;height:8px;border-right:1.6px solid var(--faint);border-bottom:1.6px solid var(--faint);
+  transform:rotate(45deg);transition:transform .2s;margin-right:2px}
+details[open]>.card-head .chev{transform:rotate(-135deg)}
+.card-body{padding:0 16px 16px;font-size:14px}
+.card-body>*:first-child{margin-top:0}
+.card-body>*:last-child{margin-bottom:0}
+.card-body p{margin:8px 0;color:var(--ink)}
+.card-body .muted{color:var(--muted)}
+ul.k{list-style:none;margin:8px 0;padding:0}
+ul.k li{position:relative;padding-left:14px;margin:7px 0;color:var(--ink)}
+ul.k li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:2px;background:var(--accent);opacity:.75}
+ul.k li b{font-weight:700}
+.key{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:6px;padding:1px 5px;white-space:nowrap}
+.tip{font-size:12.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px;margin:10px 0}
+.warnbox{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);
+  border-radius:14px;padding:13px 15px;margin:12px 0}
+.warnbox .wt{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13.5px;color:var(--accent);margin-bottom:4px}
+.warnbox p{margin:4px 0;font-size:13.5px}
+
+/* ---------- search ---------- */
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:9px 14px;margin:16px 0 4px}
+.search svg{flex:0 0 auto;width:15px;height:15px;stroke:var(--faint);fill:none;stroke-width:1.8}
+.search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:var(--font-ui);
+  font-size:14px;outline:none;letter-spacing:-0.01em}
+.search input::placeholder{color:var(--faint)}
+.search button{border:0;background:var(--surface-2);color:var(--muted);width:22px;height:22px;border-radius:99px;
+  font-size:12px;line-height:1;cursor:pointer;display:none}
+.search.on button{display:block}
+
+/* ---------- chapters ---------- */
+.chapter{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin:10px 0;overflow:hidden}
+.ch-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;background:none;border:0;width:100%;
+  text-align:left;font-family:var(--font-ui);color:inherit}
+.ch-num{font-family:var(--font-cond);font-size:13px;letter-spacing:.1em;color:var(--accent);font-weight:600;width:38px;flex:0 0 auto}
+.ch-meta{flex:1;min-width:0}
+.ch-title{display:block;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-en{display:block;font-family:var(--font-cond);font-size:12px;letter-spacing:.08em;color:var(--faint)}
+.ch-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+.ch-count{font-family:var(--font-cond);font-size:13px;color:var(--muted);letter-spacing:.04em}
+.ch-count b{color:var(--ink);font-weight:600}
+.ch-mini{width:54px;height:3px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.ch-mini i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.chapter.collapsed .mlist{display:none}
+.chapter.collapsed .ch-head{padding-bottom:14px}
+.mlist{border-top:1px solid var(--line)}
+
+.mitem{border-bottom:1px solid var(--line)}
+.mitem:last-child{border-bottom:0}
+.mission{display:grid;grid-template-columns:26px 24px minmax(0,1fr) 10px;gap:10px;align-items:start;
+  padding:11px 16px;position:relative;cursor:pointer}
+.mchev{width:7px;height:7px;border-right:1.5px solid var(--faint);border-bottom:1.5px solid var(--faint);
+  transform:rotate(45deg);margin-top:7px;justify-self:center;transition:transform .22s ease;opacity:.8}
+.mitem.open .mchev{transform:rotate(-135deg)}
+.mitem.open .mission{background:var(--surface-2)}
+.mdetail{overflow:hidden;max-height:0;transition:max-height .28s ease;background:var(--surface-2)}
+.mdetail-in{padding:0 16px 15px 50px;border-top:1px dashed var(--line)}
+.dlabel{font-family:var(--font-cond);font-size:10.5px;letter-spacing:.14em;color:var(--faint);
+  margin:12px 0 5px;text-transform:uppercase}
+.dsteps{list-style:none;margin:0;padding:0;counter-reset:ds}
+.dsteps li{counter-increment:ds;position:relative;padding-left:25px;margin:6px 0;
+  font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.dsteps li::before{content:counter(ds);position:absolute;left:0;top:.05em;width:17px;height:17px;
+  border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted);
+  font-family:var(--font-cond);font-size:10.5px;display:grid;place-items:center}
+.dtips{list-style:none;margin:0;padding:0}
+.dtips li{position:relative;padding-left:13px;margin:5px 0;font-size:12.5px;color:var(--muted);
+  line-height:1.5;overflow-wrap:anywhere}
+.dtips li::before{content:"";position:absolute;left:0;top:.62em;width:4px;height:4px;border-radius:1px;
+  background:var(--teal)}
+.dsp{margin-top:12px}
+.spbtn{border:1px dashed color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--surface);
+  color:var(--accent);font-family:var(--font-ui);font-size:11.5px;font-weight:700;padding:6px 10px;
+  border-radius:9px;cursor:pointer}
+.spbody{display:none;margin-top:8px;font-size:12.5px;line-height:1.55;color:var(--ink);
+  border-left:2px solid color-mix(in srgb,var(--accent) 45%,transparent);padding-left:10px}
+.dsp.on .spbody{display:block}
+.hint{font-size:12px;color:var(--faint);margin:9px 2px 0}
+.mnum{font-family:var(--font-cond);font-size:12.5px;color:var(--faint);padding-top:2px;letter-spacing:.04em}
+.mbody{min-width:0}
+.mname{font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.men{display:block;font-family:var(--font-cond);font-size:11px;letter-spacing:.05em;color:var(--faint);
+  margin-top:1px;overflow-wrap:anywhere}
+.mnote{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.mbadges{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.badge{font-size:10.5px;font-weight:700;letter-spacing:.02em;border-radius:6px;padding:1px 6px;line-height:1.6}
+.badge.pornr{background:var(--accent);color:var(--on-accent)}
+.badge.miss{color:var(--teal);border:1px solid color-mix(in srgb,var(--teal) 45%,transparent)}
+.badge.uniq{color:var(--ink);border:1px dashed var(--line);background:var(--surface-2)}
+.badge.choice{color:var(--muted);border:1px solid var(--line)}
+.badge.who{color:var(--faint);background:var(--surface-2)}
+.tick{width:22px;height:22px;border-radius:50%;border:1.6px solid var(--line);background:var(--surface);
+  padding:0;margin-top:1px;display:grid;place-items:center;cursor:pointer;transition:all .15s}
+.tick svg{width:11px;height:11px;stroke:var(--on-accent);stroke-width:2.6;fill:none;stroke-linecap:round;
+  stroke-linejoin:round;opacity:0;transition:opacity .15s}
+.mission.done .tick{background:var(--accent);border-color:var(--accent)}
+.mission.done .tick svg{opacity:1}
+.mission.done .mname{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
+.mission.done .men{color:var(--faint);opacity:.6}
+.mission.done .mnote{color:var(--faint);opacity:.8}
+.mission.done .mnum{color:var(--faint)}
+.empty{color:var(--muted);font-size:13.5px;padding:18px 4px;text-align:center}
+
+/* ---------- missables ---------- */
+.miss-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;margin:10px 0}
+.miss-card h3{margin:0 0 2px;font-size:13px;font-family:var(--font-cond);letter-spacing:.1em;color:var(--accent)}
+.miss-card .rows{margin-top:8px}
+.miss-row{display:grid;grid-template-columns:1fr;gap:1px;padding:8px 0;border-top:1px solid var(--line)}
+.miss-row:first-child{border-top:0;padding-top:2px}
+.miss-row b{font-size:13.5px;font-weight:700}
+.miss-row span{font-size:12.5px;color:var(--muted);line-height:1.45}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.tbl th{text-align:left;font-family:var(--font-cond);font-size:11px;letter-spacing:.1em;
+  color:var(--faint);font-weight:500;padding:0 0 6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{padding-right:12px}
+.tbl .amt{font-family:var(--font-cond);font-size:14px;letter-spacing:.02em;white-space:nowrap;color:var(--accent);font-weight:600}
+.tbl .amt.n{color:var(--ink)}
+.tbl .fn{font-family:var(--font-cond);font-size:11px;color:var(--faint);letter-spacing:.04em;display:block}
+p .fn{font-family:var(--font-cond);font-size:11px;color:var(--faint);letter-spacing:.04em;display:block;margin-top:1px}
+ul.k .fn{font-family:var(--font-cond);font-size:11px;color:var(--faint);letter-spacing:.04em;display:block;margin-top:2px}
+
+/* ---------- profile gauge ---------- */
+.gauge{display:flex;gap:3px;margin:14px 0 6px}
+.gauge i{flex:1;height:9px;border-radius:3px}
+.gauge i:nth-child(1){background:#E8C24A}
+.gauge i:nth-child(2){background:#E08A3C}
+.gauge i:nth-child(3){background:#8E5BD6}
+.gauge i:nth-child(4){background:#6E7480}
+.gauge i:nth-child(5){background:#16161C;box-shadow:inset 0 0 0 1px var(--line)}
+@media (prefers-color-scheme:dark){ .gauge i:nth-child(5){background:#000;box-shadow:inset 0 0 0 1px #3A3E4A} }
+.gauge-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-family:var(--font-cond);letter-spacing:.06em}
+.steps{list-style:none;margin:14px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:12px 1fr;gap:11px;padding:10px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.dot{width:9px;height:9px;border-radius:99px;margin-top:5px}
+.steps b{font-size:13.5px;display:block}
+.steps small{color:var(--muted);font-size:12.5px;display:block;line-height:1.45}
+
+/* ---------- endings ---------- */
+.spoiler{position:relative;border-radius:14px;overflow:hidden}
+.spoiler .blur{filter:blur(7px);pointer-events:none;user-select:none}
+.spoiler-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(2px);cursor:pointer;
+  border:1px dashed var(--accent);border-radius:14px}
+.spoiler-veil b{font-size:13.5px;color:var(--accent)}
+.spoiler-veil span{font-size:12px;color:var(--muted)}
+.spoiler.on .blur{filter:none;pointer-events:auto;user-select:auto}
+.spoiler.on .spoiler-veil{display:none}
+.end{border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:12px 14px;margin:8px 0}
+.end .en{font-family:var(--font-cond);font-size:11px;letter-spacing:.12em;color:var(--accent)}
+.end h4{margin:2px 0 6px;font-size:14px}
+.end p{margin:3px 0;font-size:12.5px;color:var(--muted)}
+.end p b{color:var(--ink);font-weight:600}
+.spoiler-btn{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;
+  padding:11px;font-family:var(--font-ui);font-size:13px;font-weight:600;cursor:pointer;margin:10px 0 2px}
+
+/* ---------- misc ---------- */
+footer{margin:34px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:11.5px;line-height:1.6}
+footer b{color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chip{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+@media (min-width:900px){
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">‹ 게임 주머니</a>
+  <header class="hero">
+    <div class="hero-top">
+      <span>리오나이다 · 2026</span>
+      <span class="tag">한국어판</span>
+    </div>
+    <h1>GTA 6 <em>공략</em></h1>
+    <p class="sub">챕터 1–5 스토리 91개 · 미션을 탭하면 단계별 공략</p>
+    <div class="rule"></div>
+    <div class="progress">
+      <div class="pnum"><b id="done">0</b><span> / <i id="total" style="font-style:normal">91</i></span></div>
+      <div class="pbar"><i id="fill"></i></div>
+      <div class="ppct" id="pct">0%</div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="공략 탭">
+    <div class="tabrow" id="tabs">
+      <button class="tab" role="tab" data-tab="quest" aria-selected="true"><span class="e">🗺️</span>퀘스트</button>
+      <button class="tab" role="tab" data-tab="tips" aria-selected="false"><span class="e">💡</span>꿀팁</button>
+      <button class="tab" role="tab" data-tab="money" aria-selected="false"><span class="e">💰</span>돈·차량</button>
+      <button class="tab" role="tab" data-tab="profile" aria-selected="false"><span class="e">⚖️</span>프로필·엔딩</button>
+    </div>
+  </nav>
+
+  <!-- ============ QUEST ============ -->
+  <section id="tab-quest">
+    <div class="search" id="searchbar">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="미션·공략 검색  예: 관광 사기, 7700, 벅미">
+      <button id="qclear" aria-label="검색 지우기">✕</button>
+    </div>
+
+    <p class="hint">미션을 탭하면 단계별 공략이 펼쳐집니다 · 왼쪽 동그라미로 완료 체크</p>
+
+    <div id="chapters"></div>
+
+    <h2 class="sec">놓치면 끝 — 챕터별 마감</h2>
+    <div id="missables"></div>
+  </section>
+
+  <!-- ============ TIPS ============ -->
+  <section id="tab-tips" hidden>
+    <p class="lead">처음 20시간에 손해 보는 것들을 먼저 모았습니다. 저장·수배·회복은 습관이 되면 그 뒤가 편합니다.</p>
+
+    <details class="card" open>
+      <summary class="card-head"><span class="ico">💾</span><span class="t">저장 — 수동 15칸이 전부</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li><b>수동 저장 15칸 + 자동 저장 1칸.</b> 자동 저장은 새 저장이 이전 것을 덮어씁니다. <span class="key">일시정지 → 게임 → 저장</span></li>
+          <li><b>미션 중에는 저장 불가.</b> 프롤로그가 끝나고 제이슨 집에 도착한 뒤부터 열립니다.</li>
+          <li><b>미션 다시하기가 없습니다.</b> 챕터 시작·끝, 큰 선택 직전, 되돌릴 수 없는 지점 전에 반드시 따로 저장하세요.</li>
+          <li><b>자동 저장은 불러오기 메뉴에만 보입니다.</b> 저장 목록에 안 보인다고 없는 게 아닙니다.</li>
+          <li><b>불러와도 그 자리로 돌아간다는 보장은 없습니다.</b> 주변 지점에서 다시 시작될 수 있다는 보고가 있습니다.</li>
+          <li><b>치트를 쓰면 그 세션은 저장·트로피가 막힙니다.</b> 치트 전에 빈 칸에 수동 저장.</li>
+        </ul>
+        <p class="tip">추천 배치: 챕터 1~5 시작·끝에 10칸, 나머지 5칸은 선택지·자유 플레이용으로 돌려 쓰기.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">🛏️</span><span class="t">안전가옥과 수면</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li>안전가옥은 <b>스토리로 열립니다</b>(구매 아님). 챕터가 넘어가면 거점이 바뀝니다 — 키 렌토 집 → 스탈렛 모텔 → 베이사이드 아파트 → Y호텔 701 → 갈로 펜트하우스.</li>
+          <li>침대에서 자면 <b>체력·집중력 회복</b> + 시간 넘기기. 미션이 안 뜰 때 시간을 넘기는 용도로도 씁니다.</li>
+          <li>샤워로 피·염료 자국을 지우면 수배 인식이 줄어듭니다.</li>
+          <li>제이슨 집 마룻바닥 금고는 벅미 개설 전까지 유일한 안전한 현금 보관처입니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card" open>
+      <summary class="card-head"><span class="ico">🚔</span><span class="t">경찰 따돌리기 — 2단계</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <p><b>1단계, 시야 끊기.</b> 곧바로 도망치지 말고 코너·골목·오프로드로 시야를 끊고, 수색 원(빨간 원) 밖으로 나갑니다. 별이 깜빡이면 놓친 것. 차 안에서는 <span class="key">○ / B</span>로 숙여 위치를 감출 수 있고, 수풀·사다리·열린 문도 통합니다.</p>
+        <p><b>2단계, 신원 단서 지우기.</b> 별 아래 아이콘이 경찰이 이미 아는 단서입니다. 하나씩 지우면 그 아이콘이 사라집니다.</p>
+        <table class="tbl">
+          <tr><th>단서</th><th>지우는 법</th></tr>
+          <tr><td>얼굴</td><td>모자·선글라스 착용/해제, 이발. 범행 중 마스크 → 벗기는 금물(수상해짐)</td></tr>
+          <tr><td>복장</td><td>옷 갈아입기. 트렁크에 여분 5벌, 급하면 가게에서 훔치기</td></tr>
+          <tr><td>차량</td><td>페이앤스프레이 도색 또는 차 바꾸기. 수배 중엔 입장 거부</td></tr>
+          <tr><td>무기</td><td>권총은 수납. 장총은 숨길 수 없으니 트렁크에 넣거나 버리기</td></tr>
+          <tr><td>동행</td><td>제이슨·루시아 분리(<span class="key">→ + △/Y</span>)</td></tr>
+          <tr><td>CCTV</td><td>현장 녹화기 파괴. 클라우드 CCTV는 못 지우니 나머지 지우고 이탈</td></tr>
+        </table>
+        <p class="tip">단서를 다 지워도, 하나라도 남은 상태로 목격되면 얼굴·복장부터 다시 지워야 합니다.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">❤️</span><span class="t">회복 — 좀빅스와 아드레날린</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <table class="tbl">
+          <tr><th>아이템</th><th>최대</th><th>구입</th></tr>
+          <tr><td><b>좀빅스</b><span class="fn">Zombix · 체력 회복</span></td><td class="amt n">5개</td><td>$15 · 편의점 카운터 / 구급함 / 병원 / 구급차</td></tr>
+          <tr><td><b>아드레날린</b><span class="fn">Adrenaline · 전 능력 상승</span></td><td class="amt n">3개</td><td>구매 불가 · 구급함·외상 키트·병원에서만</td></tr>
+        </table>
+        <ul class="k">
+          <li>좀빅스는 <b>체력바의 흰 선까지만</b> 채웁니다. 그 위로는 수면·음식으로.</li>
+          <li>전투 중 <span class="key">L1/LB</span> 유지 → <span class="key">□/X</span> 좀빅스, <span class="key">△/Y</span> 아드레날린.</li>
+          <li>운동으로 체력이 오르면 흰 선도 올라갑니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">🚕</span><span class="t">빠른 이동 — 택시 · 라이드미</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li><b>파라다이스 택시</b><span class="fn">Paradise Taxi</span>: ‘낚으러 가기’ 이후 연락처에서 호출.</li>
+          <li><b>라이드미 앱</b><span class="fn">RydeMe</span>: ‘벅미’ 미션 뒤 설치. 목적지 지정 후 호출.</li>
+          <li>타고 가는 중 <b>$100</b>이면 목적지까지 즉시 스킵, <b>$5</b>면 조금 빨라집니다. 짧은 거리는 그냥 운전(지도 안개도 걷힘).</li>
+          <li>기사 폭행·차량 공격·주변 범죄 시 예약이 막히고, 차가 못 닿는 곳이면 예약이 취소됩니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">🏠</span><span class="t">능력치 훈련 &amp; 제이슨 집 수리</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <p><b>집에서 공짜로 오르는 능력치</b></p>
+        <ul class="k">
+          <li><b>데크 웨이트·데드리프트</b> → 체력·근력. 운동 직후 단백질 셰이크를 마시면 효율 상승.</li>
+          <li><b>샌드백</b> → 기력. 벽 페인트까지 끝내면 보관실에 매달 수 있습니다.</li>
+          <li><b>농구</b>(계단 아래 골대) → 집중력. 타이밍 미니게임.</li>
+          <li><b>낚시</b>(집 뒤 부두·보트) → 컨디션 관리 겸 소소한 수입.</li>
+        </ul>
+        <p><b>집 수리 4종 + 페인트</b> — 전부 무료, <b>‘귀가’ 전까지</b>. 늦으면 기회가 사라지고 루시아 관계 시작값이 낮아집니다.</p>
+        <ul class="k">
+          <li>계단 고치기(필수) → 난간 → 지붕 누수 → 침실 벽 마감 → 벽 페인트(색 선택)</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">🥷</span><span class="t">잠입·전투 기본</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li><b>비살상 탄환</b>을 장전하면 머리를 맞혀도 기절시킬 수 있습니다. 소음 권총과 궁합이 좋고 범죄 프로파일도 깔끔하게 유지됩니다.</li>
+          <li>집중력(전투 집중) 중 <b>노란 약점</b>을 맞히면 비살상, 빨간 약점은 치명상입니다.</li>
+          <li>CCTV는 나가기 전에 녹화기부터. 경비는 휘파람·유인으로 한 명씩 떼어내세요.</li>
+          <li>장총은 몸에 숨길 수 없습니다. 잠입 전에는 권총만 차고 다니는 편이 안전합니다.</li>
+          <li>차량 추격은 직선보다 코너·골목이 유리. 오토바이는 차 사이를 잘 지나갑니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card" open>
+      <summary class="card-head"><span class="ico">🎮</span><span class="t">치트 — 엔딩 후 해금 · 총 61종</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li><b>총 61종.</b> 메인 스토리(제이슨·루시아)를 <b>끝까지 깨야</b> 일시정지 메뉴 <span class="key">R1/RB → 진행 상황</span>에 <b>치트</b> 항목이 생깁니다. 엔딩 전에는 코드를 알아도 메뉴 자체가 없습니다.</li>
+          <li><b>코드만 알아도 안 됩니다.</b> 치트마다 도전 과제가 붙어 있어 해금 전에는 입력이 먹지 않습니다. 메뉴에서 각 치트의 조건을 먼저 확인하세요.</li>
+        </ul>
+        <p><b>입력법</b> — 휴대폰을 연 상태에서 <span class="key">L1+R1</span>(PS) / <span class="key">LB+RB</span>(Xbox)를 <b>누른 채</b> 십자키를 순서대로. <b>1–999 전화번호 치트는 없습니다</b>(GTA 5 것).</p>
+        <ul class="k">
+          <li><b>$250,000</b> — <span class="key">↑ → ↓ ← ↑ ← ↓ →</span><span class="fn">해금: 스토리 클리어</span></li>
+          <li><b>무한 집중력</b> — <span class="key">↓ ↑ ↑ ↓ ↑ ↓ ↑ ↓ ↑ →</span><span class="fn">해금: 스토리 클리어</span></li>
+          <li><b>방탄복</b> — <span class="key">↓ ↑ ← ↑ ↑ ↑ ↑ ↑ ↓ ↓</span><span class="fn">해금: 운동 100회</span></li>
+          <li><b>무한 탄약</b> — <span class="key">↓ ↑ → ↓ ← ← ↑ ↓ ↓ ↓</span><span class="fn">해금: 사격장 은메달 25개</span></li>
+          <li><b>탄약 최대</b> — <span class="key">↓ ↑ → ↓ ← ← ↑ ↑ ↓ ←</span><span class="fn">해금: 사격장 동메달 25개</span></li>
+          <li><b>날씨 변경</b> — <span class="key">↓ → ↑ ↓ → ↑ →</span><span class="fn">해금: 지도 전체 밝히기</span></li>
+          <li><b>공격 부대</b> — <span class="key">↓ ↑ ← ← → ↓ ↓ ↑ ↓</span><span class="fn">해금: 스토리 클리어</span></li>
+        </ul>
+        <p class="tip">치트를 켠 세션은 <b>저장·트로피가 비활성화</b>됩니다. 빈 칸에 수동 저장을 남긴 뒤, 치트는 따로 논 세션에서 쓰세요.</p>
+      </div>
+    </details>
+
+    <h2 class="sec">한국어판 용어 — 영문 가이드와 대조</h2>
+    <details class="card">
+      <summary class="card-head"><span class="ico">🔤</span><span class="t">우리말 표기 먼저, 영문은 작게</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <table class="tbl">
+          <tr><th>우리말</th><th>영문</th></tr>
+          <tr><td><b>범죄 프로파일</b></td><td>Criminal Profile<span class="fn">전문적 · 노련함 · 폭력적 · 사이코 · 구제 불능</span></td></tr>
+          <tr><td><b>집중력</b></td><td>Focus</td></tr>
+          <tr><td><b>벅미</b></td><td>BuckMe<span class="fn">플리카 은행의 송금 앱</span></td></tr>
+          <tr><td><b>입출금 계좌 / 가족 저축</b></td><td>Checking / Family Savings</td></tr>
+          <tr><td><b>좀빅스 / 아드레날린</b></td><td>Zombix / Adrenaline</td></tr>
+          <tr><td><b>라이드미</b></td><td>RydeMe</td></tr>
+          <tr><td><b>페이앤스프레이</b></td><td>Pay 'n' Spray</td></tr>
+          <tr><td><b>아뮤네이션</b></td><td>Ammu-Nation<span class="fn">총포상</span></td></tr>
+          <tr><td><b>웨인크</b></td><td>WAiNK<span class="fn">차량 스캔 앱</span></td></tr>
+          <tr><td><b>스쿠터 브로스</b></td><td>Scooter Bros<span class="fn">차량 호출·등록 앱</span></td></tr>
+          <tr><td><b>뜨거운 사이</b></td><td>Hot Together<span class="fn">관계 4/4</span></td></tr>
+          <tr><td><b>비살상 / 무력화 사격</b></td><td>non-lethal / incapacitating shot</td></tr>
+        </table>
+        <p class="tip">게임 안에서 영문으로 보이는 이름이 있으면 이 표대로 우리말로 읽으면 됩니다. 가이드에 따라 영문만 쓰는 곳도 있어 미션명은 항상 영문을 작게 같이 적어 뒀습니다.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ MONEY ============ -->
+  <section id="tab-money" hidden>
+    <p class="lead">챕터 1은 돈을 버는 구간이 아니라 <b>지키는 구간</b>입니다. 모은 돈은 챕터 1이 끝날 때 대부분 사라집니다.</p>
+
+    <div class="warnbox">
+      <div class="wt">⚠️ ‘관광 사기’ = 돈이 사라지는 문</div>
+      <p><b>사라짐</b> — 소지 현금, 침실 마룻바닥 금고, 벅미 입출금 잔액, 제이슨의 가나도 개조, 집.</p>
+      <p><b>남음</b> — 가족 저축, 구매한 총기·개조, 유니크 무기, 관계도(가이드에 따라 의상).</p>
+      <p>순서: <b>$5,000 저축 → 남은 돈은 총기에 → 수동 저장 → 미션 시작.</b></p>
+    </div>
+
+    <h2 class="sec">버그로 버는 돈 — 2026.12 기준</h2>
+    <details class="card" open>
+      <summary class="card-head"><span class="ico">💰</span><span class="t">돈 복사 버그 · 글리치 (2026.12 기준)</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <p class="muted">패치 한 번이면 사라지는 종류입니다. 12월 최신 패치에서도 아직 통한다는 보고가 있지만 언제 막힐지 모르니 <b>수동 저장을 남겨 두고</b> 쓰세요.</p>
+
+        <p><b>① 장물 가방 2배 복사</b><span class="fn">위조지폐 · 보석 · 마약 가방 · 보고 기준 5분에 ≈$100만</span></p>
+        <ol class="dsteps">
+          <li>위조지폐·보석·마약이 든 <b>장물 가방</b>을 챙깁니다. <b>윈치 달린 차</b>로 ATM을 뜯으면 가장 빨리 모입니다.</li>
+          <li>차에서 조금 떨어진 곳에서 <b>쭈그려 앉은 채</b>(<span class="key">○ / B</span> 길게) 무기 휠 → 아이템 탭에서 가방을 땅에 버립니다.</li>
+          <li><b>일어나지 말고</b> 오른쪽 스틱으로 시점만 돌려 곧바로 다시 주우면 가방 금액이 <b>2배</b>가 됩니다.</li>
+          <li>같은 방법으로 약 <b>12회</b> 반복 — 위조지폐 기준 가방 한 자루가 <b>≈$32만</b>까지 불어납니다.</li>
+          <li>장물아비에게 팔면 끝. 챕터 1이면 <b>브라이언 창고</b> 키패드 <span class="key">7700</span>.</li>
+        </ol>
+        <p class="tip">버린 뒤 한 발이라도 움직이면 복사가 풀립니다. 시점(오른쪽 스틱)만 돌리세요.</p>
+
+        <p><b>② 테디베어 밴 리스폰 노가다</b><span class="fn">챕터 2~3 이후 · 10~15분에 ≈$25만+</span></p>
+        <ol class="dsteps">
+          <li>햄릿 동쪽, <b>사우스 바이스-데일 카운티</b>(South Vice-Dale County)의 버려진 창고로 갑니다.</li>
+          <li>곰인형 그림이 칠해진 밴 안에서 <b>마약 6팩(≈$7,200)</b>을 털어 <b>10칸짜리 밴</b>에 옮겨 싣습니다.</li>
+          <li>밖으로 나와 <b>다른 캐릭터로 전환했다가 바로 돌아오면</b> 밴 내용물이 리스폰됩니다.</li>
+          <li>가득 채웠으면 장물아비 <b>타이론</b>에게 판매 — 10~15분에 ≈$25만 이상.</li>
+        </ol>
+        <p class="tip">10칸 밴을 미리 세워 두고 왕복하면 동선이 짧아집니다. 훔친 밴을 그대로 몰고 다니면 수배가 붙으니 조용히 오가세요.</p>
+
+        <div class="warnbox">
+          <div class="wt">⚠️ 챕터 1에서는 ‘가족 저축’까지만</div>
+          <p>챕터 1 마지막 <b>‘관광 사기’</b>를 넘기면 소지 현금·마룻바닥 금고·벅미 입출금 잔액이 사라집니다.</p>
+          <p>챕터 1에선 <b>가족 저축</b> 한도($5,000)를 채우는 용도로만 쓰고, 본격적으로 쓰는 건 <b>챕터 2~3 이후</b>가 이득입니다.</p>
+        </div>
+      </div>
+    </details>
+
+    <h2 class="sec">챕터 1 현금 루트</h2>
+    <details class="card" open>
+      <summary class="card-head"><span class="ico">🤿</span><span class="t">켄턴 보물 다이빙 — 가장 안전한 수입</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li>‘아일랜드 드림즈’ 이후 지도에 뜨는 <b>보라색 난파선 아이콘</b>으로 보트를 몰고 가서, 금속탐지기 불빛이 초록이 될 때 파냅니다.</li>
+          <li>첫 난파선 <b>≈$1,400</b>, 두 곳 합쳐 ≈$2,400, 후반 최대 ≈$4,000. 켄턴 가게에서 즉시 현금.</li>
+          <li>한 척에 5~7개. 산소가 떨어지면 보트로 올라와 다시 잠수. 상어는 작살 두 방.</li>
+          <li>챕터 1이 끝나면 잠시 닫히지만 스토리 후반에 다시 열립니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">📦</span><span class="t">장물 — 브라이언 창고 7700</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li>‘제조실 비용’에서 지나가는 <b>브라이언 창고</b>. 키패드 <span class="key">7700</span> → 마약·보석·표시된 지폐를 노란 상자에.</li>
+          <li><b>즉시 지급이 아닙니다.</b> 나중에 제이슨 집 <b>우편함</b>으로 들어옵니다. 집 나갈 때마다 확인.</li>
+          <li>도니의 잃어버린 패키지 약은 <b>도니 트레일러</b>가 브라이언보다 조금 더 쳐줍니다(둘 다 나중 지급).</li>
+          <li>‘제조실 비용’ 완료 후 <b>우편함 $600</b>이 들어옵니다.</li>
+          <li>킹피셔 은신처(노란 강도 아이콘)는 한 건당 수백~$2,600, 큰 창고는 ≈$14,400까지. 수배 위험 있음.</li>
+          <li>바다 랜덤 이벤트(폭발하는 보트 $1,500~$2,000, 밀수 비행기 추락)도 초반 큰 돈.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">🏦</span><span class="t">벅미 — 남는 돈은 여기로</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <table class="tbl">
+          <tr><th>계정</th><th>해금</th><th>한도</th></tr>
+          <tr><td>가족 저축<span class="fn">Family Savings</span></td><td>‘벅미’</td><td class="amt n">$5,000 → 최대 $2,000,000</td></tr>
+          <tr><td>입출금 계좌<span class="fn">Checking</span></td><td>‘벅미’</td><td class="amt n">$15,000 (2장 $100,000)</td></tr>
+          <tr><td>실버 입출금<span class="fn">Silver Checking</span></td><td>2장 ‘커피 브레이크’</td><td class="amt n">—</td></tr>
+          <tr><td>프리미엄<span class="fn">Premium</span></td><td>4장 ‘오션 비치’</td><td class="amt n">—</td></tr>
+          <tr><td>블랙<span class="fn">Black</span></td><td>4장 ‘또 다른 삶’</td><td class="amt n">$2,000,000</td></tr>
+        </table>
+        <ul class="k">
+          <li><b>가족 저축은 인출 불가</b> — 그게 안전한 이유입니다. 첫 목표 $5,000을 채우면 챕터 2에서 이자 <b>$2,000</b>(총 $7,000).</li>
+          <li>사망·체포 시 <b>소지 현금과 미소유 무기</b>를 잃습니다. 위험한 미션 전엔 ATM 입금.</li>
+          <li>$1,000 넘는 물건은 벅미 잔액에서 결제됩니다.</li>
+          <li>최종 엔딩 하나는 <b>가족 저축 $2,000,000</b>이 조건입니다 — 마지막 챕터 전에 채워 두세요.</li>
+        </ul>
+      </div>
+    </details>
+
+    <h2 class="sec">차량</h2>
+    <details class="card">
+      <summary class="card-head"><span class="ico">🚙</span><span class="t">가나도 → 모제스 → 웨인크</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li><b>가나도에 돈 쓰지 마세요.</b> 챕터 1이 끝나면 개조가 사라지고 차가 교체됩니다(일부 가이드는 이후 소유 차량으로 다시 돌아온다고도 보고). ‘살짝 긁혔을 뿐’의 수리·도색은 무료.</li>
+          <li>챕터 1에서는 훔친 차를 <b>등록할 수 없습니다</b>. 등록은 챕터 2 <b>모제스</b>부터.</li>
+          <li><b>모제스</b>: 가져간 차가 내 차가 됩니다. <b>웨인크(WAiNK)로 트래커 스캔</b> — 일반·고급 트래커 차는 거절되니, 처음부터 트래커 없는 차를 고르세요.</li>
+          <li>슬림 짐(자물쇠 따기)을 받고, 이후 <b>스쿠터 브로스</b>로 차량 호출·추가 등록(트로피 On the Spot).</li>
+          <li>‘데일리 카’의 '82 카니스 크롤러는 <b>차체 손상 시 -$500</b>. 조용히, 안 부수고 배달.</li>
+          <li><b>페이앤스프레이</b>: 수배 중엔 못 들어가고, 먼저 시야를 끊어야 합니다. 챕터 3부터 도난 차량도 받습니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <h2 class="sec">무기</h2>
+    <details class="card">
+      <summary class="card-head"><span class="ico">🔫</span><span class="t">남는 것 vs 사라지는 것</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <table class="tbl">
+          <tr><th>항목</th><th>챕터 2로</th></tr>
+          <tr><td>구매한 총기·부착물</td><td>유지 (아뮤네이션 사물함에서 회수)</td></tr>
+          <tr><td>유니크 무기</td><td>유지 (영구 소유)</td></tr>
+          <tr><td>의상</td><td>대체로 유지 (가이드 이견 있음)</td></tr>
+          <tr><td>가나도 개조</td><td>소실</td></tr>
+          <tr><td>현금·입출금·마룻바닥</td><td>소실</td></tr>
+        </table>
+        <p class="tip">유니크 무기 예: 도니의 H&amp;L .38(‘사라진 도니’), Fortune &amp; Son Laird 350(오두막), 몬티의 1992 피스톨(‘미싱 링크’). 미션 중에만 주울 수 있습니다.</p>
+        <p class="tip">무기는 차 트렁크·사물함에 보관. 장총은 몸에 숨길 수 없어 수배 단서가 됩니다.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ PROFILE / ENDINGS ============ -->
+  <section id="tab-profile" hidden>
+    <p class="lead">범죄 프로파일은 제이슨·루시아가 <b>따로</b> 관리됩니다. 함께 있을 때 서로에게 영향은 갑니다.</p>
+
+    <div class="gauge" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="gauge-lbl"><span>전문적</span><span>구제 불능</span></div>
+
+    <details class="card" open>
+      <summary class="card-head"><span class="ico">⚖️</span><span class="t">5단계 — 전문적 → 구제 불능</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="steps">
+          <li><span class="dot" style="background:#E8C24A"></span><div><b>전문적 (Professional)</b><small>피해 없이 깔끔하게. 비살상 제압·미발각이 집중력을 올립니다. 위협만 하는 건 프로파일에 영향 없음.</small></div></li>
+          <li><span class="dot" style="background:#E08A3C"></span><div><b>노련함 (Hardened)</b><small>필요하면 죽입니다. 민간인·경찰을 해치면 폭력적으로 내려갑니다.</small></div></li>
+          <li><span class="dot" style="background:#8E5BD6"></span><div><b>폭력적 (Violent)</b><small>경찰·민간인을 가리지 않음. 정당방위는 반영되지 않습니다. 집중력은 헤드샷.</small></div></li>
+          <li><span class="dot" style="background:#6E7480"></span><div><b>사이코 (Psycho)</b><small>무방비 민간인·경찰 대량 살상, 반려동물. <b>경찰에 투항 불가.</b> 계속 가면 구제 불능.</small></div></li>
+          <li><span class="dot" style="background:#16161C;box-shadow:inset 0 0 0 1px #555"></span><div><b>구제 불능 (Irredeemable)</b><small>오래 극단적 폭력을 쓰면 <b>영구 고정</b>. 되돌리는 방법 없음(이전 저장 불러오기만). 경고는 두 번 먼저 뜹니다.</small></div></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">📈</span><span class="t">전문적 유지·회복</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li><b>사지 사격</b> — 다리·어깨를 맞히면 무력화 표시와 함께 쓰러집니다. 죽이지 마세요.</li>
+          <li><b>잠행</b> — 뒷문·창문으로 들어가 발각 없이 목표만. 알람 없이 탈출하면 깔끔한 범죄.</li>
+          <li><b>협박은 괜찮습니다.</b> 점원을 위협해도 프로파일은 그대로. 해치는 것만 문제.</li>
+          <li><b>‘안녕 아놀드!’</b> — 아놀드를 살려두는 쪽이 프로파일에 유리. 미션 전개는 어느 쪽이든 같습니다.</li>
+          <li><b>‘여자들의 여행’</b> — 세차장에서 진정시키기를 두 번 고르면 싸움 없이 전문적.</li>
+          <li>시민 활동(팁·동전·개 쓰다듬기·쓰레기 버리기)도 전문적 쪽으로 밉니다.</li>
+          <li>사이코에서 돌아오려면 <b>비살상 제압</b>을 반복. 구제 불능이 되면 방법이 없습니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">💞</span><span class="t">루시아 관계도 — 엔딩 조건</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li>집 수리 4종, 이발·장보기·꽃·목걸이, 데이트, 대화 선택지가 모두 관계에 쌓입니다. 단계는 바닥 상태(Running on Empty) → 범죄 파트너 → 사랑에 빠진 상태 → <b>뜨거운 사이(Hot Together)</b>.</li>
+          <li>식사에서 <b>서프 앤 터프</b>처럼 루시아가 고른 메뉴를 따르면 상승. 재촉하면 하락.</li>
+          <li>최고 엔딩은 관계 <b>4/4 ‘뜨거운 사이’</b> + 두 사람 모두 전문적 + 가족 저축 $2,000,000.</li>
+        </ul>
+      </div>
+    </details>
+
+    <h2 class="sec">멀티 엔딩 — 스포일러</h2>
+    <div class="spoiler" id="spoiler">
+      <div class="blur">
+        <p class="muted" style="color:var(--muted);font-size:13px;margin:0 0 6px">마지막 두 미션(‘보호 구금’ · ‘여정의 끝’)에서 갈립니다. 갈림길은 네 가지 — <b>이별 선택</b>, <b>멘데스 사살/거래</b>, <b>다리에서의 최종 선택</b>, 그리고 <b>프로파일 · 관계 · 가족 저축</b>.</p>
+        <div class="end"><div class="en">ENDING 01 · No Surrender</div><h4>항복하지 않기</h4><p><b>조건</b> 멘데스 사살 → 다리에서 ‘항복하지 않기’</p><p>루시아가 혼자 풀려나는 거래를 거부하고 둘이 함께 돌진. 관계·프로파일·저축과 무관. 보니와 클라이드식 결말.</p></div>
+        <div class="end"><div class="en">ENDING 02 · Failed Escape</div><h4>탈출 실패</h4><p><b>조건</b> 멘데스 사살 → ‘헤엄쳐’ + (폭력적/사이코/구제 불능) 또는 ‘나가기’ 방치</p><p>제이슨이 총을 든 채 걸어가 경찰이 발포. 둘 다 사망.</p></div>
+        <div class="end"><div class="en">ENDING 03 · Jason Takes the Fall</div><h4>제이슨이 남다 — 면회 엔딩</h4><p><b>조건</b> 멘데스 사살 · 전문적/노련함 · 뜨거운 사이 · 저축 $2M 미만</p><p>무장 해제 후 루시아만 탈출해 토마스를 키움. 제이슨은 수감, 마지막 장면은 유리 너머 면회.</p></div>
+        <div class="end"><div class="en">ENDING 04 · Two Years Later</div><h4>2년 후 — 최고 엔딩</h4><p><b>조건</b> 위와 같되 가족 저축 <b>$2,000,000</b></p><p>2년 뒤 제이슨이 출소해 셋이 함께 떠납니다. 모두 자유로운 유일한 결말.</p></div>
+        <div class="end"><div class="en">ENDING 05 · Méndez's Deal</div><h4>멘데스의 거래 — 늪지대 엔딩</h4><p><b>조건</b> ‘보호 구금’에서 총을 겨눈 채 약 1분 기다려 ‘거래를 받아들인다’</p><p>조르조 타워 작업 후 SWAT에 투항, 새벽 늪에서 두 사람의 최후. 가장 어두운 결말.</p></div>
+        <div class="end"><div class="en">ENDING 06 · Defend Jason</div><h4>제이슨을 지킨다</h4><p><b>조건</b> 타워 루트(관계 파국) → 제이슨이 쓰러졌을 때 ‘제이슨 지키기’</p><p>루시아가 홀로 SWAT과 싸우다 함께 사망.</p></div>
+        <div class="end"><div class="en">ENDING 07 · The Sacrifice</div><h4>가만히 있기</h4><p><b>조건</b> 타워 루트 → ‘가만히 있기’</p><p>제이슨은 사망하고 루시아는 살아남아 구금.</p></div>
+        <div class="end"><div class="en">ENDING 08 · Jason Escapes</div><h4>제이슨 도주</h4><p><b>조건</b> 에이브 만나기 전 이별 → 멘데스 거래 → 저축 $500,000+ · 둘 다 전문적</p><p>제이슨은 도피 생활, 루시아는 토마스를 키우며 산다.</p></div>
+        <p class="tip">엔딩 후 게임은 마지막 미션 직전으로 되돌아가고, 마커도 남아 다시 볼 수 있습니다. 단 <b>거래 선택·이별·프로파일·저축</b>은 그 시점 값으로 고정 — 바꾸려면 ‘보호 구금’ 이전 저장을 불러오세요.</p>
+      </div>
+      <div class="spoiler-veil" id="veil" role="button" tabindex="0">
+        <b>스포일러 — 눌러서 보기</b>
+        <span>엔딩 8종의 조건과 결말</span>
+      </div>
+    </div>
+    <button class="spoiler-btn" id="spoilerBtn">스포일러 보기</button>
+  </section>
+
+  <footer>
+    <b>기준일 2026-12-06 · 한국어판 표기 기준.</b> 미션명·챕터명·용어는 나무위키 GTA VI 미션 일람 등 국내 가이드의 우리말 표기를 교차 확인해 옮겼고, 영문 원문은 검색용으로 작게 병기했습니다. 단계별 공략은 gta.guide 미션 가이드와 gta6gang 챕터별 워크스루를 바탕으로 Game8·VGC·PowerPyx·GTABase와 교차 확인해 정리했습니다. 확인되지 않은 수치나 엔딩 이름은 단정하지 않았습니다. 미션 순서는 진행에 따라 달라질 수 있고, 미션 수는 가이드에 따라 91~92개로 갈립니다. 패치로 수치·조건도 바뀔 수 있습니다.
+    <div class="chips">
+      <span class="chip">저장 15칸</span><span class="chip">좀빅스 5개</span><span class="chip">라이드미 $100</span><span class="chip">창고 7700</span><span class="chip">엔딩 8종</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CHAPTERS = [
+    {
+      n:1, ko:"낙원이나 다름없는", title:"Just Like Paradise",
+      warn:"되돌릴 수 없는 지점 = ‘관광 사기’. 소지 현금·마룻바닥·입출금 잔액·가나도는 사라지고 가족 저축과 산 총기만 남습니다(직전 수동 저장). 집 수리·발코니 명상·셜리 부업도 그 전까지.",
+      missions:[
+        {id:"c1-01", name:"프롤로그", en:"Prologue", note:"루시아 감옥·회상. 여기서는 실패해도 진행되니 조작 익히는 구간.", who:"루시아"},
+        {id:"c1-02", name:"낚으러 가기", en:"Gone Fishing", note:"출발 전 빨간 트레일러 현금부터. 수상기 타면 영영 사라집니다.", tags:["miss"]},
+        {id:"c1-03", name:"무장하기", en:"Gear Up", note:"$350 지참. 여기서 산 총은 챕터 2까지 유지됩니다."},
+        {id:"c1-04", name:"살짝 긁혔을 뿐", en:"Just A Scratch", note:"정비소에서 무료 수리·도색. 가나도 개조에 돈 쓰지 말 것."},
+        {id:"c1-05", name:"제조실 비용", en:"Lab Fees", note:"뒷방 0420 · 브라이언 창고 7700. 이후 우편함으로 $600."},
+        {id:"c1-06", name:"관심은 꺼 줘", en:"Unwanted Attention", note:"웨인크(WAiNK)로 차량 스캔 후 피닉스 회수. 옷·모자·안경으로 변장."},
+        {id:"c1-07", name:"배관 작업", en:"Pipework", note:"맨디가 던진 시가 상자가 보수. 놓치면 끝.", tags:["miss"]},
+        {id:"c1-08", name:"안녕 아놀드!", en:"Hey Arnold!", note:"아놀드 사살/생포 선택 — 미션 전개는 같고 범죄 프로파일만 영향.", tags:["choice"]},
+        {id:"c1-09", name:"아일랜드 드림즈", en:"Island Dreams", note:"켄턴 해금. 이후 보라색 난파선 다이빙이 초반 최고 수입."},
+        {id:"c1-10", name:"풍수지리", en:"Feng Shui", note:"루시아 맞이 준비. 이발·장보기·꽃·목걸이·집 수리 마감이 다가옵니다."},
+        {id:"c1-11", name:"귀가", en:"Coming Home", note:"루시아 플레이 해금. 준비 과제와 집 수리는 이 미션 전까지."},
+        {id:"c1-12", name:"벅미", en:"Buck Me", note:"가족 저축 개설 · $5,000부터 채우기 · 라이드미 해금."},
+        {id:"c1-13", name:"도니 뒤처리", en:"Clean Up After Donnie", note:"오두막 안 저격총 Fortune & Son Laird 350 챙기기.", tags:["uniq"]},
+        {id:"c1-14", name:"대지를 향해", en:"Down to Earth", note:"딜러는 비살상으로. 다음 날 아침 발코니 명상이 챕터 1 한정.", tags:["miss"]},
+        {id:"c1-15", name:"맑은 하늘", en:"Clear Skies", note:"도니와 바이커 작업."},
+        {id:"c1-16", name:"연수 휴가", en:"Day Release", note:"마티아·캣과 파티. 대화 선택지가 프로파일·관계에 남습니다.", tags:["choice"]},
+        {id:"c1-17", name:"수렁", en:"Swamped", note:"킹피셔 회동."},
+        {id:"c1-18", name:"사라진 도니", en:"Don Gone", note:"도니 차 트렁크의 H&L .38 유니크 리볼버 — 이 미션에서만.", tags:["uniq","miss"]},
+        {id:"c1-19", name:"추스르기", en:"Recalibration", note:"가이드에 따라 여기서부터 소지 현금이 사라집니다. 은행 입금 후 시작."},
+        {id:"c1-20", name:"관광 사기", en:"Tourist Trap", note:"★분기점. 현금·입출금·창고 소실 / 가족 저축·구매 총기 유지. 직전 수동 저장 필수.", tags:["pornr"]},
+        {id:"c1-21", name:"행복한 우리집", en:"Home Sweet Home", note:"복면 강도 뒤 집에 불. 토마스 사진·앤디 재킷은 이 미션 한정."},
+        {id:"c1-22", name:"퇴원 시간", en:"Discharge Time", note:"병원 소동 후 챕터 2로."}
+      ]
+    },
+    {
+      n:2, ko:"잃어버린 낙원", title:"Paradise Lost",
+      warn:"모텔을 떠나기 전에 $15,000을 만들고, 린다 렌트 $900과 루시아 목걸이를 먼저 정리하세요. 빌리의 부업(스릴빌리 · 꺾고, 부수고, 털기)은 이 11개에 포함되지 않습니다.",
+      missions:[
+        {id:"c2-01", name:"가방에 뭐 들었어?", en:"What's in the Bag?", note:"가방 속 조각상·하드드라이브 확인. 대부분 컷신."},
+        {id:"c2-02", name:"구급차 추격전", en:"Ambulance Chaser", note:"구급차 처리. 폭발 직후 바로 이탈, 경찰이 몰려옵니다."},
+        {id:"c2-03", name:"방금 이사 왔어", en:"Just Moved In", note:"편의점 8종 구입. 집을 때마다 결제되니 목록 먼저 확인."},
+        {id:"c2-04", name:"여자들의 여행", en:"Girls' Trip", note:"세차장에서 진정시키기 두 번 → 싸움 없이 전문적.", tags:["choice"]},
+        {id:"c2-05", name:"모제스", en:"Moses", note:"트래커 없는 차량 등록 · 웨인크 스캔 · 슬림 짐 · 스쿠터 브로스 해금."},
+        {id:"c2-06", name:"데일리 카", en:"Daily Driver", note:"'82 카니스 크롤러 회수. 차체 손상 시 -$500."},
+        {id:"c2-07", name:"슬램 덩크", en:"Slam Dunk", note:"떠나기 전 빌 시신에서 ≈$1,000.", tags:["miss"]},
+        {id:"c2-08", name:"바쁜 아침", en:"Breakfast Run", note:"60초 타이머 연쇄 강도. 오프로드로 별 2개 떼기."},
+        {id:"c2-09", name:"커피 브레이크", en:"Coffee Break", note:"실버 입출금 해금. 커피 $2."},
+        {id:"c2-10", name:"오후의 환희", en:"Afternoon Delight", note:"금고 비밀번호 2008. 최소 $1,800."},
+        {id:"c2-11", name:"체크아웃", en:"Checking Out", note:"★분기점. $15,000 준비 · 모텔 상실 · 렌트/목걸이 먼저.", tags:["pornr"]}
+      ]
+    },
+    {
+      n:3, ko:"젖탱이, 엉덩이, 마약 자금", title:"Tits Ass Drug Money",
+      warn:"‘카르텔 습격’에서 지금 가기를 고르면 곧장 챕터 4로 넘어갑니다. 정리할 게 남았다면 남아 있기를. 트로피 목록에서는 ‘탱이, 엉덩이, 마약 자금’으로 ‘젖’을 가려 표시합니다.",
+      missions:[
+        {id:"c3-01", name:"웰컴 투 바이스 시티", en:"Welcome to Vice City", note:"부비 아파트 확보. '85 센티넬 팔면 ≈$1,760."},
+        {id:"c3-02", name:"딜러의 선택", en:"Dealer's Choice", note:"순도 높은 제품 선택 → 보수 최대. 총격 뒤 FRA 돌격소총.", tags:["choice"]},
+        {id:"c3-03", name:"헤더 부부의 안부", en:"Meet the Heders", note:"루시아가 고른 서프 앤 터프를 주문하면 관계 상승.", tags:["choice"]},
+        {id:"c3-04", name:"수상한 계보", en:"Dubious Provenance", note:"할리팩스 시계 유니크. 처음에 거절하면 영영 못 얻습니다.", tags:["uniq","miss"]},
+        {id:"c3-05", name:"엄마 말 들어", en:"Mami Knows Best", note:"루시아 단독. 수영장 악어 구출 실패 시 미션 실패.", who:"루시아"},
+        {id:"c3-06", name:"사우스 리오나이다 부동산", en:"South Leonida Real Estate", note:"뒷마당 왼쪽 적이 Kozlov Hind 돌격소총.", tags:["uniq"]},
+        {id:"c3-07", name:"타이론", en:"Tyrone", note:"카림 쪽 일거리."},
+        {id:"c3-08", name:"이리 온, 야옹아", en:"Here, Kitty Kitty", note:"찰스 추적."},
+        {id:"c3-09", name:"자동차 서비스", en:"Car Service", note:"라울 차량 절도."},
+        {id:"c3-10", name:"톱스타", en:"Top Billing", note:"리얼 다임즈 공연."},
+        {id:"c3-11", name:"부비 타임", en:"Boobie Time", note:"부비 드라이브."},
+        {id:"c3-12", name:"첫인상", en:"First Impressions", note:"라울과 첫 대면."},
+        {id:"c3-13", name:"방심의 대가", en:"Caught Slipping", note:"강도 저지."},
+        {id:"c3-14", name:"크로스타운 트래픽", en:"Crosstown Traffic", note:"루시아 미행 / 제이슨 카림."},
+        {id:"c3-15", name:"신용 조회", en:"Credit Check", note:"라울 기지에서 크루 소개."},
+        {id:"c3-16", name:"랜디를 위해 조루쏘 훔치기", en:"Steal the Zorrusso for Randy", note:"랜디 의뢰로 조루쏘 절도."},
+        {id:"c3-17", name:"신프론테라 내셔널 뱅크", en:"Sinfrontera National Bank", note:"은행 사전 답사. 카르텔 습격 준비 시작."},
+        {id:"c3-18", name:"보안 전문가", en:"Security Expert", note:"보안 전문가 니콜."},
+        {id:"c3-19", name:"죽거나 달리거나", en:"Ride or Die", note:"드레콴 지원."},
+        {id:"c3-20", name:"회사 자산", en:"Company Property", note:"무기 선적. 남긴 상자 수가 ‘숨겨진 폭탄’의 폭약 수가 됩니다."},
+        {id:"c3-21", name:"미싱 링크", en:"The Missing Link", note:"사진방 바닥의 몬티의 1992 피스톨.", tags:["uniq","miss"]},
+        {id:"c3-22", name:"세이프 워드", en:"Safe Word", note:"연습용 금고로 새 스킬."},
+        {id:"c3-23", name:"쿠티스", en:"Cooties", note:"뮤직비디오 촬영."},
+        {id:"c3-24", name:"독 안에 든 쥐", en:"Bricked Up", note:"첫 방 테이블 빨간 약 $3,500 — 나가기 전에.", tags:["miss"]},
+        {id:"c3-25", name:"숨겨진 폭탄", en:"Hidden Charges", note:"폭약 준비."},
+        {id:"c3-26", name:"카르텔 습격", en:"The Cartel Heist", note:"★분기점. 지금 가기=챕터 4 / 남아 있기=자유 플레이.", tags:["pornr","choice"]}
+      ]
+    },
+    {
+      n:4, ko:"바이스 시티, 베이비!", title:"Vice City, Baby",
+      warn:"Y호텔 체크인이 곧 문입니다. ‘석양’을 시작하기 전에 챕터 4의 곁가지와 엔딩 선택을 정리하세요. ‘풀 데이’(Pool Day) · ‘데이트다!’(It's a Date!) 같은 부가 미션도 이 구간에 있습니다.",
+      missions:[
+        {id:"c4-01", name:"오션 비치", en:"Ocean Beach", note:"★베이사이드 상실. Y호텔 701 · 프리미엄 계정 · 산티노.", tags:["pornr"]},
+        {id:"c4-02", name:"또 다른 삶", en:"Another Life", note:"블랙 계정(한도 $2,000,000). 과거 회상."},
+        {id:"c4-03", name:"법인 차량", en:"Company Cars", note:"무료 차 2대. 성능은 코멧 S2가 무난."},
+        {id:"c4-04", name:"변호사 선임", en:"Lawyer Up", note:"에이브 곤잘레스. A726 보관함의 하드드라이브."},
+        {id:"c4-05", name:"파티 하드", en:"Party Hard", note:"경호. 소음 권총은 예비 탄약이 없습니다."},
+        {id:"c4-06", name:"쇠질", en:"Heavy Lifting", note:"라울 하우스보트 · 아약스 짐."},
+        {id:"c4-07", name:"사진/촬영", en:"Photo/Shoot", note:"옥상 높이에 맞춰 호버링해야 촬영이 됩니다."},
+        {id:"c4-08", name:"득근", en:"Making Gainz", note:"스테로이드 수락 시 게임 끝까지 루시아 체격이 바뀝니다.", tags:["choice"]},
+        {id:"c4-09", name:"잘 좀 보시계", en:"Watch It", note:"클럽 오너 미팅."},
+        {id:"c4-10", name:"자금 투입", en:"Cash Injections", note:"네이트와 VCIA 준비."},
+        {id:"c4-11", name:"아마추어 쇼", en:"Amateur Hour", note:"시스코·감독."},
+        {id:"c4-12", name:"더러운 작업", en:"Dirty Work", note:"레이나 처리."},
+        {id:"c4-13", name:"수하물 초과", en:"Too Much Baggage", note:"공항 사전 답사."},
+        {id:"c4-14", name:"야행", en:"Adventures in Babysitting", note:"안드레스 경호."},
+        {id:"c4-15", name:"따끈따끈한 증거", en:"Fresh Evidence", note:"협박용 자료 확보."},
+        {id:"c4-16", name:"파워 플레이", en:"Power Play", note:"‘나쁜 운전자!’(펠리페)는 이 미션 전까지.", tags:["miss"]},
+        {id:"c4-17", name:"애들 장난", en:"Child's Play", note:"라파 구출."},
+        {id:"c4-18", name:"헤드라이너", en:"Headliners", note:"VYB 런치 파티."},
+        {id:"c4-19", name:"밀착 감시", en:"Close Surveillance", note:"정찰 드론 감시."},
+        {id:"c4-20", name:"배달 방식", en:"Delivery Method", note:"안드레아 잠입."},
+        {id:"c4-21", name:"팀워크 다지기", en:"Team Building", note:"코델 크루."},
+        {id:"c4-22", name:"케이터링 서비스", en:"Fully Catered", note:"케이터링 트럭 절도."},
+        {id:"c4-23", name:"VCIA 테이크다운", en:"VCIA Takedown", note:"공항 강도."},
+        {id:"c4-24", name:"석양", en:"Sunset", note:"★분기점. Y호텔 체크인 전에 챕터 4 정리.", tags:["pornr"]},
+        {id:"c4-25", name:"모든 것의 원점", en:"Starting From Zero", note:"챕터 4 최종. 직전 수동 저장.", tags:["pornr"]}
+      ]
+    },
+    {
+      n:5, ko:"세상은 우리 거다", title:"Top of the World, Ma",
+      warn:"‘보호 구금’이 마지막 문입니다. 사면 서명 전에 가족 저축으로 돈을 옮기세요.",
+      missions:[
+        {id:"c5-01", name:"손 안의 헬기", en:"Bird in the Hand", note:"해안경비대 기지 잠입. 들키면 보너스 상실."},
+        {id:"c5-02", name:"자유를 위한 거래", en:"Taking Liberties", note:"갈로의 사면 제안."},
+        {id:"c5-03", name:"VC 베이비", en:"VC Baby", note:"돕기/거절 = 크레딧 장면·보너스 차이.", tags:["choice"]},
+        {id:"c5-04", name:"도기 백", en:"Doggie Bag", note:"로코 확보. 간식=비살상, 구타=폭력적.", tags:["choice"]},
+        {id:"c5-05", name:"새비지 글로리 작전", en:"Operation Savage Glory", note:"다리 폭약 → 화물선. 저격·유탄 탄약 무한."},
+        {id:"c5-06", name:"보호 구금", en:"Protective Custody", note:"★사면 서명 전 가족 저축 입금. $2,000,000이 엔딩 조건.", tags:["pornr"]},
+        {id:"c5-07", name:"여정의 끝", en:"The End of the Road", note:"최종. 프로파일·관계·저축·선택이 엔딩을 가릅니다.", tags:["pornr"]}
+      ]
+    }
+  ];
+
+  var MISSABLES = [
+    {n:1, rows:[
+      ["발코니 명상", "‘대지를 향해’ 다음 날 아침, 챕터 1 한정. 11/21 패치로 트로피 조건에서는 빠졌지만 장면은 사라집니다."],
+      ["셜리의 부업 2종", "셜리의 럼 가져오기 · 스쿠터 훔치기. ‘관광 사기’를 시작하면 둘 다 사라집니다."],
+      ["종을 울려라! (Ring the Bell!)", "‘관광 사기’ 전에 러스티 앵커에서. 놓치면 미션과 티셔츠를 잃습니다."],
+      ["집 수리 4종 + 페인트", "‘귀가’ 전까지. 루시아 관계 시작값이 달라집니다."],
+      ["도니의 H&L .38", "‘사라진 도니’ 중 트렁크에서만. 유니크 리볼버."],
+      ["‘낚으러 가기’ 트레일러 현금", "수상기에 타기 전에. 이후 접근 불가."]
+    ]},
+    {n:2, rows:[
+      ["스탈렛 모텔 안전가옥", "‘체크아웃’ 후 옷갈이·보관·저장 불가."],
+      ["린다 렌트 $900 · 목걸이", "‘체크아웃’ 전에. 이후 가격이 오릅니다."],
+      ["와이먼의 도미네이터 (Wyman's Dominator)", "모텔 주차장, 챕터 2 한정 조우."],
+      ["모텔 잡지 2종", "다른 곳에서도 나온다는 보고가 있어 100%에는 지장 없음."]
+    ]},
+    {n:3, rows:[
+      ["야고와의 경주 (Race Against Yago)", "모래시계가 뜨면 즉시. 놓치면 낯선 사람과 괴짜들(Strangers & Freaks)이 위험해집니다."],
+      ["할리팩스 후속", "‘수상한 계보’에서 거절했다면 이후 전화를 놓치지 말 것. 2·3부가 사라집니다."],
+      ["몬티의 1992 피스톨", "‘미싱 링크’ 사진방 바닥."],
+      ["피스터 그라울러", "차고 코드 92665. ‘카르텔 습격’ 전에."],
+      ["‘독 안에 든 쥐’ 빨간 약 $3,500", "아파트를 나가기 전 테이블 위."]
+    ]},
+    {n:4, rows:[
+      ["나쁜 운전자! (Bad Driver!)", "‘파워 플레이’ 시작 전. 펠리페를 죽이면 $20,000, 살리면 후속 미션."],
+      ["수신자 부담 전화 (This is a Free Call From...)", "‘변호사 선임’ 전, 모래시계. 루시아로 셰이나 픽업."],
+      ["시추 타이푼 스콸로 (Shitzu Typhoon Squalo)", "얼티밋 에디션 한정. 챕터 4에서만 등장."],
+      ["‘석양’ 전 정리", "Y호텔 체크인이 되돌릴 수 없는 지점."],
+      ["챕터 4 엔딩 선택", "미션 다시하기가 없으니 직전 수동 저장."]
+    ]},
+    {n:5, rows:[
+      ["‘보호 구금’ · $2M", "서명을 고르면 최고 엔딩 루트가 닫힙니다."],
+      ["최종 미션", "크레딧 후 직전으로 돌아가 재도전 가능. 단 거래·이별·프로파일·저축은 고정."]
+    ]}
+  ];
+
+  /* ================================================================
+     단계별 공략 데이터
+     출처: gta.guide 미션 가이드(챕터 1–5), gta6gang 챕터별 워크스루,
+     교차 확인: gta6explained · Game8 · VGC · PowerPyx · GTABase
+     ================================================================ */
+  var GUIDES = {
+
+    /* ---------------- Chapter 1 ---------------- */
+    "c1-01":{st:[
+      "교도관을 따라 복도 이동. 동료 수감자와 대화는 선택 사항입니다.",
+      "편의점 강도: 계산원에게 무기를 겨누고 위협해 카운터에 놓인 현금을 챙깁니다.",
+      "손님이 루시아를 공격하면 주먹으로 제압합니다.",
+      "지붕에서 옆 건물로 뛰어 도주. 도보든 훔친 차든 상관없고, 체포돼도 그대로 진행됩니다.",
+      "커피숍 마커로 이동하면 가방의 염료가 터지고 체포됩니다."
+    ],tp:[
+      "도주 성공이든 체포든 다음 장면은 같습니다. 조작 익히는 구간이라 실패 부담이 없습니다.",
+      "이 미션은 루시아만 조작합니다. 제이슨은 컷신에만 등장합니다."
+    ]},
+
+    "c1-02":{st:[
+      "집을 나서기 전 마룻바닥 금고와 우편함 현금을 확인하세요. 빨간 트레일러 현금은 수상기를 타면 영영 사라집니다.",
+      "도니의 수상기를 보트로 따라가며 떨어지는 꾸러미를 건져 올립니다. 집중력 모드에서 꾸러미가 잘 보입니다.",
+      "트레일러 캠프에 정박해 쌍안경으로 거래를 관찰. 킹피셔가 도니를 끌고 갑니다.",
+      "큰 터빈을 기준으로 캠프 반대편 창고까지 잠행. 도니를 풀고 덩치와 주먹싸움 → 연료탱크 위 좀빅스 습득.",
+      "수상기로 탈출해 브라이언의 마리나에 착륙·택시. 이후 칼을 집에 데려다주고 귀가합니다."
+    ],tp:[
+      "트레일러 안 현금은 선택 목표. 이 미션 중에만 얻을 수 있고 프로파일에도 좋은 쪽입니다.",
+      "도니가 죽으면 실패. 창고 밖 두 번째 무리는 엄폐가 있는 마루에서 상대하는 편이 안전합니다.",
+      "여기서 받은 쌍안경은 100% 완성(동물 100종 관찰)에 계속 쓰이니 버리지 마세요.",
+      "보수는 집 우편함으로 들어옵니다. 아직 계좌가 없기 때문입니다."
+    ]},
+
+    "c1-03":{st:[
+      "집 우편함과 마룻바닥에서 돈을 챙깁니다.",
+      "척의 태클 앤 샷(집에서 가장 가까운 아뮤네이션)으로 이동.",
+      "앤드루에게 장총 구입. 모어랜드 샷건 $350 또는 더 비싼 메디에이터 전술소총 — 어느 쪽이든 진행은 같습니다.",
+      "나오는 길에 킹피셔 3명. 주먹으로 제압하세요. 총격은 수배를 부릅니다.",
+      "도니에게 전화하면 종료."
+    ],tp:[
+      "산 총은 챕터 2까지 유지됩니다. 초반엔 현금이 빠듯해 샷건이 무난합니다.",
+      "여기서 죽어도 미션은 인정되고 집에서 깨어납니다."
+    ]},
+
+    "c1-04":{st:[
+      "가나도를 몰고 코스탈 오토 케어로 이동.",
+      "조이에게 인사하고 정비소 안으로 차를 넣습니다.",
+      "튜닝 메뉴 → 풀 엔진 → 스톡 엔진으로 되돌립니다.",
+      "도색은 아무 색이나 무료로.",
+      "정비소를 나오면 완료."
+    ],tp:[
+      "가나도에 돈 들이지 마세요. 스토리가 진행되면 차가 교체되고 개조는 사라집니다.",
+      "차가 망가졌다면 수동 저장 후 불러오기로 복구됩니다. 미션 후엔 조이에게 전화해 수리·호출이 가능합니다.",
+      "루시아 관계가 소폭 오릅니다."
+    ]},
+
+    "c1-05":{st:[
+      "가게 문이 잠겨 있습니다. 브라이언에게 전화해 엽니다.",
+      "판매자와 대화. 돈이 없다며 배트를 드는데, 위협하거나 조준만 해도 산성(애시드)을 내놓습니다.",
+      "뒷방 문 암호 0420을 입력하고 애시드를 회수. 옆 금전등록기도 챙길 수 있습니다.",
+      "브라이언에게 전화.",
+      "애시드를 브라이언 창고로 운반. 창고 문 암호는 7700."
+    ],tp:[
+      "0420은 연구실 문, 7700은 브라이언 창고 전용입니다. 서로 바꿔 쓸 수 없습니다.",
+      "때리지 않고 위협만 해도 진행되니 프로파일을 아낄 수 있습니다.",
+      "보수 $600은 나중에 집 우편함으로 들어옵니다. 이때부터 브라이언 창고가 장물 펜스로 열립니다."
+    ]},
+
+    "c1-06":{st:[
+      "칼을 만나 픽업 조수석에 탑승. 이동 중 경찰 스캐너 앱이 설치됩니다.",
+      "압류장 안 견인차 위의 붉은 임폰테 피닉스를 WAiNK로 스캔.",
+      "담장과 컨테이너를 넘어 잠입. 경비를 기절시키면 무전 응답이 없어 순찰이 오니 피하는 편이 깔끔합니다.",
+      "피닉스 고정 해제 후 핫와이어(반원 두 개 채우기). 수배가 붙고 게이트는 자동으로 열립니다.",
+      "차를 부수지 않고 도주 → 햄릿 페이앤스프레이에서 무료 도색 → 브라이언 차고 전달, 뒷방에서 $150. 마지막에 모자·안경·옷으로 인상을 바꿉니다."
+    ],tp:[
+      "트렁크에 브라이언의 돈이 있으니 도주 중 차를 부수지 마세요.",
+      "잠입에 성공하면 프로파일 영향이 없습니다. WAiNK 스캔은 100% 완성(277대 중 200대)에도 필요합니다."
+    ]},
+
+    "c1-07":{st:[
+      "브라이언 전화 후 맨디의 집으로.",
+      "맨디를 따라 집 안으로. 이야기를 들어줄지 곧바로 플런저를 달라고 할지는 결과가 같습니다.",
+      "욕실에서 플런저를 챙겨 부엌 싱크대를 뚫습니다. 플런저 다음 렌치.",
+      "맨디가 속옷 차림으로 유혹하지만 거절합니다. 로맨스 분기는 없습니다.",
+      "그녀가 도로로 던진 시가 상자를 주우면 보수."
+    ],tp:[
+      "보수는 현금이 아니라 마시조 시가입니다. 루시아 관계는 안전합니다.",
+      "이 무렵 이웃 셜리가 부르면 셜리의 럼 부업이 열립니다. 셜리 부업 2종은 관광 사기 시작 전까지만 존재합니다."
+    ]},
+
+    "c1-08":{st:[
+      "호텔 풀장 바에서 브라이언과 만납니다.",
+      "브라이언 픽업을 몰아 주류점에서 칼을 태웁니다.",
+      "마룬 키 레이더 기지로 이동 — 대화가 총격으로 번집니다.",
+      "아놀드 추격: 오토바이 부하들과 다리 스턴트 구간. 차 밖으로 기대 슬로모션 사격으로 처리합니다.",
+      "부두에서 도보 추격이 끝나면 아놀드 사살 또는 생포를 결정합니다."
+    ],tp:[
+      "선택은 프로파일만 바꿉니다(사살=강경, 방면=온건). 미션 전개와 보수는 같습니다.",
+      "전문적 유지가 목표라면 보내주세요. 컷신에서 브라이언이 켄턴을 소개합니다."
+    ]},
+
+    "c1-09":{st:[
+      "켄턴의 가게로. 총각파티 손님 3명이 동행합니다.",
+      "켄턴의 보트로 대서양 다이빙 포인트까지. 장비를 착용하고 불헤드 작살과 금속탐지기를 받습니다.",
+      "수중 협곡을 지나 난파선으로. 탐지기로 보물 3개를 찾습니다.",
+      "돕스가 철창에 끼면 들어올리고, 상어가 덮치면 작살 두 방으로 쫓아냅니다.",
+      "전원을 보트로 복귀시키면 종료."
+    ],tp:[
+      "돕스를 구하든 두든 보수·해금은 같고 마지막 컷신만 달라집니다.",
+      "보수 $400. 켄턴이 연락처이자 다이빙 거점이 되고 작살·탐지기는 계속 소지합니다.",
+      "이후 지도에 보라색 난파선 아이콘이 뜹니다. 첫 난파선 ≈$1,400으로 챕터 1 최고의 안전 수입입니다."
+    ]},
+
+    "c1-10":{st:[
+      "냉장고에서 맥주를 꺼내 칼과 소파에 앉습니다.",
+      "가구 배치(TV·탁자·소파·안락의자)를 정리. 탁자에 대한 대답은 결과에 영향이 없습니다.",
+      "테네브래 럭스를 플레이. 이길 수 없으니 장면이 바뀔 때까지 둡니다.",
+      "스트리트 트래시 3도 마찬가지로 이길 수 없습니다.",
+      "다음 날 아침 교도소 전화 — 루시아가 조기 출소합니다."
+    ],tp:[
+      "이 미션 뒤 루시아 맞이 준비 5종이 열립니다: 장보기·꽃·목걸이($475)·이발·옷. 다섯 개를 모두 하면 관계 3/4.",
+      "전부 귀가 미션 전까지만 가능합니다. 목걸이가 가장 비싸니 미리 돈을 모아두세요."
+    ]},
+
+    "c1-11":{st:[
+      "집에서 루시아의 두 번째 전화를 기다립니다. 안 오면 하루 더 자고 주변을 달립니다.",
+      "햄릿 교도소로 출발. 너무 늦으면 관계가 깎입니다. 대기 중 이별 회상이 나옵니다.",
+      "루시아를 러스티 앵커로 데려갑니다. 옷을 챙겼다면 갈아입습니다.",
+      "핀다이호 맥주 두 잔($6)을 주문해 베란다에서. 칼 도움·도니 대화·샷 한 잔.",
+      "캣·마티아 도착 → 루시아와 춤 → 맥주·당구 → 에이비에이터 난입 시 디맨과 거리 싸움(어깨를 돌리면 막기) → 경찰을 피해 해변으로."
+    ],tp:[
+      "춤·손잡기 같은 상호작용이 관계에 쌓입니다. 준비물 5종은 이 미션 전까지만.",
+      "보수는 없습니다. 루시아가 집에 들어오고 다음 날 도니가 새 일감으로 연락합니다."
+    ]},
+
+    "c1-12":{st:[
+      "은행 창구에서 계좌 개설을 문의합니다.",
+      "매니저 상담 — 신용 불량으로 거절하고 벅미를 권합니다.",
+      "집에서 폰의 벅미를 실행. 웰컴 보너스 $100이 이미 들어 있습니다.",
+      "Buck Yourself에서 그 $100을 가족 저축으로 옮깁니다."
+    ],tp:[
+      "가족 저축은 인출 불가 — 그래서 죽어도 잃지 않습니다. 첫 목표는 $5,000.",
+      "벅미를 만들지 않으면 다음 이야기(대지를 향해)가 열리지 않습니다.",
+      "$1,000이 넘는 결제는 벅미 잔액에서만 됩니다. 소지 현금은 사망 시 사라집니다."
+    ]},
+
+    "c1-13":{st:[
+      "낚시터 마커로 이동. 강가에서 찢긴 꾸러미를 확인하면 추적기만 남아 있습니다.",
+      "낚시꾼에게 물어 강 남쪽 창고 위치를 확보.",
+      "부두 보트로 창고로. 킹피셔 3명과 대화는 통하지 않습니다 — 보트엔 엄폐가 없으니 붉은 가스통을 쏘거나 조타대 뒤에 숙이세요.",
+      "창고 안 파란 쿨러 위 코카인을 챙기고, 바닥의 저격총(킹피셔 라이어드 350)도 줍습니다. 부두 옆 상자에 수류탄 6개.",
+      "나오면 에어보트로 추가 병력이 옵니다. 마루에서 상대한 뒤 도니 트레일러 뒤 툴박스에 코카인을 넣습니다."
+    ],tp:[
+      "저격총은 이 미션에서만 주울 수 있는 유니크입니다. 나가기 전에 꼭 챙기세요.",
+      "보수 $600은 우편함으로. 이때부터 도니가 마약을 브라이언보다 비싸게 사줍니다.",
+      "창고 총격은 피할 수 없지만 무력화 사격으로 끝내면 프로파일은 유지됩니다."
+    ]},
+
+    "c1-14":{st:[
+      "브라이언·칼과 보트를 압력 세척하다 루시아가 도착합니다.",
+      "수상기로 마리아나 카운티 북서 보브캣 베이. 루시아가 조타하고 제이슨이 화물을 겁니다.",
+      "돈을 기다리던 딜러들이 발포 — 집중력 전투가 처음 열립니다. 무력화 사격이 전문적입니다.",
+      "3회 투하. 첫 두 번은 착륙하지만 두 번째 뒤 해안경비대가 붙으므로 세 번째는 비행 중에 떨어뜨립니다.",
+      "집 앞 부두에 착수 — 루시아 보호관찰관에게 전화 30통. 화물은 집 아래 창고 세탁기에 숨기고 통화에서 루시아 편을 들어줍니다."
+    ],tp:[
+      "보수 $500 + 남은 코카인을 도니에게 팔면 $800 추가.",
+      "미션 후 테라스 명상이 해금됩니다(전체 18개 중 첫 번째).",
+      "실종 마약 찾기(습지 4개 구역) 부업이 열립니다."
+    ]},
+
+    "c1-15":{st:[
+      "사우스윈드로 이동. 낮에만 시작되니 이르면 자거나 기다립니다.",
+      "티키 바에서 브라이언과 대화한 뒤 수면에서 이륙, 남동쪽 파일럿 피트의 비행기를 요격.",
+      "피트 비행기 바로 위에 붙어 레이더에 잡히지 않게 호위하며 목적지까지.",
+      "북서 비행장에서 도니가 데빌즈 더즌에 붙잡혀 있습니다. 구출하세요 — 도니가 죽으면 실패.",
+      "도니가 수상기로 이륙하면 오토바이로 왓슨 베이 동쪽 집결지까지 달려 비행기에 탑승합니다."
+    ],tp:[
+      "도니를 기다리는 동안 오토바이 부하들과 싸우지 말고 계속 달리세요.",
+      "바로 이어서 짧은 가구 조립 미션(삶을 꾸리다)이 시작됩니다."
+    ]},
+
+    "c1-16":{st:[
+      "바에서 한잔 — 부림이 루시아의 발목 모니터를 풀어줍니다(마티아와 악수 여부는 무관). 루시아로 보트를 몰아 바이스 시티 앞 요트로.",
+      "제트스키 경주는 제이슨과 나란히 타면 관계 상승(승패 무관) → 루시아로 샴페인 병 사격(다 깨도 무관).",
+      "캣이 준 드레스 중 아무거나(외형만).",
+      "마티아 차를 따라 헉슬리 호텔로 → NINE1NINE 클럽에서 손잡고 춤(관계↑). 마약 수락 여부는 무관.",
+      "복도 오른쪽 문에서 제이슨을 찾고 발코니에서 수영장으로 점프. 탈출 중 다시 손을 잡으면 관계 추가 상승."
+    ],tp:[
+      "중간 갑판 난간 옆 커플에게서 루시아 선글라스를 얻을 수 있습니다. 놓치면 재획득 불가.",
+      "관계가 오르는 건 제트스키 동승과 손잡기 두 번뿐입니다. 나머지 선택은 영향이 없습니다."
+    ]},
+
+    "c1-17":{st:[
+      "브라이언 픽업을 몰아 마리아나 카운티 북서 킹피셔 캠프로.",
+      "돼지우리를 확인 — 돼지들이 도니의 시신을 먹고 있고, 이는 매복입니다.",
+      "탈출전을 벌이며 브라이언과 빠져나오는데, 그 사이 로리가 납치됩니다.",
+      "헬기에 올라 사격. 붉은 트럭은 적재된 폭발물을 맞히면 한 방에 정리됩니다.",
+      "에어보트로 갈아타 로리를 태운 보트를 추격 → 뛰어올라 연타로 마무리."
+    ],tp:[
+      "이 미션 후 도니는 더 이상 장물을 사지 않습니다. 팔 물건이 있으면 미리 파세요.",
+      "브라이언의 은퇴 소식을 루시아에게 알리면 관계가 오릅니다. 숨기면 보너스가 없습니다."
+    ]},
+
+    "c1-18":{st:[
+      "트레일러 밖 깃발을 내리는 것은 선택. 침대 위 도니의 가방을 챙깁니다.",
+      "여섯 가지를 담습니다: 사진, 비행 일정표, 옷, 문가의 신분증, 폰 메시지, 냉장고의 지도.",
+      "도니를 위해 하나 프롬프트는 선택. 체력이 줄고 기력이 잠깐 오릅니다.",
+      "밖에서 어벤저스 3명이 덮칩니다. 싸우거나 곧바로 차로 도주하세요.",
+      "도니 차 트렁크에서 H&L .38 리볼버를 회수한 뒤 차를 키 렌토 밖으로 몰고 가 휘발유를 붓고 태우거나 바다에 수장합니다."
+    ],tp:[
+      "트렁크를 열지 않고 차를 없애면 유니크 리볼버가 영구 소실됩니다.",
+      "트레일러 안 도니의 선글라스도 이 미션 한정입니다.",
+      "미션 후 도니의 잃어버린 마약(침몰 보트)을 건져 브라이언에게 $1,200에 팔 수 있습니다. 관광 사기 전에."
+    ]},
+
+    "c1-19":{st:[
+      "주류점에서 맥주 한 팩을 삽니다.",
+      "칼의 집, 물가 라운저 의자에 있는 칼을 찾습니다.",
+      "보트로 낚시 포인트까지(2분 거리).",
+      "물고기를 몇 마리 잡은 뒤 칼의 부두로 돌아와 세 마리를 굽습니다.",
+      "루시아가 몸이 안 좋다며 열 탓을 합니다. 따라가 차로 집까지 데려다줍니다."
+    ],tp:[
+      "보수 없음. 곧 캣·마티아의 일감(관광 사기)으로 이어지고 그때부터 챕터 2까지 자유 플레이가 끊깁니다.",
+      "시작 전 수동 저장 + 벅미 가족 저축 $5,000 이상 + 셜리 부업 마무리를 권합니다."
+    ]},
+
+    "c1-20":{st:[
+      "일감을 수락하고 변장. 그래스리버스 방문자 센터 램프를 올라 긴 통로 끝 사물함에서 가방을 챙깁니다.",
+      "차로 돌아오면 체포됩니다. 처음부터 함정이었습니다.",
+      "심문 중 캡틴 멘데스가 등장하고 그의 부하가 정직한 경찰들을 사살합니다.",
+      "제이슨이 수갑을 풀고 가방에 손을 뻗다 총에 맞고, 조작이 루시아로 넘어갑니다.",
+      "루시아로 경찰을 막으며 제이슨을 보트까지 끌고 나가 바다로. 칼을 만나면 제이슨은 바이스 시티 병원으로 이송됩니다."
+    ],tp:[
+      "이 미션의 경찰 사살은 프로파일에 영향이 없습니다(스토리 연출).",
+      "시작하면 챕터 2까지 자유 플레이가 없고 소지 현금과 키 렌토 집을 잃습니다. 가족 저축·구매 총기·유니크 무기는 유지.",
+      "셜리 부업은 여기서 영구 종료됩니다."
+    ]},
+
+    "c1-21":{st:[
+      "제이슨의 금고로 향하면 복면 강도 2명이 루시아를 덮치고 집에 불이 붙습니다.",
+      "돈은 포기하고 폭발 전에 탈출합니다.",
+      "나가면서 현관 왼쪽 선반의 루시아 아들 토마스 사진을 챙길 수 있습니다(선택).",
+      "수색 구역 밖으로. 웅크려 차를 훔치거나 걸어서 이탈합니다.",
+      "앤디에게 전화해 들키지 않고 그녀의 차까지 가면 루시아가 앤디의 재킷을 받습니다."
+    ],tp:[
+      "금고 돈은 챙길 수 없습니다. 안전한 건 벅미 가족 저축과 유니크 무기뿐.",
+      "앤디의 재킷은 이 미션 한정. 전화 후 들키지 않고 도착해야 합니다."
+    ]},
+
+    "c1-22":{st:[
+      "병원 2층으로. 접수처에서 제이슨 병실(203호)을 물어볼 수 있습니다.",
+      "루시아가 휠체어를 밀고 제이슨으로 사격. 적에게서 샷건을 회수하면 반동으로 휠체어가 뒤로 밀립니다.",
+      "가스 폭발로 제이슨이 휠체어 밖으로 튕겨나가면 무기까지 기어갑니다.",
+      "루시아가 구급차를 몰아 공격자들을 치고, 뒤이어 경찰 추격전.",
+      "켈리 카운티로 서쪽 이동, 스탈렛 모텔에서 깨어납니다."
+    ],tp:[
+      "챕터 1 완료로 Paradise Lost 트로피.",
+      "챕터 2에서는 현금·키 렌토 집·얼티밋 에디션 차량이 없습니다. 가족 저축·유니크 무기·관계는 유지됩니다."
+    ]},
+
+    /* ---------------- Chapter 2 ---------------- */
+    "c2-01":{st:[
+      "가방에서 꺼낸 물건들을 살펴봅니다.",
+      "여성 조각상을 집어 뒤집으면 바닥에 쪽지가 있습니다.",
+      "하드드라이브를 조사하지만 컴퓨터가 없어 확인할 수 없고, 그대로 미션이 끝납니다."
+    ],tp:[
+      "Paradise Lost 트로피. 이때부터 오픈월드에서 루시아를 조작할 수 있습니다.",
+      "제이슨은 챕터 2 내내 모텔에서 회복합니다."
+    ]},
+
+    "c2-02":{st:[
+      "모텔 동쪽 헛간으로 가 뒤쪽 계단으로 2층에 오릅니다.",
+      "중독자들이 구급차를 몰고 도주. 헛간의 ATV로 부딪히지 않고 추격합니다.",
+      "구급차는 남쪽 나무에 부딪혀 스스로 멈춥니다.",
+      "뒤에 있는 붉은 기름통으로 휘발유를 붓고 점화하거나, 통을 뒤에 던지고 쏩니다.",
+      "폭발음에 경찰이 몰려오니 곧바로 이탈합니다."
+    ],tp:[
+      "파괴 후 바로 떠나세요. 현장에 머물면 수배가 커집니다."
+    ]},
+
+    "c2-03":{st:[
+      "모텔 맞은편 주유소의 알파 편의점으로.",
+      "여덟 가지를 집습니다: 탄산수, 단백질바, 과일, 수프, 거즈, 반다나, 이발기, 메이크업 파우치.",
+      "집어 들면 바로 결제됩니다. 계산원과 대화할 필요가 없습니다.",
+      "모텔 방으로 운반합니다."
+    ],tp:[
+      "여덟 개를 모두 챙기면 루시아 관계가 오릅니다. 보수나 아이템은 없습니다."
+    ]},
+
+    "c2-04":{st:[
+      "창문 사이로 엿보는 잭이 10호실 빅키를 알려줍니다. 빅키에게 진통제 $50 — 알고 보니 평범한 일반약.",
+      "제이슨이 알아채고, 다시 10호실로 가면 빅키가 딜러를 소개합니다.",
+      "빅키 차로 포트 겔혼 딜라이트 클럽 — 프랭키에게 급여를 받습니다.",
+      "덩크 트레일러 → 보트야드 → 세차장. 콜츠 갱과 붙을 때 진정시키기를 두 번 고르면 싸움 없이 넘어갑니다.",
+      "덩크의 차를 추격해 농장에서 추돌시키고, 빅키 차로 덩크를 트레일러까지 데려다줍니다."
+    ],tp:[
+      "도발이나 공격을 고르면 싸움이 납니다. 진정 두 번이 프로파일에도 좋습니다.",
+      "$50은 빅키가 벅미로 돌려줍니다."
+    ]},
+
+    "c2-05":{st:[
+      "트래커 없는 차를 몰고 포트 겔혼 모제스 정비소로. 트래커가 있으면 거절당합니다.",
+      "정비소 뒤편에 세 대. WAiNK로 스캔하면 트래커 없음·일반·고급이 표시됩니다.",
+      "모제스 옆의 슬림 짐을 챙깁니다.",
+      "몬타뉴 XL 문따기: 문 프롬프트 후 좌우 스틱으로 위치를 맞추고 유지합니다.",
+      "트래커 없는 차가 없으면 시내 큰길에서 훔쳐 다시 옵니다. 도색 후 등록을 선택하면 루시아의 개인 차량."
+    ],tp:[
+      "일반·고급 트래커 차는 거절합니다. 처음부터 트래커 없는 차를 고르면 한 번에 끝납니다.",
+      "슬림 짐은 창문을 깨지 않고 경보 없이 열 수 있습니다. 스쿠터 브로스 앱도 해금됩니다."
+    ]},
+
+    "c2-06":{st:[
+      "모제스가 보낸 차 사진 문자를 확인합니다.",
+      "옛 트레이더스 유니언 건물 앞 수색 구역에서 흰색 82 카니스 크롤러를 찾습니다.",
+      "경비는 싸우거나 무시하고 차로 도주합니다.",
+      "차체를 상하지 않은 채 모제스 정비소로 가져갑니다."
+    ],tp:[
+      "$1,250 + 온전히 도착하면 $500 보너스.",
+      "미션 후 포트 겔혼 차고를 선물받고 부동산 앱이 열립니다."
+    ]},
+
+    "c2-07":{st:[
+      "덩크 트레일러로 가 쓰레기통 뒤에서 대기. 편의점에 닥터 빌이 나타납니다.",
+      "빌을 위협해 차에 태웁니다. 은퇴했다며 콜츠와 거래했던 과거를 실토합니다.",
+      "부두 입구에서는 앞사람 뒤에 천천히 붙어 진입. 콜츠가 발포하면 후진해 탈출하고 추격을 뿌리칩니다.",
+      "빌이 콜츠 연락책 데클런에게 전화하고 도주하다 자멸합니다. 차 트렁크에 넣습니다.",
+      "포트 겔혼 남서 비행장 — 콜츠가 빌을 쏘고 공격합니다. 건물 안까지 모두 제거하고 중앙 건물에서 덩크가 약을 챙긴 뒤 트레일러로."
+    ],tp:[
+      "떠나기 전 빌의 시신에서 ≈$1,000.",
+      "다음 날 덩크가 벅미로 $1,700을 보내고 강도 장소 2곳을 표시합니다."
+    ]},
+
+    "c2-08":{st:[
+      "제이슨의 전화를 기다립니다(반나절, 다른 미션을 하면 빨라짐). 모텔 아이콘이 분홍색이 됩니다.",
+      "제이슨이 완쾌한 장면 후 행크스 와플스로.",
+      "직원을 위협하면 현금을 카운터에 놓습니다. 60초 타이머 안에 챙겨 다음 가게로.",
+      "주류점·중고품점도 같은 방식. 이어 주유소와 주류점까지 다섯 곳.",
+      "별 2개 수배 — 좁은 오프로드 길로 벗어나는 게 가장 쉽습니다."
+    ],tp:[
+      "타이머는 가게마다 새로 시작합니다. 현금을 놓고 나오면 그만큼 손해.",
+      "완료 시 Trust 트로피, 이후 제이슨을 다시 조작할 수 있습니다."
+    ]},
+
+    "c2-09":{st:[
+      "모텔 주방(스폰 지점 정면, 남쪽 구석)으로. 가는 길에 와이먼이 머드 클럽을 권합니다.",
+      "커피 머신에서 루시아 커피 $2.",
+      "컷신: 바이스 시티로 옮겨 드레콴에게 얹히기로 결심합니다.",
+      "차로 돌아가 파트너 메뉴(길게 누르기)를 열면 제이슨·루시아를 자유롭게 바꾸고 지시할 수 있습니다."
+    ],tp:[
+      "실버 입출금 계정이 열립니다.",
+      "스릴빌리·에이버리 폰·킹핀 볼링·압류 차량 네 부업이 한꺼번에 열립니다. 순서는 자유."
+    ]},
+
+    "c2-10":{st:[
+      "빅키의 전화 후 딜라이트로. 누구로 가도 됩니다.",
+      "백스테이지: 레이디스 나이트라 루시아만 정문으로, 제이슨은 뒤문 경비가 비킬 때 울타리를 넘어 남자 탈의실로.",
+      "마리오의 부탁을 돕기로 하면 제이슨이 무대에 오르고 루시아가 사무실로 향합니다. 거절하면 천장에 쏘고 곧바로 강도.",
+      "금고는 주방을 지난 매니저 사무실의 티타늄볼트. 암호 2008 — 빅키가 문자로 보내고 키패드 옆 노트에도 표시됩니다.",
+      "바의 레지스터를 전부 털고 나오면 바이커들이 몰려옵니다. 제이슨의 72 툴립으로 도주."
+    ],tp:[
+      "어느 선택이든 결과와 보수는 같습니다. 돕기를 고르면 장면이 길고 옷 구입 목표가 붙습니다.",
+      "다음 날 빅키가 벅미로 $10,000을 보냅니다. 챕터 2 최대 수입입니다."
+    ]},
+
+    "c2-11":{st:[
+      "모텔 방에서 욕실 문 앞으로 가면 컷신.",
+      "침대의 샷건으로 부패 경찰을 제압하고 옆 카페테리아의 루시아와 합류합니다.",
+      "루시아로 사격을 이어가고, 제이슨은 도로로 나가 차를 확보합니다. 바이커가 오면 사살하고 오토바이를 탑니다.",
+      "분홍 점(제이슨)을 추격. 오토바이를 부수지 않는 게 핵심입니다.",
+      "프롬프트가 뜨면 차에 붙어 뛰어오릅니다. 제이슨이 운전하고 루시아가 경찰차 타이어를 쏩니다."
+    ],tp:[
+      "시작하면 모텔과 챕터 2가 끝납니다. 조건은 $15,000 + 이 장의 다른 스토리 미션 완료.",
+      "오토바이 추격 중 사망하면 제이슨이 목표에서 사라지는 버그가 있습니다. 그때는 미션을 재시작하세요."
+    ]},
+
+    /* ---------------- Chapter 3 ---------------- */
+    "c3-01":{st:[
+      "크로스타운의 잭 오브 하츠로. 차가 알아서 도착합니다.",
+      "정문 경비는 거절하고 옆 출입구로 돌아 드레콴을 만납니다.",
+      "2층에서 부비를 만나 근처 아파트를 받습니다.",
+      "베이사이드 아파트: 커버 주차장에 차를 대고 2층 첫 번째 문."
+    ],tp:[
+      "챕터 2 완료 트로피가 도착 즉시 뜹니다.",
+      "침실 노트북 퍼즐: 개 인증서 Muffins + 왕관 그린 스케치 뒷면 Queen15 → 비번 MuffinsQueen15 → 쪽지의 차고 코드 92665 → 라 페를 분홍 리본 차고 → 핑크 피스터 그라울러 + 델 리오 차고. 챕터 3 안에만 가능.",
+      "이후 모제스가 표준 트래커 차량도 페이앤스프레이에서 등록할 수 있다고 알려줍니다."
+    ]},
+
+    "c3-02":{st:[
+      "클럽 위층 스튜디오에서 드레콴을 만나 부비에게.",
+      "픽업 아파트로 이동해 타이론에게서 물건을 받습니다.",
+      "제품 선택: 컷(cut)이면 구매자가 알아채고 반값, 순도 높은 것을 고르면 문제없이 지급됩니다.",
+      "구매자에게 가방을 건네고 현금을 받습니다.",
+      "가방을 가로채려는 남자를 제압하고 드레콴을 사우스사이드로."
+    ],tp:[
+      "제품 선택은 이 미션 안에서만 영향을 줍니다. 순도가 보수 최대.",
+      "깔끔하게 끝내면 프로파일이 전문적 쪽으로 갑니다."
+    ]},
+
+    "c3-03":{st:[
+      "루프탑 바에서 음료 두 잔을 받아 하나를 루시아에게.",
+      "난간에서 브라이언과 대화한 뒤 루시아로 전환.",
+      "흰 밴으로 부두까지. 뒷문을 먼저 열어 두면 엄폐가 됩니다.",
+      "중간 스택의 SCOOP 컨테이너 자물쇠를 컷오프 툴로 자릅니다. 표시 구역 안에서 작업하세요.",
+      "컨테이너가 차로 옮겨지면 오토바이로 추격해 뛰어오르고 차에 타서 뒷문으로 밀어냅니다.",
+      "고속도로에서 경찰이 포기할 때까지 달린 뒤 브라이언 창고로."
+    ],tp:[
+      "서프 앤 터프를 주문하면 관계가 오릅니다.",
+      "다른 SCOOP 컨테이너도 열립니다. 니트로는 주행 중 L3 유지.",
+      "두 캐릭터 모두 컷오프 툴을 계속 갖고 다닙니다."
+    ]},
+
+    "c3-04":{st:[
+      "아파트 옷장의 가방을 들고 카프리 골동품점으로.",
+      "에블린과 할리팩스 — 할리팩스가 자기 시계를 맡기고 비공식 감정을 제안합니다.",
+      "조각상을 건넬지 결정. 주면 크로웩스 옥테인 바비 앰브로즈 시계 + 2·3부가 이어집니다.",
+      "에블린이 나간 뒤 뒷문으로: 계단 → 낮은 지붕 → 에어컨 위 창문 → 북쪽 책상 서랍에서 조각상.",
+      "모텔에서 할리팩스를 만나 신뢰 여부를 정하고, 에블린에게 메리암의 집 주소를 받습니다.",
+      "추격: 씨샤크·도보·오토바이로 따라가 루시아로 다리를 쏘아 쓰러뜨립니다. 조각상을 되찾은 뒤 할리팩스를 쏠지 보낼지 결정."
+    ],tp:[
+      "처음에 거절했다면 이후 전화를 놓치지 마세요. 부르지 않으면 2·3부가 영구 소실됩니다.",
+      "종료 지점 컨테이너에 ≈$2,500과 32 허슬러가 있습니다(보관·판매 가능).",
+      "할리팩스 처리 선택은 프로파일만 바꿉니다."
+    ]},
+
+    "c3-05":{st:[
+      "피콕 베이에서 엄마 미아를 만나 부동산으로.",
+      "집 안을 둘러본 뒤 잔디의 잡동사니를 파란 덤프스터로 옮깁니다.",
+      "수영장에서 매트리스를 끌어내고, 미아에게 달려드는 악어를 빠르게 사살합니다.",
+      "M7 일당이 왔다가 떠나면 길 건너 굴착기로 그들의 집과 차를 부숩니다.",
+      "미아를 사무실로 데려다줍니다."
+    ],tp:[
+      "악어 처리를 놓치면 미션 실패.",
+      "직후 로레나가 $5,000을 요구합니다. 벅미로 송금하세요."
+    ]},
+
+    "c3-06":{st:[
+      "집에 도착하면 미아가 없습니다. M7의 차를 멀리서 미행합니다.",
+      "뒷골목 남쪽 문으로 건물을 수색합니다.",
+      "미아가 고른 매물들을 테로로 조심히 운전해 돕니다.",
+      "뒷마당과 앞쪽에서 바이퍼 일당과 교전. 권총만 있으니 적의 총을 회수해 씁니다.",
+      "마지막에 미아를 붙잡은 바이퍼를 사살합니다."
+    ],tp:[
+      "엄마 말 들어를 몇 게임일 지나서, 벽돌 이후 늦게 열립니다.",
+      "미행 표시가 노랗게 차오르면 너무 가깝습니다.",
+      "미아가 며칠 뒤 $2,000을 보냅니다."
+    ]},
+
+    "c3-07":{st:[
+      "제이슨으로 타이론을 만나 일감을 묻습니다.",
+      "라 페를 아파트에서 타이론과 대화하면 일감이 시작됩니다.",
+      "별도 목표 없이 대화로 끝나고, 다음 미션인 이리 온, 야옹아가 바로 이어집니다."
+    ],tp:[
+      "별도 미션으로 표기되지만 실제로는 다음 미션의 진입점입니다."
+    ]},
+
+    "c3-08":{st:[
+      "록리지의 찰스 아파트로.",
+      "문가의 남자에게 $20을 주거나, 빈 집에 들어가 중고품점 영수증을 읽어 타이론에게 보여줍니다. 둘 다 주소를 얻습니다.",
+      "라 페를 북서 외곽 캠프, 아래쪽 문을 부수고 찰스를 위층으로 추격.",
+      "담을 넘어 도망가는 찰스를 붙잡아 키티 리터 가방을 찾습니다."
+    ],tp:[
+      "캠프 사람들은 근접 제압으로 충분합니다. 총을 쏠 필요가 없습니다.",
+      "타이론이 장물 하차 장소로 해금됩니다."
+    ]},
+
+    "c3-09":{st:[
+      "헤더 부부 이야기 하루 뒤쯤 익명 문자를 받고 살튼의 야적장으로.",
+      "북쪽 흰 밴 위로 올라 금속 지붕을 넘어 안으로 들어갑니다.",
+      "가운데 덮개 구역의 섀프터 V12를 탈취합니다. 경비견은 공격할 때만 쏘세요.",
+      "경찰이 오기 전에 빠져나가 북서쪽 레오니다 오토 월드로 전달합니다."
+    ],tp:[
+      "보수 $3,000, 랜디가 차 하차 장소로 열립니다.",
+      "근처 차 트렁크에 섬광탄과 소음 클로즈 K17이 있습니다(선택).",
+      "경비견을 쏘면 프로파일에 큰 손해."
+    ]},
+
+    "c3-10":{st:[
+      "잭 오브 하츠 백스테이지로 가 정문 진행자를 통해 리얼 다임즈를 찾습니다.",
+      "록시를 따라 피위스로 가 주문하고, 배룩스 차로 하우스 파티로 이동.",
+      "뒷문으로 들어가 주방 문을 열어 잭시의 개를 내보내고 록시에게 접근합니다.",
+      "카말을 기절시킵니다.",
+      "제이슨으로 모퉁이 초록 박스에서 전원을 차단하고 록시를 따라갑니다."
+    ],tp:[
+      "개가 뛰어나오면 경비가 흩어져 들어가기 쉬워집니다."
+    ]},
+
+    "c3-11":{st:[
+      "부비를 태우고 픽업 두 곳으로. 두 번째는 L3로 경적.",
+      "강에서 씨샤크를 타고 도둑들을 추격·사격합니다. 이들은 막다른 곳에서 맴돕니다.",
+      "현금 가방 위로 차를 몰아 회수하고 부비에게 돌아갑니다.",
+      "스모크 숍에서 야스마니를 소개받습니다."
+    ],tp:[
+      "야스마니가 보석과 표시된 지폐를 가장 비싸게 삽니다."
+    ]},
+
+    "c3-12":{st:[
+      "루시아를 오션 비치 남쪽 약속 장소로 데려갑니다.",
+      "제이슨으로 라울을 엄호하며 경찰을 저지합니다.",
+      "리알토 아일랜즈로 이동. 반쯤 열린 다리를 이용해 경찰을 뿌리칩니다.",
+      "주차장의 밴으로 갈아타 라울을 베이사이드에 내려줍니다."
+    ],tp:[
+      "보수 $3,000.",
+      "차고 패널 암호는 2404.",
+      "타이어·엔진 사격은 전문적, 운전수 사격은 폭력적 쪽으로 기웁니다."
+    ]},
+
+    "c3-13":{st:[
+      "부비 타임과 첫인상 뒤 집에 돌아가면 시작됩니다.",
+      "제이슨으로 건설 현장의 도둑을 추격 → 집중력(L3+R3)으로 다리를 쏘아 쓰러뜨리고 가방을 수색합니다.",
+      "루시아로 두 번째 도둑도 같은 방식으로.",
+      "아파트 남쪽 빅 하우스 스토리지로 가 엘리베이터로 제이슨의 창고에."
+    ],tp:[
+      "다리 사격으로 쓰러뜨리면 죽이지 않아 프로파일이 유지됩니다."
+    ]},
+
+    "c3-14":{st:[
+      "루시아(코트야드 바) 또는 제이슨(라 페를 보트야드) 중 아무 쪽으로 시작.",
+      "제이슨: 오토바이로 강길을 따라 보트를 추격합니다.",
+      "루시아: 지하철을 놓치고 다음 역까지 달려 맨 뒤 칸에 탑승.",
+      "루시아: 앞칸의 가디아 형제를 위협해 전화를 걸게 합니다.",
+      "제이슨: 부두 총잡이 둘을 제거하고 보트를 추격, 오토바이로 뛰어오릅니다.",
+      "루시아: 열차를 정리하고 다음 역 전에 비상 정지. 이후 뒷좌석 소총·방탄으로 보트를 사수(탄약 무한) — 카림이 다리를 막을 때까지."
+    ],tp:[
+      "$3,000. 씨샤크·보트 운전수와 헬기 조종수를 쏘면 추격이 줄어듭니다."
+    ]},
+
+    "c3-15":{st:[
+      "바이스 바이닐 모드숍 옆 인터폰에서 안드레아·카림·펠리페를 만납니다.",
+      "다이 팩 재머를 받고 스틱 폭탄은 선택.",
+      "워싱턴 비치 플리카: 마스크를 쓰고 경비를 위협해 표시된 서랍 네 개를 털기.",
+      "첫 오션 비치 플리카: 한 명만 들어가 뒷문을 파괴 → 창구 직원에게 금고 암호를 받아 금고 폭파.",
+      "두 번째 오션 비치 플리카: 서랍 네 개와 뒷방 경비만 처리하고 금고는 두고 나옵니다.",
+      "분산 도주 후 아파트에서 노크를 기다립니다."
+    ],tp:[
+      "보수 $6,000. 다이 팩 재머·은행 일감·큰 은행·페이데이 론이 해금됩니다.",
+      "은행마다 마스크를 유지하세요. 경비의 총을 쏘아 떨어뜨리거나 무릎 사격이 전문적."
+    ]},
+
+    "c3-16":{st:[
+      "오션 비치 해서웨이 아파트 차고 담을 넘어 진입.",
+      "폰에서 키 클로너 앱 설치(두 캐릭터 공용).",
+      "1층 동쪽의 조루쏘 키를 복제. 표시가 분홍이면 스틱을 표시 방향으로 미세요.",
+      "랜디에게 서두르며 이동. 트래커 아이콘이 차오르면 경찰이 부르고, 쇼룸 근처에서 회색이 됩니다."
+    ],tp:[
+      "보수 $21,250 + 무손상 $10,000.",
+      "키 클로너 획득, 랜디의 위시리스트(Supply & Demand 트로피) 해금."
+    ]},
+
+    "c3-17":{st:[
+      "정문으로 들어가 제이슨과 테이블에 앉아 잠복합니다.",
+      "집중력으로 관찰: 카운터 위 카메라, 분홍 정장 남자, 엘리베이터 옆 경비 둘, 그 사이 보안 패널.",
+      "2층으로 올라가 라울·안드레아 테이블에 앉습니다."
+    ],tp:[
+      "카르텔 습격의 사전 답사입니다. 다음은 보안 전문가 니콜."
+    ]},
+
+    "c3-18":{st:[
+      "와닝 샌즈: 마커 집을 천천히 지나쳐(제이슨 지시) 주차합니다.",
+      "뒤로 나오는 경비 뒤에 붙어 따라가 홀을 건너 북동 코너의 닫힌 문으로.",
+      "니콜을 업고 뒷문·옆길로. 제이슨 바로 뒤에 붙어 이동해야 경비 시야에 안 들어갑니다.",
+      "트렁크에 넣고 스톡야드 계획실로."
+    ],tp:[
+      "제이슨 뒤에 정확히 붙는 것이 핵심. 벌어지면 발각됩니다."
+    ]},
+
+    "c3-19":{st:[
+      "시내 에리스 매장: DWNPLY 운동화 가방 남자는 $1,580에 흥정 불가. 부딪히거나 농구공으로 쳐서 떨어뜨립니다.",
+      "운동화를 보여주고 VIP 라운지에 들어가 DWNPLY에게 건넵니다. 사인할 때 열쇠를 슬쩍.",
+      "주차장 동쪽 불 켜진 VIP 자리에서 경적으로 차를 찾습니다.",
+      "보닛에 앉은 남자를 털어내고 추격을 뿌리치며 스톡야드 스피드숍으로."
+    ],tp:[
+      "빨리 빠져나갈수록 추격이 짧습니다."
+    ]},
+
+    "c3-20":{st:[
+      "스키터스 바에서 브라이언을 만나 트럭으로 햄릿 남쪽 비행장으로.",
+      "파일럿 피트의 무기 상자를 트럭에 싣고 바닥 상자 하나를 더 적재합니다.",
+      "제이슨으로 격납고를 돌파(안에 소총·체력)하고 활주로를 건너 반대 격납고로.",
+      "차가 닿기 전에 비행기로 이륙합니다.",
+      "루시아(트럭 짐칸)로 LMG를 써서 트럭을 들이받으려는 차량을 막습니다. 탄약 무한.",
+      "손상된 비행기를 강 오른쪽 알록달록한 들판에 불시착시킵니다."
+    ],tp:[
+      "잃은 상자 수만큼 숨겨진 폭탄에서 쓸 폭약이 줄어듭니다. 전부 지키면 전문적 보너스.",
+      "재장전은 뒤에 차가 없을 때만.",
+      "차고 코드 92665는 여기가 아니라 베이사이드 아파트 노트북 퍼즐에서 나옵니다. 카르텔 습격 전에 열어야 영구 획득."
+    ]},
+
+    "c3-21":{st:[
+      "왓슨 베이 슬로피 몰리스에서 안드레아를 만나 길 건너 창고로. 연락이 끝나면 북쪽 문(흰 정장 경비)으로.",
+      "뒷방에서 몬티의 SNS 촬영 요청. 포즈를 바꾸고 촬영합니다.",
+      "촬영이 끝나면 몬티와 맨손으로 싸워 기절시킵니다.",
+      "탈출전: 출입구와 모퉁이를 조심하고 차고로 들어오는 차량을 처리. 나가기 전 사진방 바닥에서 몬티의 1992 피스톨을 줍니다.",
+      "몬티를 트렁크에 태우고 바이스 시티로. 햄릿을 지나 추격을 뿌리치면 도중에 제이슨으로 전환됩니다.",
+      "제이슨: 뒷마당에서 로더로 몬티를 물 위에 띄우고 라울의 질문에 답합니다(끝까지 담그면 실패). 마지막에 땅에 내려놓거나 악어에게."
+    ],tp:[
+      "몬티의 1992는 사진방 바닥에서 나가기 전에만 획득 가능.",
+      "질문에 모두 답하고 몬티를 살리면 전문적 보너스."
+    ]},
+
+    "c3-22":{st:[
+      "스톡야드 라울 기지에서 니콜을 만나 대형 트럭을 몹니다.",
+      "피콕 에스테이트 길의 저택으로.",
+      "제이슨: 정문을 잠입해 조수를 따라 뒤뜰 촬영장으로. 수영장 그물질과 사만다·사샤 프롬프트, 로드니와의 싸움.",
+      "집 안 길의 사무실로 가 책상 왼쪽 서랍에서 금고 리모컨을 챙깁니다.",
+      "루시아가 트럭을 후진하면 창문을 열고 윈치를 걸어 금고를 끌어냅니다.",
+      "서쪽으로 끌고 가며 추격 차량에 금고를 휘두릅니다(자전거·묘지 비석 금지). 펠리페 차고에 전달하고 라울 기지에서 연습 금고를 엽니다."
+    ],tp:[
+      "연습 금고를 열면 $1,500과 길의 칼링가 .50.",
+      "드릴·케이블 조작은 뒤의 카르텔 습격 금고와 같습니다. 여기서 익혀두면 편합니다.",
+      "금고로 자전거·비석을 치면 사이코 등급으로 내려갑니다."
+    ]},
+
+    "c3-23":{st:[
+      "라이드 오어 다이 며칠 뒤 리얼 다임즈 뮤직비디오 촬영.",
+      "촬영 주행 컷에서는 가속을 계속 유지합니다.",
+      "록시를 붙잡은 남자를 떼어내고 친구와 싸운 뒤 차에 배트로 낙서.",
+      "DWNPLY의 차로 빨간 구역을 벗어나 스튜디오에 반납합니다."
+    ],tp:[
+      "보상은 배룩스의 배트입니다."
+    ]},
+
+    "c3-24":{st:[
+      "다른 챕터 3 주요 미션을 모두 끝낸 뒤 벤처 아파트(록리지)로.",
+      "빨간 구역 밖에 주차하세요(안에 두면 압류). 정문으로 들어갑니다.",
+      "로비 엘리베이터 옆 남자에게 레이먼드를 물은 뒤 위층 빨간 문을 노크합니다.",
+      "경찰이 급습하면 총으로 탈출하고 떨어진 장총을 회수. 첫 방에서 빨간 가방(부비의 벽돌)을 챙깁니다.",
+      "2층에서 레이먼드가 왼쪽 아파트를 알려줍니다. 루시아가 창문에서 나오면 부축해 내리고 남쪽 주차장에서 차로 창문 앞 제이슨을 픽업.",
+      "경찰·헬기·검문소를 뿌리치고 잭 오브 하츠로 부비에게."
+    ],tp:[
+      "빨간 가방을 챙겨야 $3,500과 전문적 보너스. 첫 방을 떠나기 전에.",
+      "3층은 어둡습니다. 경찰 총의 라이트가 도움이 됩니다."
+    ]},
+
+    "c3-25":{st:[
+      "스톡야드 계획실에서 카림·라울과 계획을 듣습니다.",
+      "폭약 밴을 시내 골목의 표시된 차고에 대고 정차.",
+      "동쪽 타워: 바로 위. 서쪽 건물(헬리패드) 엘리베이터 → 옥상 → 헬리패드 건너 옥상 → 타워에 설치.",
+      "남쪽 타워: 파트너로 전환. 수영장을 지나 엘리베이터 → 옥상 사다리 → 설치.",
+      "서쪽 타워(폭약 세 개일 때): 북쪽 공사장 안쪽 왼쪽 엘리베이터 → 회색 타워 반대편 사다리. 인부가 바로 신고하니 서두릅니다.",
+      "옥상 상자에서 낙하산을 챙겨 점프하고 수색 구역 밖으로 활공합니다."
+    ],tp:[
+      "폭약 수는 회사 자산에서 지킨 상자 수와 같습니다. 셋 다 심으면 카르텔 습격 시간이 약 11분.",
+      "두 캐릭터로 나눠 심으면 빠르고 관계에도 좋습니다."
+    ]},
+
+    "c3-26":{st:[
+      "계획실 장면 후 루시아·니콜과 시내로 가 숨겨진 폭탄에서 설치한 타워를 폭파하고 은행으로.",
+      "은행 로비: 카림의 신호 후 표시된 경비를 기절시키고 사람들을 중앙으로 모읍니다. 문 쪽으로 가는 사람부터.",
+      "루시아는 금고층에서 렉스를 압박해 보안실 문을 열게 하고(해제 전 기절 금지) 큰 지폐 뭉치부터 챙깁니다. 제이슨은 위층과 옥상 백업 터미널.",
+      "로비와 2층을 사수(SWAT 섬광탄은 엄폐) → 트럭 연막으로 버스까지 → 지하·하역장으로 니콜 탈출.",
+      "루시아는 버스에서 사격하고 라울의 유탄 발사기로 헬기까지, 제이슨은 장갑차로 버스에 붙어 고속도로로."
+    ],tp:[
+      "큰 뭉치 10개를 알람 전에 모두 챙기면 완벽한 결과 — 펠리페 트럭이 와서 긴급 탈출이 생략되고 니콜이 살아남습니다.",
+      "렉스를 미리 기절시키면 알람이 울립니다. 큰 지폐 뭉치부터 챙기세요.",
+      "시작 전 수동 저장 필수. 끝나면 챕터 4 오션 비치로 이어집니다."
+    ],sp:"완벽한 결과가 아니면 니콜이 사망하고 긴급 탈출 시나리오로 진행됩니다."},
+
+    /* ---------------- Chapter 4 ---------------- */
+    "c4-01":{st:[
+      "베이사이드 아파트를 정리하고 바이스 비치 쪽 Y호텔로.",
+      "로비 오른쪽 발렌티나에게. 산티노를 소개받고 변호사 면담을 약속받습니다.",
+      "엘리베이터로 7층, 왼쪽 끝 701호.",
+      "루시아와 방을 둘러보고 침실 옷장에서 새 의상을 확인합니다.",
+      "발코니로 가면 샴페인을 찾습니다. 실내 카운터에서 잔 두 개를 가져다 하나를 건넵니다."
+    ],tp:[
+      "보상은 701호 스위트입니다. 침실 옷장이 이 장의 옷장이 됩니다.",
+      "바로 이어지는 또 다른 삶에서 벅미 블랙 계정($2,000,000 한도)이 열립니다."
+    ]},
+
+    "c4-02":{st:[
+      "탁자 위의 전화를 받습니다.",
+      "복도 끝 방에서 아기를 확인하고 안습니다.",
+      "거실의 물건으로 달래고, 안내에 따라 라디오를 켜고 함께 춤춥니다."
+    ],tp:[
+      "회상 미션. 트로피 Vice City, Baby!와 벅미 블랙 계정을 받습니다."
+    ]},
+
+    "c4-03":{st:[
+      "호텔 로비에서 산티노와 대화하고 무료 차량 서비스로 딜러십에(또는 나중에).",
+      "빨간 차 옆 세일즈맨과 대화하고 롭을 따라 안쪽 차량으로.",
+      "제이슨 차를 골라 확정하고 루시아 것도 같은 방식으로.",
+      "루시아를 따라 나와 Y호텔까지 경주합니다."
+    ],tp:[
+      "제이슨은 피스터 코멧 S2가 무난하고 루시아는 트럭·SUV가 균형에 좋습니다.",
+      "두 대 모두 내 차가 되어 개조·판매할 수 있습니다. 긁혀도 비용은 없습니다."
+    ]},
+
+    "c4-04":{st:[
+      "리셉션에서 에이브의 비서 샌디를 만나 2층 사무실로.",
+      "컷신: 법적 문제를 해결하는 대가로 협조를 요구받습니다.",
+      "제이슨이 자리를 비운 사이 에이브가 루시아에게 제이슨을 넘기면 해결된다고 제안하고, 루시아는 거절합니다."
+    ],tp:[
+      "거의 컷신입니다. 이후 아베의 수수료가 스토리의 관문으로 뜹니다."
+    ]},
+
+    "c4-05":{st:[
+      "공항에서 안드레스를 태우고 리틀 쿠바에서 음료를 받아 메가문도 사무소로.",
+      "위층에서 안드레스를 확인하다 총을 든 남자를 무장해제·기절시키고 복도 전투를 벌입니다. 표시된 시신에서 무전기를 챙깁니다.",
+      "루시아: 계단으로 웅크려 이동 → 벽 구멍과 환풍구로 파티층, 소음 권총으로 정리.",
+      "아래층에서 발렌티나를 구하고 나바로 부부를 확인합니다.",
+      "제이슨: 헬기가 뜨면 달려 점프해 납치범을 제압하고 안드레스를 끌어내 헬리패드로."
+    ],tp:[
+      "루시아의 소음 권총은 예비 탄약이 없습니다. 인질 옆 사격을 조심하세요.",
+      "이후 아베의 수수료를 낼 때까지 돈을 모아두면 좋습니다."
+    ]},
+
+    "c4-06":{st:[
+      "승강기 사물함에서 하드드라이브를 꺼내 레오나드 카운티 라울의 하우스보트로. 갑판 위에 카림.",
+      "보트로 아약스 짐에 가 접수하고 J왕의 투어를 따릅니다.",
+      "루시아: 사물함에서 갈아입고 레이나의 가방 수색 / 제이슨: 러닝머신 프롬프트 연타, 루시아는 레그 익스텐션.",
+      "태닝살롱: 제이슨이 직원을 유인하고 루시아가 네이트를 태닝베드에 가둬 가방과 와썹 메시지를 확인합니다.",
+      "밤에 보디빌더들을 미행해 그랜드 마제스틱 아파트호텔 옥상까지."
+    ],tp:[
+      "미행이 가장 실패하기 쉽습니다. 화살표가 노래지면 너무 가깝다는 뜻."
+    ]},
+
+    "c4-07":{st:[
+      "드레콴과 엘리베이터로 옥상에 오릅니다.",
+      "루시아: 헬기에서 폰 카메라로 리얼 다임즈를 촬영. 옥상 높이에 맞춰 호버링해야 인정됩니다.",
+      "제이슨: 드레콴이 탄 차를 추격하고 이어 루시아가 오토바이로 따라갑니다. 납치범의 차는 쏠 수 없습니다.",
+      "갱과 교전하며 드레콴에게. 고속도로 아래와 차고 문 증원을 정리하고 골목 끝 차로."
+    ],tp:[
+      "보수 $6,000. 두 번째 점프 뒤에 붙는 차량은 쏠 수 있습니다."
+    ]},
+
+    "c4-08":{st:[
+      "쇠질 며칠 뒤 루시아 혼자 계획실로.",
+      "아약스 짐 웨이트 벤치 옆 네이트에게 계속 말을 걸어 주목시킵니다.",
+      "함께 운동: 벤치프레스 → 스쿼트 랙 → 야외 데드리프트 → 수영장 건너 자전거.",
+      "네이트가 스테로이드를 권합니다. 기본은 거절이며 수락하면 게임 끝까지 체격이 바뀝니다.",
+      "트라우마 플로어를 안내받은 뒤 짐 북쪽에서 제이슨을 만나 계획실로."
+    ],tp:[
+      "이 미션 후 VCIA 테이크다운 전까지 두 사람이 공개적으로 함께 다닐 수 없습니다. 호텔 방에서만 만납니다."
+    ],sp:"스테로이드를 수락하면 루시아의 모델링이 이후 계속 바뀌고 되돌릴 수 없습니다."},
+
+    "c4-09":{st:[
+      "워싱턴 아일랜드 매장 위층에서 기다리면 드레콴이 점원을 상대합니다.",
+      "크루다 주차장 최상층, 표시된 차 옆에 주차합니다.",
+      "차 안의 남자들을 제압하고 차와 계단으로 오는 적을 정리한 뒤 경찰 전에 이탈.",
+      "사우스 오션 비치 놀라에서 마네킹 옷 두 벌 중 하나를 고릅니다(드레콴이 나머지).",
+      "두아트 도르 호텔로 드레콴을 따라가 클럽 오너 로이스 존스를 만납니다."
+    ],tp:[
+      "보수는 없습니다. 옷 선택은 외형만 바뀝니다."
+    ]},
+
+    "c4-10":{st:[
+      "네이트에게 전화하거나 하루 기다려 머슬 비치 짐에서 만납니다.",
+      "골목으로 이동해 요청할 때 트렁크를 엽니다.",
+      "옆의 구매자를 무장해제하고 나머지를 정리합니다. 한 명이 네이트의 차로 도주.",
+      "차를 추격하되 운전수를 쏴도 차는 서지 않습니다. 모텔 주차장의 총잡이를 정리하고 경찰을 뿌리쳐 바이스 비치 아이스크림 가게로."
+    ],tp:[
+      "모텔의 위층과 옆문에서 적이 나옵니다."
+    ]},
+
+    "c4-11":{st:[
+      "트라우마 플로어에서 시스코와 대화하고 사물함에서 갈아입습니다.",
+      "시스코의 차로 픽업 장소에 가 벤치에서 기다립니다.",
+      "캠퍼를 추격해 타이어를 쏩니다. 시스코도 캠퍼를 쏘니 엄폐에 주의.",
+      "시스코를 짐 뒤편에 내려주고 차를 제자리에 주차합니다."
+    ],tp:[
+      "보수 $1,000. 혈땀과 장비 운동 단계 후 짐에 돌아가면 열립니다."
+    ]},
+
+    "c4-12":{st:[
+      "수하물 초과와 자금 투입 후 테퀘스타의 벨벳 팜 모텔로.",
+      "루시아: 모텔 창문이 보이는 자리를 잡습니다. 컨테이너 위가 좋습니다.",
+      "제이슨: 레이나와 몸싸움을 벌이며 창문을 열어젖힙니다.",
+      "루시아: 창문 너머로 사진을 찍습니다.",
+      "골목에서 합류하고 다음 날 짐 수영장 옆에서 네이트와 대화합니다(루시아)."
+    ],tp:[
+      "사진이 흔들리면 다시 찍어야 합니다. 창문이 열린 틈에 맞춰 촬영하세요."
+    ]},
+
+    "c4-13":{st:[
+      "공항에 주차하고 사무소에서 수하물 반장 오마르를 따라갑니다.",
+      "수하물 트랙터를 후진으로 트레일러 두 대에 연결합니다.",
+      "비행기로 이동해 파워 바로 가방을 던집니다. 절반 직전에 놓아야 합니다.",
+      "보안 사무소 화장실에 장치를 설치하고 오마르에게 일을 구한다고 말합니다."
+    ],tp:[
+      "파워 바는 조금 지나치므로 절반 살짝 전에 놓으세요."
+    ]},
+
+    "c4-14":{st:[
+      "스타피시 아일랜드에서 안드레스를 태우고 더 볼트로.",
+      "안드레스를 호위해 입장하고 음료와 사진을 챙깁니다.",
+      "순회: 여성 그룹, 바 주문, 도나텔로의 경비, 권유받은 술.",
+      "화장실 마지막 칸의 안드레스를 찾고 밖의 딜러와 대화합니다. 일이 터지면 안드레스를 보호.",
+      "파울루를 따라 선로를 건너 헬리패드로, 헬기에서 안드레스를 방어합니다."
+    ],tp:[
+      "헬기 소총은 탄약 무한. 꼬리 로터를 노리고 로켓은 표적칸이 빨개질 때.",
+      "안드레스는 약을 수락하든 아니든 제이슨에게 투여합니다. 환각 연출은 고정.",
+      "도망치는 시민을 치면 프로파일에 손해."
+    ]},
+
+    "c4-15":{st:[
+      "밤까지 기다렸다 담을 넘어, 체육관 경비를 기절시켜 옷장에 숨깁니다.",
+      "스냅 건으로 문을 열고 침실(호랑이가 있음)로 가 왼쪽 협탁에서 키카드를 챙깁니다.",
+      "카바나로 내려가 병을 던져 경비 둘을 유인하고, 냉장고의 생고기로 호랑이를 유인합니다.",
+      "금색 벽화 옆의 비밀 감시실을 찾아 가위바위보로 문을 엽니다.",
+      "부두까지 탈출해 단테의 스피드보트로 경찰을 뿌리칩니다."
+    ],tp:[
+      "보수 $10,000.",
+      "가위바위보에서 지면 벽 구멍에 파란 조각(가운데 오른쪽, 마이크를 든 손 그림)을 넣습니다."
+    ]},
+
+    "c4-16":{st:[
+      "살튼 클럽 접수처에서 코델을 물어 방으로.",
+      "제이슨: 오른쪽 사다리로 지붕을 건너 스냅 건으로 계획실 문을 열고 화이트보드 뒷면을 촬영합니다.",
+      "루시아: 도로에 콘을 설치하고 코델을 따라가 그가 떨어뜨린 소총을 회수합니다.",
+      "교차로를 사수하고 공사장과 고속도로 잔해 구간을 따라갑니다.",
+      "끝에 있는 소형차를 훔쳐 고속도로 첫 우회전으로 검문소를 피합니다."
+    ],tp:[
+      "보수 $40,000. 건물의 열린 쪽과 잔해 사이에서 적이 나옵니다.",
+      "나쁜 운전자!(펠리페) 부업은 이 미션 전까지만 가능합니다."
+    ]},
+
+    "c4-17":{st:[
+      "공항 남쪽 채석장으로. 쌍안경으로 적을 표시하고 소년은 빨간 등 줄 아래 위층에 있습니다.",
+      "루시아: 오른쪽 루트(사다리·계단·통로·왼쪽 문)로 소음 권총을 씁니다.",
+      "제이슨: 안드레스를 보호. 루시아는 소년을 업고 나오다 붙잡히면 풀고 사살합니다.",
+      "구스타보를 차와 오토바이로 추격(루시아는 뒷자리에서 사격)하고 선로 위 SUV에서 소년을 구출합니다.",
+      "고속도로에서 구스타보를 따라잡습니다."
+    ],tp:[
+      "보수 $30,000 + Family Matters 트로피.",
+      "루시아는 소년을 안으면 조준이 나빠집니다. 제이슨이 알려줄 때 헬기 조종수를 쏘세요."
+    ]},
+
+    "c4-18":{st:[
+      "클럽 VYB 입구에서 드레콴을 만나 안내를 받고, 루시아는 DJ 부스에서 조명을 시험합니다.",
+      "제이슨: VIP 테이블 세 곳에 손님을 배정. 선불과 팔로워 수가 최종 보수에 영향.",
+      "루시아: 말릭 리버스 부스의 도착 조명 요청, KD를 들이면 사진을 찍어 줍니다.",
+      "제이슨: 로비의 이미 안에 있다는 남자를 처리하고 밖에서 드레콴을 만나 도착 차의 오른쪽 문을 엽니다.",
+      "섹시 레드 일행을 아래층 VIP로 안내하며 테이블 하나를 비웁니다.",
+      "DWNPLY 난동 진압 — 제이슨은 너클 난동꾼과 싸우고(바의 칼 활용), 루시아는 그린룸에서 DWNPLY의 총을 빼앗아 기절. 무대 앞에서 남을지 떠날지 정하면 종료."
+    ],tp:[
+      "보수 최대 약 $50,000. 추천 조합은 도나텔로의 비서(팔로워 최다), 게임 개발자(선불 최대), KD.",
+      "테이블을 회수할 때는 게임 개발자를 — 이미 선불을 받았고 항의가 적습니다.",
+      "DWNFALL 트로피."
+    ]},
+
+    "c4-19":{st:[
+      "오션 비치 주차장에서 카림을 만나 드론을 받습니다.",
+      "드론을 옥상으로 띄워 북쪽 흰 상자 옆의 보디빌더를 찾고, 네이트와 시스코를 따라가 대화를 엿듣습니다.",
+      "시스코의 차를 상공에서 추격합니다. 지상으로 내려오면 놓칩니다.",
+      "오마르의 아파트 3층 발코니로 들어가 카메라 여섯 대를 설치합니다: 거실 둘(옥상 TV 옆·반대 선반), 부엌 셋(카운터 모서리·냉장고 위·문 옆 선반), 침대 오른쪽 선반 하나.",
+      "심문 장면을 카메라로 전환하며 보고, 들키기 전에 드론을 회수해 밴으로."
+    ],tp:[
+      "드론을 무사히 회수하면 전문적 보너스. 들키면 실패입니다.",
+      "오마르의 인지 게이지를 보며 다른 방으로 옮겨 다니세요."
+    ]},
+
+    "c4-20":{st:[
+      "오토바이로 공항 보안 게이트를 통과해 TSS 사무소로.",
+      "리셉션이 자리를 비우면 그 컴퓨터에 플래시 드라이브를 꽂고, 해킹이 끝나면 회수합니다.",
+      "접수대 뒤의 화재경보를 당겨 건물을 비운 뒤 2층 뒤쪽 왼쪽 사무실 컴퓨터를 해킹합니다.",
+      "공항 밖으로 빠져나옵니다."
+    ],tp:[
+      "두 번째 컴퓨터에서 너무 오래 걸리면 누가 돌아와 신고합니다. 깔끔하게 끝내면 전문적 보너스."
+    ]},
+
+    "c4-21":{st:[
+      "아약스 짐에서 코델과 창고로 가 왼쪽으로 진입합니다.",
+      "케이지 파이트: 막고 피하다 기절시킵니다. 세 번째 상대에 코델이 합류합니다.",
+      "리버뱅크 워터사이드 바에서 코델을 따라 들어갑니다."
+    ],tp:[
+      "한 번에 여럿을 상대하지 말고 한 명씩. 체력이 떨어지면 좀빅스."
+    ]},
+
+    "c4-22":{st:[
+      "공항: 인부가 바로 신고하니 발각되지 않게 움직입니다.",
+      "건물 오른쪽을 돌아 옥상으로 올라가 가운데 케이터링 트럭 왼쪽으로 내려갑니다.",
+      "슬림 짐으로 문을 열고 록리지 하차장으로 운전.",
+      "계획실에서 라울이 이야기하는 동안 가방에 위조 지폐를 채웁니다."
+    ],tp:[
+      "트럭 앞에서 일부러 서성이다 보면 인부가 신고합니다. 곧바로 타고 나가세요."
+    ]},
+
+    "c4-23":{st:[
+      "준비 미션 전부와 헤드라이너를 끝낸 뒤 계획실로. 루시아는 네이트를 따라가고 제이슨은 케이터링 트럭으로.",
+      "루시아: 재니스를 화장실로 유인해 기절시키고 금고 매니저를 따라갑니다. 제이슨: 5분 안에 옥상 네트워크 터미널.",
+      "루시아: 코델 신호에 금고 매니저를 기절시키고 게이트를 엽니다. 제이슨: 오마르를 기절시켜 컨테이너에.",
+      "활주로 교전 후 트럭으로 랜딩기어 옆까지 붙어 탑승 → 트럭 추격에서 시스코 사격, 비행기 안에서는 레이나와 맨손싸움.",
+      "지상에서 오마르를 다리 사격·기절로 처리하고(사살 시 보너스 상실) 시스코의 LMG-6을 챙깁니다. 루시아는 코델을 문밖으로.",
+      "안드레아가 가방을 옮기는 동안 NOOSE를 저지하고 밴으로 탈출."
+    ],tp:[
+      "보수 $250,000 + Hi-Jacked 트로피.",
+      "프란시스코의 LMG-6은 이 미션에서만 획득 가능(안드레아 엄호 중).",
+      "오마르를 죽이지 않으면 전문적 보너스. 이 미션 후 두 사람이 다시 공개적으로 다닐 수 있습니다."
+    ]},
+
+    "c4-24":{st:[
+      "Y호텔 프런트에서 쪽지를 받습니다(산티노가 아님).",
+      "바이스 비치 남쪽 마리나에서 라울의 하우스보트로, 왼쪽 두 번째 문으로 들어갑니다.",
+      "부두에서 두 캐릭터가 서로를 엄호하며 전투, 경찰 헬기를 격추합니다.",
+      "보트에 타고 운전자가 아닌 쪽이 방어합니다. 탄약이 한정이라 다 떨어지면 자리를 바꿉니다."
+    ],tp:[
+      "돌아올 수 없는 지점입니다. 시작 전 수동 저장 필수.",
+      "이후 챕터 5 상당 부분까지 자유 플레이가 제한됩니다."
+    ]},
+
+    "c4-25":{st:[
+      "폐차장을 빠져나와 근처 차로 아쿠아 스타디움으로. 경찰이 도시를 수색하니 발각되면 안드레아가 하드드라이브를 두고 떠납니다.",
+      "서남단 관중석에서 안드레아와 대화합니다.",
+      "경찰이 오면 스타디움 남쪽 보트 창고 앞 차로 갈아타고 크로스타운 빅 하우스 스토리지로 조심히 이동합니다.",
+      "마티아의 문자를 따라 호텔로: 루시아는 엘리베이터로 올라 안내를 따라 테이블에, 제이슨은 테라스로 올라 조르조 갈로의 펜트하우스에.",
+      "총을 받고 마티아를 쏠 기회가 생기지만 총은 비어 있습니다. 쏘든 기다리든 마티아는 무사합니다.",
+      "조르조를 따라 펜트하우스를 돌고 다르단을 따라 침실로. 취침과 함께 미션이 끝나고 손 안의 헬기가 바로 시작됩니다."
+    ],tp:[
+      "Top of the World 트로피.",
+      "변장용 옷 구입은 선택 사항입니다."
+    ]},
+
+    /* ---------------- Chapter 5 ---------------- */
+    "c5-01":{st:[
+      "옷장에서 갈아입고 엘리베이터 옆 체육관에서 조르조를 만나 헬기로 해안경비대 기지로.",
+      "루시아로 정찰: 차고 앞·물가·개 옆 경비와 도개교, 보트를 확인합니다.",
+      "서쪽 다리로 갔다가 키 렌토 근처 남쪽에서 케빈을 만나 낙하산으로 보트에 착지합니다.",
+      "밤이 되면 빈니를 따라가(야간투시 D패드) 격자를 자르고 하수도로 진입. 그림자로 격납고까지 가 측면 사다리로 옥상 해치에 오릅니다(휘파람으로 유인).",
+      "루시아: 통로 끝 콘솔로 격납고 문을 열고 헬기가 후진하는 동안 사수한 뒤 탑승.",
+      "적 헬기를 상대하다 프롬프트가 뜨면 제이슨으로 전환, 로켓 발사기로 제트기 두 대를 격추합니다."
+    ],tp:[
+      "들키지 않고 해치까지 가면 전문적 보너스.",
+      "로켓은 표적칸이 빨개진 뒤에만 발사하세요. 빗나가면 재장전이 길어집니다."
+    ]},
+
+    "c5-02":{st:[
+      "펜트하우스 스파(체육관 옆)에서 조르조를 찾습니다.",
+      "사무실로 따라 들어갑니다.",
+      "조르조가 법적 문제 해결을 조건으로 협조를 요구하고, 새 요구가 들어오면서 회의가 중단됩니다."
+    ],tp:[
+      "거의 컷신. 조르조가 법적 문제 해결을 조건으로 협조를 요구하고, 새 요구가 생겨 중단됩니다."
+    ]},
+
+    "c5-03":{st:[
+      "마티아를 따라 엘리베이터로 가고 루시아는 다르단의 주의를 끕니다.",
+      "다르단의 폰이 수영장에 빠진 사이 소파에서 키 포브를 챙깁니다.",
+      "차량용 엘리베이터로 내려가 조르조의 차 중 아무거나 고릅니다.",
+      "약 4분 안에 북동쪽 병원으로 마티아를 옮깁니다."
+    ],tp:[
+      "거절하면 그 자리에서 미션이 끝나고 크레딧 장면도 달라집니다.",
+      "제시간 도착은 전문적보다 한 단계 위 보너스. 시간이 넉넉하니 사고만 안 내면 됩니다."
+    ]},
+
+    "c5-04":{st:[
+      "수영장 옆 발코니에서 빈니와 대화.",
+      "크루즈선에 승선해 엘리베이터로 최상층. 경비가 통로를 비울 때까지 기다립니다.",
+      "수영장 근처의 로코를 집중력으로 표시하고 약이 든 비스킷을 줍니다.",
+      "남동쪽 끝 착지점까지 업고 이동해 헬기에 탑승합니다."
+    ],tp:[
+      "소음 권총은 비살상 — 머리에 맞히면 기절합니다.",
+      "낮은 경로로만 이동하면 마주치는 경비가 줄어듭니다."
+    ]},
+
+    "c5-05":{st:[
+      "펜트하우스 위층에서 빈니와 계획을 확인하고 루시아가 보트로 다리 교각 양쪽에 폭약을 설치합니다.",
+      "제이슨: 헬기 저격으로 갑판을 정리하고 컷오프 툴로 컨테이너에 폭약을 단 뒤, 헬기로 복귀해 기폭하고 배를 침몰시킵니다.",
+      "루시아: 다리 통제실에서 조작원을 제압해 다리를 올리고 조작반을 부순 뒤, 수중에서 선체 폭약과 격자 드릴로 터널을 뚫습니다.",
+      "해안경비대 사무소에 잠입해 큰 차고를 정리하고 셔터를 엽니다.",
+      "제이슨은 측면 문에서 저격하고 루시아는 화물 트럭을 엄호해 윈치를 겁니다. 제이슨은 옥상 RPG와 증원 헬기를 막습니다.",
+      "화물망을 타고 추격전 — 경고에 맞춰 배의 폭약을 기폭하고 유탄으로 추격 차량·헬기를 막은 뒤 펜트하우스로 복귀합니다."
+    ],tp:[
+      "보수 $50,000 + Snow Storm 트로피 + 페가시 레지던스 펜트하우스.",
+      "저격·유탄 구간은 탄약 무한. 화물망에서는 오른쪽으로 붙어 타워와 열차를 피하세요.",
+      "미션 후 무기·장비·의상이 전부 돌아옵니다."
+    ],sp:"빈니와 리즈는 이 작전에서 사망합니다."},
+
+    "c5-06":{st:[
+      "시작 전 수동 저장. 아베 사무소에서 연기를 고르면 오픈월드로 돌아가고, 확인하면 마지막 두 미션이 연속으로 진행됩니다.",
+      "펜트하우스 풀 테이블에서 8볼을 칩니다(세 벽을 맞혀 넣기). 관계가 나쁘면 아베를 만나기 전에 결별합니다.",
+      "제이슨: 파노스 플라자 벤치에 소포를 전달하면 조르조가 배신. 루시아는 매복에서 탈출해 경찰서로 향합니다.",
+      "제이슨: 경찰서를 탈출해 무기고에서 무기·방탄을 챙기고, 차량이 그치고 NOOSE 공격이 끝날 때까지 창고 문을 사수합니다.",
+      "루시아: 마당을 건너 제이슨에게(발각돼도 무방) → 멘데스의 특무대를 격추합니다.",
+      "핵심 선택 — 멘데스를 사살하거나, 거래 수락이 뜰 때까지 버팁니다."
+    ],tp:[
+      "아베의 수수료 $150,000을 벅미로 먼저 보내야 이 미션이 열립니다.",
+      "마지막 전투의 차 트렁크에 무기·방탄·회복이 있습니다. 고정식 기관총에는 엄폐로.",
+      "거래를 받아들이면 다리로 가지 않고 늪지대 결말로 갑니다."
+    ],sp:"사살하면 플레밍 키 다리로, 거래를 받아들이면 타워·늪지대 루트로 갈립니다. 이후 엔딩은 관계·프로파일·가족 저축으로 결정됩니다."},
+
+    "c5-07":{st:[
+      "브라이언의 격납고에서 무기·방탄·폭약을 고르고 분홍 구역을 벗어나 시작합니다.",
+      "루시아: 헬기 터렛으로 발코니의 적을 쏘고, 제이슨: 층을 돌파해 조르조의 사무실에서 칼의 장비를 컴퓨터에 연결합니다.",
+      "적 헬기를 격추하고 최상층까지 전투를 이어 하드드라이브를 챙깁니다(엘리베이터를 돌아서).",
+      "루시아: 무너지는 크레인에서 펜트하우스로 점프. 제이슨: 엘리베이터 샤프트로 내려가 루시아를 잔해에서 꺼냅니다.",
+      "건물 주변을 차로 돌며 헬기 사격을 피하고, 차가 점프할 때 총잡이 둘을 쏩니다. 공사장 엘리베이터로 올라갑니다.",
+      "칼의 집으로 간 뒤 남쪽 플레밍 키로. 다리에서 마지막 선택 — 수영해서 도망 또는 항복하지 않기."
+    ],tp:[
+      "파란 차 옆에 추가 방탄이 있습니다.",
+      "엔딩은 마지막 선택 + 관계 + 두 사람의 프로파일 + 가족 저축으로 결정됩니다. 크레딧 후 마지막 미션 직전으로 돌아갑니다.",
+      "다른 결말을 보려면 보호 구금 이전 저장을 남겨두세요."
+    ],sp:"수영 + 관계 최고(뜨거운 사이) + 양쪽 전문적 + 가족 저축 $2,000,000이면 2년 후 최고 엔딩. 조합에 따라 제이슨 수감·탈출 실패·동반 사망으로 갈립니다."}
+  };
+
+  var LS_PREFIX = "gta6.m.";
+  var allIds = [];
+  CHAPTERS.forEach(function(ch){ ch.missions.forEach(function(m){ allIds.push(m.id); }); });
+
+  function isDone(id){ try{ return localStorage.getItem(LS_PREFIX+id) === "1"; }catch(e){ return false; } }
+  function setDone(id, on){
+    try{
+      if(on){ localStorage.setItem(LS_PREFIX+id, "1"); }
+      else { localStorage.removeItem(LS_PREFIX+id); }
+    }catch(e){}
+  }
+  function countDone(){
+    var n=0; for(var i=0;i<allIds.length;i++){ if(isDone(allIds[i])) n++; } return n;
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  /* ---------- render chapters ---------- */
+  var TAGS = {pornr:"분기점", miss:"놓침", uniq:"유니크", choice:"선택"};
+  var chaptersEl = document.getElementById("chapters");
+
+  CHAPTERS.forEach(function(ch){
+    var wrap = document.createElement("div");
+    wrap.className = "chapter";
+    wrap.dataset.ch = String(ch.n);
+
+    var head = document.createElement("button");
+    head.className = "ch-head";
+    head.type = "button";
+    head.setAttribute("aria-expanded","true");
+    head.innerHTML =
+      '<span class="ch-num">CH.'+String(ch.n).padStart(2,"0")+'</span>'+
+      '<span class="ch-meta"><span class="ch-title">'+ch.ko+'</span><span class="ch-en">'+ch.title+'</span></span>'+
+      '<span class="ch-right"><span class="ch-count"><b data-cdone>0</b>/'+ch.missions.length+'</span>'+
+      '<span class="ch-mini"><i data-cbar></i></span></span>';
+    wrap.appendChild(head);
+
+    var list = document.createElement("div");
+    list.className = "mlist";
+
+    if(ch.warn){
+      var w = document.createElement("div");
+      w.style.padding = "12px 16px";
+      w.style.borderBottom = "1px solid var(--line)";
+      w.style.fontSize = "12.5px";
+      w.style.color = "var(--muted)";
+      w.style.background = "var(--surface-2)";
+      w.textContent = ch.warn;
+      list.appendChild(w);
+    }
+
+    ch.missions.forEach(function(m, i){
+      var item = document.createElement("div");
+      item.className = "mitem";
+      item.dataset.id = m.id;
+      var g = GUIDES[m.id] || null;
+      var searchText = m.name+" "+(m.en||"")+" "+m.note+" "+(m.who||"")+" "+ch.title+" "+ch.ko;
+      if(g){ searchText += " " + g.st.join(" ") + " " + (g.tp ? g.tp.join(" ") : ""); }
+      item.dataset.search = searchText.toLowerCase();
+
+      var row = document.createElement("div");
+      row.className = "mission" + (isDone(m.id) ? " done" : "");
+      row.setAttribute("role","button");
+      row.setAttribute("tabindex","0");
+      row.setAttribute("aria-expanded","false");
+
+      var b1 = document.createElement("button");
+      b1.className = "tick";
+      b1.type = "button";
+      b1.setAttribute("aria-pressed", isDone(m.id) ? "true":"false");
+      b1.setAttribute("aria-label", m.name + " 완료 표시");
+      b1.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+
+      var num = document.createElement("span");
+      num.className = "mnum";
+      num.textContent = String(i+1).padStart(2,"0");
+
+      var body = document.createElement("div");
+      body.className = "mbody";
+      var nm = document.createElement("div");
+      nm.className = "mname";
+      nm.textContent = m.name;
+      body.appendChild(nm);
+      if(m.en){
+        var en = document.createElement("span");
+        en.className = "men";
+        en.textContent = m.en;
+        body.appendChild(en);
+      }
+      if(m.note){
+        var nt = document.createElement("div");
+        nt.className = "mnote";
+        nt.textContent = m.note;
+        body.appendChild(nt);
+      }
+      var badges = [];
+      if(m.who){ badges.push('<span class="badge who">'+m.who+'</span>'); }
+      (m.tags||[]).forEach(function(t){
+        if(TAGS[t]) badges.push('<span class="badge '+t+'">'+TAGS[t]+'</span>');
+      });
+      if(badges.length){
+        var bd = document.createElement("div");
+        bd.className = "mbadges";
+        bd.innerHTML = badges.join("");
+        body.appendChild(bd);
+      }
+
+      var chev = document.createElement("span");
+      chev.className = "mchev";
+      chev.setAttribute("aria-hidden","true");
+
+      row.appendChild(b1); row.appendChild(num); row.appendChild(body); row.appendChild(chev);
+      item.appendChild(row);
+
+      if(g){
+        var d = document.createElement("div");
+        d.className = "mdetail";
+        var html = '<div class="mdetail-in">';
+        html += '<div class="dlabel">진행 순서</div><ol class="dsteps">';
+        g.st.forEach(function(s){ html += '<li>'+esc(s)+'</li>'; });
+        html += '</ol>';
+        if(g.tp && g.tp.length){
+          html += '<div class="dlabel">핵심 팁 · 주의점</div><ul class="dtips">';
+          g.tp.forEach(function(s){ html += '<li>'+esc(s)+'</li>'; });
+          html += '</ul>';
+        }
+        if(g.sp){
+          html += '<div class="dsp"><button type="button" class="spbtn">스포일러 · 분기 결과</button>'+
+                  '<div class="spbody">'+esc(g.sp)+'</div></div>';
+        }
+        html += '</div>';
+        d.innerHTML = html;
+        item.appendChild(d);
+      }
+
+      list.appendChild(item);
+    });
+
+    wrap.appendChild(list);
+    chaptersEl.appendChild(wrap);
+
+    function toggleChapter(open){
+      wrap.classList.toggle("collapsed", !open);
+      head.setAttribute("aria-expanded", open ? "true":"false");
+      try{ sessionStorage.setItem("gta6.open."+ch.n, open ? "1":"0"); }catch(e){}
+    }
+
+    head.addEventListener("click", function(){
+      toggleChapter(wrap.classList.contains("collapsed"));
+    });
+
+    // restore open state (default: chapter 1 open)
+    var saved = null;
+    try{ saved = sessionStorage.getItem("gta6.open."+ch.n); }catch(e){}
+    if(saved === null){ toggleChapter(ch.n === 1); }
+    else { toggleChapter(saved === "1"); }
+  });
+
+  /* ---------- detail accordion ---------- */
+  function setOpen(item, open){
+    var d = item.querySelector(".mdetail");
+    var row = item.querySelector(".mission");
+    if(!d) return;
+    item.classList.toggle("open", open);
+    if(row) row.setAttribute("aria-expanded", open ? "true":"false");
+    if(open){
+      d.style.maxHeight = d.scrollHeight + "px";
+      window.setTimeout(function(){
+        if(item.classList.contains("open")) d.style.maxHeight = "none";
+      }, 320);
+    } else {
+      d.style.maxHeight = d.scrollHeight + "px";
+      void d.offsetHeight;
+      d.style.maxHeight = "0px";
+    }
+  }
+
+  /* ---------- ticks + details ---------- */
+  chaptersEl.addEventListener("click", function(ev){
+    var item = ev.target.closest(".mitem");
+    if(!item) return;
+
+    var sp = ev.target.closest(".spbtn");
+    if(sp){
+      var box = sp.parentNode;
+      var onNow = !box.classList.contains("on");
+      box.classList.toggle("on", onNow);
+      sp.textContent = onNow ? "스포일러 가리기" : "스포일러 · 분기 결과";
+      var dd = item.querySelector(".mdetail");
+      if(dd && item.classList.contains("open")) dd.style.maxHeight = "none";
+      return;
+    }
+
+    if(ev.target.closest(".tick")){
+      var btn = item.querySelector(".tick");
+      var rowEl = item.querySelector(".mission");
+      var id = item.dataset.id;
+      var nowDone = !rowEl.classList.contains("done");
+      rowEl.classList.toggle("done", nowDone);
+      btn.setAttribute("aria-pressed", nowDone ? "true":"false");
+      setDone(id, nowDone);
+      paintProgress();
+      return;
+    }
+
+    if(ev.target.closest(".mdetail")) return;
+    setOpen(item, !item.classList.contains("open"));
+  });
+
+  chaptersEl.addEventListener("keydown", function(ev){
+    if(ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+    var row = ev.target.closest(".mission");
+    if(!row) return;
+    ev.preventDefault();
+    var item = row.closest(".mitem");
+    if(item) setOpen(item, !item.classList.contains("open"));
+  });
+
+  /* ---------- progress ---------- */
+  var doneEl = document.getElementById("done");
+  var fillEl = document.getElementById("fill");
+  var pctEl  = document.getElementById("pct");
+  document.getElementById("total").textContent = String(allIds.length);
+
+  function paintProgress(){
+    var total = allIds.length;
+    var done = countDone();
+    doneEl.textContent = String(done);
+    var pct = Math.round(done/total*100);
+    fillEl.style.width = pct + "%";
+    pctEl.textContent = pct + "%";
+
+    CHAPTERS.forEach(function(ch){
+      var box = chaptersEl.querySelector('.chapter[data-ch="'+ch.n+'"]');
+      if(!box) return;
+      var c = 0;
+      ch.missions.forEach(function(m){ if(isDone(m.id)) c++; });
+      box.querySelector("[data-cdone]").textContent = String(c);
+      box.querySelector("[data-cbar]").style.width = (c/ch.missions.length*100) + "%";
+    });
+  }
+  paintProgress();
+
+  /* ---------- search ---------- */
+  var q = document.getElementById("q");
+  var qclear = document.getElementById("qclear");
+  var searchbar = document.getElementById("searchbar");
+
+  function applyFilter(){
+    var term = q.value.trim().toLowerCase();
+    searchbar.classList.toggle("on", term.length > 0);
+    var anyVisibleTotal = false;
+
+    CHAPTERS.forEach(function(ch){
+      var box = chaptersEl.querySelector('.chapter[data-ch="'+ch.n+'"]');
+      var rows = box.querySelectorAll(".mitem");
+      var visible = 0;
+      for(var i=0;i<rows.length;i++){
+        var hit = !term || rows[i].dataset.search.indexOf(term) !== -1;
+        rows[i].style.display = hit ? "" : "none";
+        if(hit) visible++;
+      }
+      if(term){
+        box.style.display = visible ? "" : "none";
+        if(visible){
+          box.classList.remove("collapsed");
+          box.querySelector(".ch-head").setAttribute("aria-expanded","true");
+        }
+      } else {
+        box.style.display = "";
+      }
+      if(visible) anyVisibleTotal = true;
+    });
+
+    var empty = document.getElementById("searchEmpty");
+    if(term && !anyVisibleTotal){
+      if(!empty){
+        empty = document.createElement("div");
+        empty.id = "searchEmpty";
+        empty.className = "empty";
+        empty.textContent = "해당하는 미션이 없습니다. 우리말 이름과 영문 이름 둘 다 검색됩니다.";
+        chaptersEl.appendChild(empty);
+      }
+    } else if(empty){
+      empty.remove();
+    }
+  }
+  q.addEventListener("input", applyFilter);
+  qclear.addEventListener("click", function(){ q.value=""; applyFilter(); q.focus(); });
+
+  /* ---------- missables ---------- */
+  var missEl = document.getElementById("missables");
+  MISSABLES.forEach(function(g){
+    var card = document.createElement("div");
+    card.className = "miss-card";
+    var ch = CHAPTERS[g.n-1];
+    var html = '<h3>CH.'+String(g.n).padStart(2,"0")+' · '+ch.ko+'</h3><div class="rows">';
+    g.rows.forEach(function(r){ html += '<div class="miss-row"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'; });
+    html += '</div>';
+    card.innerHTML = html;
+    missEl.appendChild(card);
+  });
+
+  /* ---------- tabs ---------- */
+  var tabs = document.querySelectorAll(".tab");
+  var panes = {quest:document.getElementById("tab-quest"), tips:document.getElementById("tab-tips"),
+               money:document.getElementById("tab-money"), profile:document.getElementById("tab-profile")};
+
+  function showTab(name){
+    tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.tab === name ? "true":"false"); });
+    Object.keys(panes).forEach(function(k){ panes[k].hidden = (k !== name); });
+    try{ sessionStorage.setItem("gta6.tab", name); }catch(e){}
+    window.scrollTo({top:0, behavior:"auto"});
+  }
+  tabs.forEach(function(t){ t.addEventListener("click", function(){ showTab(t.dataset.tab); }); });
+  try{
+    var st = sessionStorage.getItem("gta6.tab");
+    if(st && panes[st]) showTab(st);
+  }catch(e){}
+
+  /* ---------- spoiler ---------- */
+  var spoiler = document.getElementById("spoiler");
+  var veil = document.getElementById("veil");
+  var spoilerBtn = document.getElementById("spoilerBtn");
+
+  function setSpoiler(on){
+    spoiler.classList.toggle("on", on);
+    spoilerBtn.textContent = on ? "스포일러 가리기" : "스포일러 보기";
+    try{ sessionStorage.setItem("gta6.spoiler", on ? "1":"0"); }catch(e){}
+  }
+  veil.addEventListener("click", function(){ setSpoiler(true); });
+  veil.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); setSpoiler(true); } });
+  spoilerBtn.addEventListener("click", function(){ setSpoiler(!spoiler.classList.contains("on")); });
+  try{ if(sessionStorage.getItem("gta6.spoiler") === "1") setSpoiler(true); }catch(e){}
+})();
+</script>
+</body>
+</html>

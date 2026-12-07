@@ -36,6 +36,7 @@ body{
   margin:0;background:var(--bg);color:var(--ink);
   font-family:var(--font-ui);font-size:15px;line-height:1.55;
   letter-spacing:-0.01em;
+  word-break:keep-all;
   padding-bottom:calc(40px + env(safe-area-inset-bottom));
   -webkit-font-smoothing:antialiased;
 }
@@ -245,6 +246,22 @@ ul.k .fn{font-family:var(--font-cond);font-size:11px;color:var(--faint);letter-s
 .spoiler-btn{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;
   padding:11px;font-family:var(--font-ui);font-size:13px;font-weight:600;cursor:pointer;margin:10px 0 2px}
 
+/* ---------- 100% checklist ---------- */
+.hc-group{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin:10px 0;overflow:hidden}
+.hc-group h3{margin:0;padding:12px 16px 10px;font-size:13px;font-family:var(--font-cond);letter-spacing:.1em;color:var(--accent);
+  display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.hc-group h3 span{color:var(--muted);font-weight:500}
+.hc-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 16px;
+  border-bottom:1px solid var(--line);cursor:pointer}
+.hc-row:last-child{border-bottom:0}
+.hc-row .hn{font-size:13.5px;font-weight:600;line-height:1.4}
+.hc-row .hn small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:1px}
+.hc-row .hq{font-family:var(--font-cond);font-size:14px;color:var(--accent);font-weight:600;white-space:nowrap;padding-top:1px}
+.hc-row.done .hn{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
+.hc-row.done .tick{background:var(--accent);border-color:var(--accent)}
+.hc-row.done .tick svg{opacity:1}
+.stars{display:inline-flex;gap:2px;font-size:13px;letter-spacing:0}
+
 /* ---------- misc ---------- */
 footer{margin:34px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:11.5px;line-height:1.6}
 footer b{color:var(--muted);font-weight:600}
@@ -279,6 +296,7 @@ footer b{color:var(--muted);font-weight:600}
       <button class="tab" role="tab" data-tab="tips" aria-selected="false"><span class="e">💡</span>꿀팁</button>
       <button class="tab" role="tab" data-tab="money" aria-selected="false"><span class="e">💰</span>돈·차량</button>
       <button class="tab" role="tab" data-tab="profile" aria-selected="false"><span class="e">⚖️</span>프로필·엔딩</button>
+      <button class="tab" role="tab" data-tab="full" aria-selected="false"><span class="e">🏆</span>100%</button>
     </div>
   </nav>
 
@@ -301,6 +319,19 @@ footer b{color:var(--muted);font-weight:600}
   <!-- ============ TIPS ============ -->
   <section id="tab-tips" hidden>
     <p class="lead">처음 20시간에 손해 보는 것들을 먼저 모았습니다. 저장·수배·회복은 습관이 되면 그 뒤가 편합니다.</p>
+
+    <details class="card" open>
+      <summary class="card-head"><span class="ico">⚙️</span><span class="t">시작하자마자 바꿀 설정</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <p>난이도 선택이 따로 없습니다. 대신 <span class="key">옵션 → 설정 → 게임플레이</span>에서 직접 조절합니다.</p>
+        <ul class="k">
+          <li><b>접근성 전투</b><span class="fn">Accessible Combat</span>받는 피해는 줄고, 적이 받는 피해는 늘어납니다. 총격전이 버거우면 켜세요.</li>
+          <li><b>차량 피해 감소</b><span class="fn">Reduced Vehicle Damage</span>차가 덜 망가져 수리비가 줄고, 추격 미션이 편해집니다.</li>
+          <li>둘 다 <b>스토리·트로피에 영향 없음</b>. 언제든 다시 끌 수 있습니다.</li>
+          <li><b>조작 방식</b> — <span class="key">설정 → 조작 방식</span>에서 기본(새 배치) / <b>클래식</b>(GTA 5·온라인 배치) 중 고르기. GTA 5에 손이 익었다면 클래식.</li>
+        </ul>
+      </div>
+    </details>
 
     <details class="card" open>
       <summary class="card-head"><span class="ico">💾</span><span class="t">저장 — 수동 15칸이 전부</span><span class="chev"></span></summary>
@@ -344,6 +375,48 @@ footer b{color:var(--muted);font-weight:600}
           <tr><td>CCTV</td><td>현장 녹화기 파괴. 클라우드 CCTV는 못 지우니 나머지 지우고 이탈</td></tr>
         </table>
         <p class="tip">단서를 다 지워도, 하나라도 남은 상태로 목격되면 얼굴·복장부터 다시 지워야 합니다.</p>
+
+        <p><b>별 색깔로 경찰이 아는 만큼 읽기.</b> 미니맵에 경찰 표시가 없습니다. 대신 별 모양이 상황을 알려 줍니다.</p>
+        <table class="tbl">
+          <tr><th>별 모양</th><th>뜻</th></tr>
+          <tr><td>흰 테두리</td><td>범죄가 난 건 알지만, 나인 줄은 모름</td></tr>
+          <tr><td>흰색 채움</td><td>내가 한 걸 알고 수사 중</td></tr>
+          <tr><td>회색</td><td>나인 줄 알지만 놓친 상태 — 지금 단서 지우기</td></tr>
+          <tr><td>빨간 테두리</td><td>지금 모습이 용의자 인상착의와 다름</td></tr>
+          <tr><td>빨간색 채움</td><td>인상착의로 적극 수색 중</td></tr>
+        </table>
+        <ul class="k">
+          <li>수색 구역이 <b>파란색</b>이면 아직 범행과 연결 안 됨, <b>빨간색</b>이면 연결된 상태입니다.</li>
+          <li><b>별 1개</b>일 땐 총을 넣고 다가오는 경찰과 대화하면 그대로 끝나기도 합니다.</li>
+          <li>범행은 <b>밤</b>에. 목격자가 적고, 목격자·CCTV가 곧 경찰이 나를 찾는 경로입니다.</li>
+          <li>작업 뒤엔 <b>둘이 흩어지기</b>. 함께 다니면 쉽게 알아봅니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">👁️</span><span class="t">집중력 — 색깔과 피격 표시 읽기</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <p><b>켜는 법</b> — 양쪽 스틱 동시 누르기(<span class="key">L3+R3</span>). 전투 중엔 시간이 느려지고, 전투가 아니면 벽 너머까지 보여 줍니다.</p>
+        <table class="tbl">
+          <tr><th>색</th><th>표시되는 것</th></tr>
+          <tr><td><b>빨강</b></td><td>적·무기·폭발물 (경찰은 파랑)</td></tr>
+          <tr><td><b>보라</b></td><td>마약</td></tr>
+          <tr><td><b>초록</b></td><td>현금</td></tr>
+          <tr><td><b>흰색</b></td><td>문·스위치 같은 상호작용 물건, 금고 비밀번호 단서</td></tr>
+        </table>
+        <ul class="k">
+          <li>잠입할 때 <b>흰 문은 안전</b>, <b>빨간 문은 경보</b>가 울립니다.</li>
+          <li>총소리·고함·사이렌 같은 소리도 따라갈 수 있습니다. 소리 난 곳의 돌발 이벤트는 대개 전리품을 줍니다.</li>
+        </ul>
+        <p><b>맞혔을 때 뜨는 X 표시</b></p>
+        <table class="tbl">
+          <tr><th>표시</th><th>상태</th></tr>
+          <tr><td>흰 X</td><td>맞았지만 아직 움직임</td></tr>
+          <tr><td>노란 X</td><td>무력화 — 살아 있음, 프로파일 깔끔</td></tr>
+          <tr><td>빨간 X</td><td>사망·치명상 — 폭력적 쪽으로 기움</td></tr>
+        </table>
+        <p class="tip">무릎·팔을 노리면 노란 X가 잘 나옵니다. 몰래 다가가 <span class="key">R2/RT</span>로 붙잡으면 기절시킬 수 있고요.</p>
       </div>
     </details>
 
@@ -371,6 +444,10 @@ footer b{color:var(--muted);font-weight:600}
           <li><b>라이드미 앱</b><span class="fn">RydeMe</span>: ‘벅미’ 미션 뒤 설치. 목적지 지정 후 호출.</li>
           <li>타고 가는 중 <b>$100</b>이면 목적지까지 즉시 스킵, <b>$5</b>면 조금 빨라집니다. 짧은 거리는 그냥 운전(지도 안개도 걷힘).</li>
           <li>기사 폭행·차량 공격·주변 범죄 시 예약이 막히고, 차가 못 닿는 곳이면 예약이 취소됩니다.</li>
+          <li>라이드미는 기사가 오면 <span class="key">L2/LT</span> 길게로 위치 확인, <span class="key">△/Y</span> 길게로 스킵. 먼 거리일수록 비쌉니다.</li>
+          <li><b>자동 운전</b> — 목적지를 찍고 운전 중 <span class="key">↓</span> 길게 → 자동 운전. 속도도 고를 수 있고, 얌전히 달려 눈에 덜 띕니다.</li>
+          <li><b>스쿠터 브로스</b> — 등록한 내 차를 근처로 불러 줍니다. 거리·차 상태에 따라 요금. 압류된 차 회수·수리도 됩니다.</li>
+          <li>버스·기차는 시간표대로 다닙니다. 연료가 떨어지니 비행기·헬기는 먼 길 전에 급유.</li>
         </ul>
       </div>
     </details>
@@ -381,9 +458,21 @@ footer b{color:var(--muted);font-weight:600}
         <p><b>집에서 공짜로 오르는 능력치</b></p>
         <ul class="k">
           <li><b>데크 웨이트·데드리프트</b> → 체력·근력. 운동 직후 단백질 셰이크를 마시면 효율 상승.</li>
-          <li><b>샌드백</b> → 기력. 벽 페인트까지 끝내면 보관실에 매달 수 있습니다.</li>
+          <li><b>샌드백</b> → 기력(스태미나). 벽 페인트까지 끝내면 보관실에 매달 수 있습니다.</li>
           <li><b>농구</b>(계단 아래 골대) → 집중력. 타이밍 미니게임.</li>
-          <li><b>낚시</b>(집 뒤 부두·보트) → 컨디션 관리 겸 소소한 수입.</li>
+          <li><b>낚시</b>(집 뒤 부두·보트) → 집중력. 한 마리 잡을 때마다 조금씩 오르고, 소소한 수입도 됩니다.</li>
+        </ul>
+        <p><b>운동 창 — 하루 한 번</b></p>
+        <ul class="k">
+          <li>근력(→ 최대 체력)과 기력(→ 최대 스태미나)은 <b>게임 속 하루에 한 번</b>, 휴대폰 <b>피트니스 앱</b>에 운동 창이 열렸을 때만 오릅니다. 각각 4단계.</li>
+          <li>운동 창을 여러 번 거르면 <b>단계가 떨어집니다</b>. 앱의 타이머를 보고 아침마다 챙기세요.</li>
+          <li>달리기·자전거·수영·카약도 기력 운동으로 칩니다. 집중력은 창 제한 없이 농구·낚시·당구·골프·명상으로.</li>
+          <li>운동 뒤 냉장고 <b>단백질 셰이크</b>로 회복을 앞당기고, 자고 나면 다음 창이 빨리 옵니다.</li>
+        </ul>
+        <p><b>아침 루틴</b> — 돈 안 드는 작은 버프</p>
+        <ul class="k">
+          <li>제이슨의 뱀 <b>돌로레스</b>에게 하루 한 번 먹이 → 집중력 + 프로파일 소폭 상승.</li>
+          <li>개·고양이 쓰다듬기, 미션 전 식사(체력·기력·집중력 버프). 과자·음료는 운전·총격 중에도 먹을 수 있습니다.</li>
         </ul>
         <p><b>집 수리 4종 + 페인트</b> — 전부 무료, <b>‘귀가’ 전까지</b>. 늦으면 기회가 사라지고 루시아 관계 시작값이 낮아집니다.</p>
         <ul class="k">
@@ -401,6 +490,49 @@ footer b{color:var(--muted);font-weight:600}
           <li>CCTV는 나가기 전에 녹화기부터. 경비는 휘파람·유인으로 한 명씩 떼어내세요.</li>
           <li>장총은 몸에 숨길 수 없습니다. 잠입 전에는 권총만 차고 다니는 편이 안전합니다.</li>
           <li>차량 추격은 직선보다 코너·골목이 유리. 오토바이는 차 사이를 잘 지나갑니다.</li>
+          <li><b>경비견</b>은 편의점에서 파는 <b>간식</b>으로 돌리거나, 개 옆 바닥을 쏴서 쫓아내세요. 죽이면 프로파일이 크게 떨어집니다.</li>
+          <li><b>소음기</b>는 키 렌토 아뮤네이션에서 삽니다. 조준경을 달아야 1인칭 조준이 됩니다.</li>
+          <li><span class="key">L2+R2</span> 동시 → 적을 붙잡아 밀쳐 내기. 총을 안 쓰고 거리를 벌릴 때.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">🕹️</span><span class="t">잘 안 알려 주는 조작</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <p class="muted">PS 기준 / Xbox는 슬래시 뒤에 적었습니다.</p>
+        <table class="tbl">
+          <tr><th>하고 싶은 것</th><th>조작</th></tr>
+          <tr><td>중요한 연락·할 일 모아 보기</td><td>휴대폰(<span class="key">↑</span>) → <span class="key">□/X</span> 알림 탭</td></tr>
+          <tr><td>다음 스토리 미션 찾기</td><td>지도 → 오른쪽 탭. 맨 위가 필수 미션, <span class="key">✕/A</span>로 길 안내</td></tr>
+          <tr><td>근처 가게·미션 빠르게 안내</td><td><span class="key">↓</span> 길게 → 고르고 <span class="key">R3</span></td></tr>
+          <tr><td>내 돈·잔액 확인</td><td><span class="key">↓</span> 짧게</td></tr>
+          <tr><td>가장 가까운 ATM</td><td>휴대폰 → 벅미 → ATM 찾기</td></tr>
+          <tr><td>시동 켠 채 내리기</td><td><span class="key">△/Y</span> 두 번</td></tr>
+          <tr><td>뒷좌석에 타기</td><td><span class="key">△/Y</span> 길게</td></tr>
+          <tr><td>제한 속도로 달리기</td><td><span class="key">R2/RT</span> 절반만 (PS5는 적응형 트리거 걸림까지)</td></tr>
+          <tr><td>깜빡이 켜기</td><td><span class="key">←</span> / <span class="key">→</span> 짧게 — 마주 오는 차가 비켜 줍니다</td></tr>
+          <tr><td>경적</td><td>왼쪽 스틱 누르기</td></tr>
+          <tr><td>뒤집힌 차·보트 세우기</td><td>내려서 몇 초 밀기, <span class="key">□/X</span>로 힘 더 주기</td></tr>
+          <tr><td>1인칭 조준</td><td>조준(<span class="key">L2</span>) 중 <span class="key">R3</span> — 조준경 달린 총만</td></tr>
+          <tr><td>무기 빠른 교체</td><td><span class="key">△/Y</span></td></tr>
+        </table>
+        <p class="tip">차 훔치기 미니게임(슬림 짐·키 복제·직결)은 스틱을 움직여 <b>분홍색 지점</b>을 찾으면 훨씬 빨리 끝납니다.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">🗺️</span><span class="t">지도와 무기 소지 규칙</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li>지도에서 <b>진한 파랑 건물은 들어갈 수 있고</b>, 연한 파랑은 배경입니다.</li>
+          <li>지도 안개는 다닌 곳만 걷힙니다. <b>비행기·헬기</b>로 날면 가장 빨리 걷히고, 치트 ‘날씨 변경’ 해금 조건이기도 합니다.</li>
+          <li>문 닫는 가게가 있으니 강도 전엔 시간을 확인. 지도에 가게 <b>보안 등급·예상 금액</b>이 나옵니다. 보안 낮음은 혼자, 중간 이상은 둘이.</li>
+          <li>몸에 지닐 수 있는 건 <b>권총 2 + 장총 2</b>. 나머지는 트렁크나 사물함으로.</li>
+          <li>적에게서 주운 총은 <b>‘미소유’</b> — 탄약이 떨어지면 끝이고, 죽거나 잡히면 잃습니다. 아끼는 건 트렁크에.</li>
+          <li><b>금색 아이콘</b>이 붙은 특수 무기는 영구 소유입니다.</li>
+          <li>산 총은 제이슨·루시아가 <b>같이 쓰지만</b>, 부착물은 사람마다 따로 답니다.</li>
+          <li>전투가 끝나면 쓰러진 적을 꼭 뒤지세요. 현금·탄약·무기가 나옵니다.</li>
         </ul>
       </div>
     </details>
@@ -534,10 +666,56 @@ footer b{color:var(--muted);font-weight:600}
         </table>
         <ul class="k">
           <li><b>가족 저축은 인출 불가</b> — 그게 안전한 이유입니다. 첫 목표 $5,000을 채우면 챕터 2에서 이자 <b>$2,000</b>(총 $7,000).</li>
-          <li>사망·체포 시 <b>소지 현금과 미소유 무기</b>를 잃습니다. 위험한 미션 전엔 ATM 입금.</li>
+          <li>사망·체포 시 <b>소지 현금과 미소유 무기</b>를 잃습니다. 들고 있던 장물 가방도 같이 사라지니, 털고 나면 바로 장물아비에게.</li>
+          <li>입금은 <b>ATM에서만</b> 됩니다(휴대폰 입금 없음). 위험한 미션 전엔 ATM에 들르세요.</li>
+          <li>지갑에는 캐릭터당 <b>$20,000까지만</b> 들고 다닐 수 있습니다. 넘으면 입금부터.</li>
           <li>$1,000 넘는 물건은 벅미 잔액에서 결제됩니다.</li>
           <li>최종 엔딩 하나는 <b>가족 저축 $2,000,000</b>이 조건입니다 — 마지막 챕터 전에 채워 두세요.</li>
         </ul>
+      </div>
+    </details>
+
+    <h2 class="sec">챕터 2 이후 — 큰돈 루트</h2>
+    <details class="card" open>
+      <summary class="card-head"><span class="ico">📊</span><span class="t">챕터별로 열리는 수입</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <table class="tbl">
+          <tr><th>방법</th><th>열리는 때</th><th>한 번에</th></tr>
+          <tr><td>도난 차 판매<span class="fn">모제스</span></td><td>2장 ‘모제스’</td><td class="amt">$1,000+</td></tr>
+          <tr><td>도난 차 판매<span class="fn">페이앤스프레이</span></td><td>3장</td><td class="amt">≈$4,000+</td></tr>
+          <tr><td>보석상·전당포 털기<span class="fn">Smash 'n' Grab · 35곳</span></td><td>3장 야스마니 보석 의뢰</td><td class="amt">$1만~2.5만</td></tr>
+          <tr><td>작은 은행<span class="fn">14곳</span></td><td>3장 ‘신용 조회’</td><td class="amt">$5천~4.5만</td></tr>
+          <tr><td>랜디 위시리스트<span class="fn">슈퍼카 18대</span></td><td>3장</td><td class="amt">$3만+</td></tr>
+          <tr><td>은행 대형 금고<span class="fn">8곳</span></td><td>4장 끝 선택 미션</td><td class="amt">$6.5만~20.5만</td></tr>
+        </table>
+        <p class="tip">금액은 공략 사이트들이 실측한 범위입니다. 공식 표는 없고, 패치로 달라질 수 있습니다. 편의점 강도는 많아야 몇천 달러라 시간 대비 효율이 낮습니다.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">🏦</span><span class="t">은행 털기 — 염료팩 재머부터</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <ul class="k">
+          <li>은행 돈에는 <b>염료팩</b>이 섞여 있습니다. 터지면 돈 가치가 뚝 떨어지니, 챕터 3 <b>‘신용 조회’</b>(Credit Check) 시작하자마자 카림 책상의 <b>염료팩 재머</b>를 챙기세요. 이 미션이 작은 은행 14곳과 대부업체 7곳을 엽니다.</li>
+          <li>작은 은행은 <b>창구 서랍과 금고 둘 다</b> 털어야 지도에 ‘완료’로 찍힙니다.</li>
+          <li>대형 금고 8곳은 챕터 4 끝의 야스마니 선택 미션 <span class="fn" style="display:inline">That's Where the Money Is…</span> 이후. <b>보안 수송차 직원이 금고를 열 때만</b> 들어갈 수 있습니다 — 폭파·비밀번호로는 안 열립니다.</li>
+          <li>금고 작업은 별 4개가 붙습니다. 빠른 오토바이를 미리 세워 두고, 따돌린 뒤 차를 바꾸세요. 첫 목표는 금액이 큰 <b>롬뱅크</b> 두 곳.</li>
+          <li>뒷문은 야스마니 쪽 일로 얻는 <b>스냅 건</b>으로 열면 경보가 안 울립니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="card-head"><span class="ico">🤝</span><span class="t">장물아비 — 누구에게 팔까</span><span class="chev"></span></summary>
+      <div class="card-body">
+        <table class="tbl">
+          <tr><th>장물아비</th><th>어디·언제</th><th>강점</th></tr>
+          <tr><td><b>브라이언 · 도니</b></td><td>챕터 1 한정</td><td>표시 지폐는 헐값</td></tr>
+          <tr><td><b>덩크</b><span class="fn">Dunk</span></td><td>포트 겔혼</td><td>표시 지폐는 헐값</td></tr>
+          <tr><td><b>타이론</b><span class="fn">Tyrone</span></td><td>라 펄</td><td><b>마약</b>을 가장 잘 쳐줌</td></tr>
+          <tr><td><b>야스마니</b><span class="fn">Yasmani</span></td><td>리틀 쿠바 · 챕터 3~</td><td><b>보석·표시 지폐</b>를 가장 잘 쳐줌</td></tr>
+        </table>
+        <p class="tip">둘이서 털 때는 한 사람이 엄호하고 다른 사람이 가방을 장물아비에게 나르게 할 수 있습니다. 엔딩 후 100% 목록에 장물 판매 누적액(마약 $10만 · 보석 $10만 · 표시 지폐 $25만 · 차량 $20만)이 들어가니 미리 쌓아 두면 편합니다.</p>
       </div>
     </details>
 
@@ -547,9 +725,23 @@ footer b{color:var(--muted);font-weight:600}
       <div class="card-body">
         <ul class="k">
           <li><b>가나도에 돈 쓰지 마세요.</b> 챕터 1이 끝나면 개조가 사라지고 차가 교체됩니다(일부 가이드는 이후 소유 차량으로 다시 돌아온다고도 보고). ‘살짝 긁혔을 뿐’의 수리·도색은 무료.</li>
-          <li>챕터 1에서는 훔친 차를 <b>등록할 수 없습니다</b>. 등록은 챕터 2 <b>모제스</b>부터.</li>
-          <li><b>모제스</b>: 가져간 차가 내 차가 됩니다. <b>웨인크(WAiNK)로 트래커 스캔</b> — 일반·고급 트래커 차는 거절되니, 처음부터 트래커 없는 차를 고르세요.</li>
+          <li>챕터 1에서는 훔친 차를 <b>팔 수도, 등록할 수도 없습니다</b>. 훔친 차는 저장되지 않습니다.</li>
+          <li><b>모제스</b>(포트 겔혼 왓킨스 오토 파츠): 챕터 2 ‘모제스’ 이후 <b>트래커 없는 차를 사 주고</b>, 도색 후 <b>내 차로 등록</b>도 해 줍니다. 첫 등록은 무료. 큰 차는 안 받고, 한 대 판 뒤엔 잠깐 쿨다운이 있습니다.</li>
           <li>슬림 짐(자물쇠 따기)을 받고, 이후 <b>스쿠터 브로스</b>로 차량 호출·추가 등록(트로피 On the Spot).</li>
+        </ul>
+        <p><b>트래커 색깔 = 팔 곳</b> — 훔치기 전에 <span class="key">↑</span> 길게(웨인크)로 스캔. 운전 중엔 <span class="key">↓</span>로도 확인됩니다.</p>
+        <table class="tbl">
+          <tr><th>트래커</th><th>사 주는 곳</th></tr>
+          <tr><td>없음<span class="fn">주로 오래되고 싼 차</span></td><td>모제스(챕터 2~) · 페이앤스프레이(챕터 3~) — 한 대 $1,000 안팎</td></tr>
+          <tr><td>일반 (노랑)<span class="fn">Standard</span></td><td>챕터 3 ‘웰컴 투 바이스 시티’ 이후 페이앤스프레이. 판매·등록 모두 가능, 좋은 차는 ≈$4,000+</td></tr>
+          <tr><td>고급 (빨강)<span class="fn">Advanced</span></td><td>계속 빠르게 달리지 않으면 경찰에 위치가 갑니다. 랜디 의뢰 이후에만 처리 가능</td></tr>
+        </table>
+        <ul class="k">
+          <li>페이앤스프레이는 도난 차량을 <b>하루 3대</b>까지만 받고, 모든 지점이 사는 건 아닙니다. 지도 아이콘 설명을 먼저 확인.</li>
+          <li><b>랜디의 위시리스트</b> — 챕터 3에서 열리는 슈퍼카 18대 주문. 흠집 없이 가져가면 한 대 $30,000 이상.</li>
+          <li>전자키 차는 직결이 안 됩니다. 키 복제기는 나중에 생깁니다.</li>
+          <li>주차장·차고에 세운 차는 <b>임시 보관</b>일 뿐입니다. 계속 가지려면 등록하세요. 차고는 ‘데일리 카’ 이후 휴대폰 <b>바이스 시티 부동산</b> 앱에서 삽니다.</li>
+          <li>일반 튜닝은 아무 정비소, 고급 튜닝은 지도의 <b>파란 렌치</b> 정비소. 주유소에서도 작은 흠집은 싸게 고쳐 줍니다.</li>
           <li>‘데일리 카’의 '82 카니스 크롤러는 <b>차체 손상 시 -$500</b>. 조용히, 안 부수고 배달.</li>
           <li><b>페이앤스프레이</b>: 수배 중엔 못 들어가고, 먼저 시야를 끊어야 합니다. 챕터 3부터 도난 차량도 받습니다.</li>
         </ul>
@@ -642,8 +834,25 @@ footer b{color:var(--muted);font-weight:600}
     <button class="spoiler-btn" id="spoilerBtn">스포일러 보기</button>
   </section>
 
+  <!-- ============ 100% ============ -->
+  <section id="tab-full" hidden>
+    <p class="lead">100% 목록은 <b>엔딩을 봐야</b> <span class="key">진행 상황 → 통계 → 100% 완료</span>에 나타납니다. 그 전에 한 것도 모두 쳐 주니, 스토리 하면서 미리 쌓아 두세요. 다 채우면 트로피 ‘A Long Road’.</p>
+    <div class="progress">
+      <div class="pnum"><b id="hcDone">0</b><span> / 35</span></div>
+      <div class="pbar"><i id="hcFill"></i></div>
+      <div class="ppct" id="hcPct">0%</div>
+    </div>
+    <ul class="k">
+      <li>스토리 완료가 <b>혼자 50%</b>. 나머지 34줄이 나머지 50%를 나눠 갖습니다.</li>
+      <li>대부분 <b>전부가 아니라 일부만</b> 요구합니다(예: 동물 255종 중 100종). 오른쪽 숫자만 채우면 됩니다.</li>
+      <li>마지막 미션 전 자유 플레이로 돌아오고, <b>이 목록 안에는 놓치면 끝인 항목이 없다</b>는 게 공략 사이트들의 공통 의견입니다.</li>
+    </ul>
+    <div id="hclist"></div>
+    <p class="hint">줄을 탭하면 체크됩니다 · 이 기기에만 저장</p>
+  </section>
+
   <footer>
-    <b>기준일 2026-12-06 · 한국어판 표기 기준.</b> 미션명·챕터명·용어는 나무위키 GTA VI 미션 일람 등 국내 가이드의 우리말 표기를 교차 확인해 옮겼고, 영문 원문은 검색용으로 작게 병기했습니다. 단계별 공략은 gta.guide 미션 가이드와 gta6gang 챕터별 워크스루를 바탕으로 Game8·VGC·PowerPyx·GTABase와 교차 확인해 정리했습니다. 확인되지 않은 수치나 엔딩 이름은 단정하지 않았습니다. 미션 순서는 진행에 따라 달라질 수 있고, 미션 수는 가이드에 따라 91~92개로 갈립니다. 패치로 수치·조건도 바뀔 수 있습니다.
+    <b>기준일 2026-12-07 · 한국어판 표기 기준.</b> 12-07 보완: 설정·집중력·수배 별·숨은 조작·운동 창·차량 판매(트래커별)·은행·장물아비·100% 목록을 Push Square·AlcastHQ·The Tab·GTABase·PowerPyx 정리본과 대조해 추가했고, 모제스·낚시 설명을 바로잡았습니다. 미션명·챕터명·용어는 나무위키 GTA VI 미션 일람 등 국내 가이드의 우리말 표기를 교차 확인해 옮겼고, 영문 원문은 검색용으로 작게 병기했습니다. 단계별 공략은 gta.guide 미션 가이드와 gta6gang 챕터별 워크스루를 바탕으로 Game8·VGC·PowerPyx·GTABase와 교차 확인해 정리했습니다. 확인되지 않은 수치나 엔딩 이름은 단정하지 않았습니다. 미션 순서는 진행에 따라 달라질 수 있고, 미션 수는 가이드에 따라 91~92개로 갈립니다. 패치로 수치·조건도 바뀔 수 있습니다.
     <div class="chips">
       <span class="chip">저장 15칸</span><span class="chip">좀빅스 5개</span><span class="chip">라이드미 $100</span><span class="chip">창고 7700</span><span class="chip">엔딩 8종</span>
     </div>
@@ -2110,10 +2319,94 @@ footer b{color:var(--muted);font-weight:600}
     missEl.appendChild(card);
   });
 
+  /* ---------- 100% checklist ---------- */
+  var HUNDRED = [
+    {g:"스토리 · 일거리", rows:[
+      ["hc01","스토리 완료","혼자 50%","끝까지"],
+      ["hc02","선택 과제","부가 미션·부탁 — 뜨는 대로 하기","100개"],
+      ["hc03","갱단 소탕","Gang Operations","39/39"],
+      ["hc04","은행 털이","작은 은행 14 + 금고 8","22/22"],
+      ["hc05","대부업체 털이","Payday Loan","7/7"],
+      ["hc06","보석상·전당포","Smash 'n' Grab","34/35"],
+      ["hc07","가게 강도","Stick-up","50/91"],
+      ["hc08","마약 판매액","타이론 추천","$100,000"],
+      ["hc09","보석 판매액","야스마니 추천","$100,000"],
+      ["hc10","표시 지폐 판매액","염료팩 재머 필수","$250,000"],
+      ["hc11","대형 금고","4장 끝 이후","8/8"],
+      ["hc12","차량 판매액","모제스·페이앤스프레이·랜디","$200,000"]
+    ]},
+    {g:"탐험 · 활동", rows:[
+      ["hc13","켄턴 보물 세트","난파선 다이빙","5/7"],
+      ["hc14","트레이딩 카드 세트","","15/18"],
+      ["hc15","웨인크 명소 스캔","WAiNK Locations","100곳"],
+      ["hc16","수중 발견물","","33/33"],
+      ["hc17","잡지·책·만화","","30/34"],
+      ["hc18","명상 장소","제이슨·루시아 따로 1회씩","15/18"],
+      ["hc19","코카인 플라밍고 파괴","","100/125"],
+      ["hc20","라디오 고유 플레이리스트","","2/2"],
+      ["hc21","스타일 발견","옷·외형","70/79"],
+      ["hc22","레이스 우승","","30/40"],
+      ["hc23","레이스 챌린지 금메달","","10/13"],
+      ["hc24","사격장 금메달","치트 해금에도 필요","42/42"],
+      ["hc25","비디오 게임","","4/4"],
+      ["hc26","당구 상대 이기기","","5/7"],
+      ["hc27","미니 골프장","","2/3"],
+      ["hc28","농구 골대","","90/100"],
+      ["hc29","드론 타임 트라이얼","","42/42"],
+      ["hc30","스턴트","","300/397"],
+      ["hc31","도전 과제","","70/80"],
+      ["hc32","브렛의 표적 덱","Bret's Target Decks","15/15"]
+    ]},
+    {g:"발견", rows:[
+      ["hc33","기본 차량 스캔","웨인크","200/277"],
+      ["hc34","일반 무기 발견","","50/66"],
+      ["hc35","동물 관찰","쌍안경 · ‘낚으러 가기’에서 받음","100/255"]
+    ]}
+  ];
+  var hcState = {};
+  try{ hcState = JSON.parse(localStorage.getItem("gta6.hc") || "{}"); }catch(e){ hcState = {}; }
+  var hcEl = document.getElementById("hclist");
+  var tickSvg = '<svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.4 4.6-5"/></svg>';
+  function hcRefresh(){
+    var n = 0; Object.keys(hcState).forEach(function(k){ if(hcState[k]) n++; });
+    document.getElementById("hcDone").textContent = n;
+    var p = Math.round(n/35*100);
+    document.getElementById("hcFill").style.width = p + "%";
+    document.getElementById("hcPct").textContent = p + "%";
+  }
+  HUNDRED.forEach(function(grp){
+    var box = document.createElement("div");
+    box.className = "hc-group";
+    var html = '<h3>'+grp.g+'<span>'+grp.rows.length+'줄</span></h3>';
+    grp.rows.forEach(function(r){
+      html += '<div class="hc-row'+(hcState[r[0]]?' done':'')+'" data-id="'+r[0]+'" role="checkbox" tabindex="0" aria-checked="'+(hcState[r[0]]?'true':'false')+'">'
+            + '<span class="tick">'+tickSvg+'</span>'
+            + '<div class="hn">'+r[1]+(r[2]?'<small>'+r[2]+'</small>':'')+'</div>'
+            + '<div class="hq">'+r[3]+'</div></div>';
+    });
+    box.innerHTML = html;
+    hcEl.appendChild(box);
+  });
+  function hcToggle(row){
+    var id = row.dataset.id;
+    hcState[id] = !hcState[id];
+    row.classList.toggle("done", hcState[id]);
+    row.setAttribute("aria-checked", hcState[id] ? "true":"false");
+    try{ localStorage.setItem("gta6.hc", JSON.stringify(hcState)); }catch(e){}
+    hcRefresh();
+  }
+  hcEl.addEventListener("click", function(e){ var row = e.target.closest(".hc-row"); if(row) hcToggle(row); });
+  hcEl.addEventListener("keydown", function(e){
+    var row = e.target.closest(".hc-row");
+    if(row && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); hcToggle(row); }
+  });
+  hcRefresh();
+
   /* ---------- tabs ---------- */
   var tabs = document.querySelectorAll(".tab");
   var panes = {quest:document.getElementById("tab-quest"), tips:document.getElementById("tab-tips"),
-               money:document.getElementById("tab-money"), profile:document.getElementById("tab-profile")};
+               money:document.getElementById("tab-money"), profile:document.getElementById("tab-profile"),
+               full:document.getElementById("tab-full")};
 
   function showTab(name){
     tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.tab === name ? "true":"false"); });

@@ -45,6 +45,13 @@ a.game:focus-visible{outline:3px solid var(--link);outline-offset:3px}
 .extras{position:absolute;right:26px;top:50%;transform:translateY(4px);display:flex;gap:6px}
 .extra{font:inherit;font-size:15px;font-weight:700;color:var(--link);text-decoration:none;background:var(--bg);border:0;border-radius:999px;padding:4px 12px;white-space:nowrap;cursor:pointer}
 .extra:hover{text-decoration:underline}
+.has-subs>.game,.has-subs>.gw>.game{border-radius:22px 22px 0 0}
+.subs{background:var(--tile);border-radius:0 0 22px 22px;margin-top:-2px;padding:2px 26px 20px 140px;display:flex;flex-direction:column;gap:8px}
+.subs .sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line,#d2d2d7);padding-top:10px}
+.subs .sub-name{font-size:15px;font-weight:700;margin-right:auto}
+.subs .sub-link{font-size:14px;font-weight:700;color:var(--link);text-decoration:none;background:var(--bg);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.subs .sub-link:hover{text-decoration:underline}
+@media (max-width:560px){.subs{padding:2px 20px 18px}.subs .sub-name{width:100%}}
 @media (max-width:560px){.game{flex-wrap:wrap;gap:14px;padding:20px}.thumb{width:68px;height:68px;font-size:34px;border-radius:16px}.go{width:100%}.game.has-extra .go{transform:none}.extras{top:auto;bottom:18px;right:20px;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .qrm{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
@@ -79,6 +86,8 @@ a.game:focus-visible{outline:3px solid var(--link);outline-offset:3px}
 
    href : 같은 폴더의 파일이면 "파일이름.html", 다른 사이트면 https:// 주소
    자료 : (있을 때만) 플레이 아래에 붙는 링크. 예) 자료: { 이름: "공략집", href: "파일.pdf" }
+   하위 : (있을 때만) 카드 아래에 붙는 하위 목록. 줄마다 이름과 링크 여러 개.
+          예) 하위: [ { 이름: "빈칸 시험 · 중1", 링크: [ { 이름: "시험지", href: "파일.pdf" } ] } ]
    큐알 : true 로 두면 플레이 아래에 [QR 코드] 버튼이 생겨 학생들이 휴대폰으로 찍고 들어올 수 있어요.
    (다른 사이트 주소는 새 탭에서 열립니다. href를 비우면 "준비 중")
    ================================================================ */
@@ -98,7 +107,11 @@ const 게임 = [
     태그: ["1~3학년", "어휘력 · 한자어", "혼자 하는 5단계 퀴즈"],
     설명: "중1부터 마스터까지 1,000개(레벨별 200개) 어휘 중 무작위 100문제를 뜻·예문·유사 개념으로 맞히는 5단계 퀴즈. 틀린 단어는 뜻과 예문으로 다시 익히고, 정답률에 따라 칭호를 받아요.",
     href: "word-quiz.html",
-    큐알: true },
+    큐알: true,
+    하위: [
+      { 이름: "📝 빈칸 시험 · 중1", 링크: [ { 이름: "시험지 PDF", href: "vocab-test/g1-test.pdf" }, { 이름: "정답지 PDF", href: "vocab-test/g1-answer.pdf" } ] },
+      { 이름: "📝 빈칸 시험 · 중2", 링크: [ { 이름: "시험지 PDF", href: "vocab-test/g2-test.pdf" }, { 이름: "정답지 PDF", href: "vocab-test/g2-answer.pdf" } ] },
+      { 이름: "📝 빈칸 시험 · 중3", 링크: [ { 이름: "시험지 PDF", href: "vocab-test/g3-test.pdf" }, { 이름: "정답지 PDF", href: "vocab-test/g3-answer.pdf" } ] } ] },
   { 이름: "우리말 속담 마스터", 그림: "📜", 색: "#FFF3CD",
     태그: ["전 학년", "속담 100 · 상황·빈칸", "4지선다 · 주관식"],
     설명: "속담 100개를 뜻·상황·빈칸 4지선다로 풀고, 도전 모드는 500자 글을 읽고 어울리는 속담을 직접 써요. 학번으로 들어가 기록이 남아요.",
@@ -127,7 +140,11 @@ document.getElementById("games").innerHTML = 게임.map(g => {
   const card = g.href
     ? `<a class="game${extras.length ? " has-extra" : ""}" href="${esc(g.href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${inner}</a>`
     : `<div class="game off">${inner}</div>`;
-  return extras.length ? `<div class="gw">${card}<span class="extras">${extras.join("")}</span></div>` : card;
+  const block = extras.length ? `<div class="gw">${card}<span class="extras">${extras.join("")}</span></div>` : card;
+  if (!g.하위 || !g.하위.length) return block;
+  const subs = g.하위.map(s => `<div class="sub"><span class="sub-name">${esc(s.이름)}</span>${(s.링크 || []).map(l =>
+    `<a class="sub-link" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.이름)} ↗</a>`).join("")}</div>`).join("");
+  return `<div class="has-subs">${block}<div class="subs">${subs}</div></div>`;
 }).join("");
 
 /* QR 코드 크게 보기 */

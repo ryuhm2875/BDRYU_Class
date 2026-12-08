@@ -811,3 +811,4 @@ body:not(.board){background:transparent}
 .qrbox .qrc{font-size:20px;color:var(--gray);font-weight:700}.qrbox .qrc b{color:#fff;font-size:34px;letter-spacing:6px;margin-left:8px}
 .qrbox p{font-size:17px;color:#d6dbea;margin:8px 0 10px;line-height:1.55}.qrbox p b{color:var(--y)}
 .qrbox .qrg{font-size:15px;color:#ff9aa3;margin-bottom:12px}
+.qrbox .qrc{margin-bottom:16px}

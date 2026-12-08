@@ -5,14 +5,14 @@
    - 전자칠판: 테이블 여러 개를 한꺼번에 / 모둠 태블릿: 테이블 하나
    - [선생님] 판: 멈춤 · 깜짝 문제 · 난이도 · 학생 관리 · 별 순위 · 소리
    ────────────────────────────────────────────────────────────── */
-import { Net, P, newCode } from "./net.js?v=202612080936";
-import { STALE_MS } from "./firebase-config.js?v=202612080936";
-import * as E from "./engine.js?v=202612080936";
-import { COLOR_INFO } from "./cards.js?v=202612080936";
-import { shuffle } from "./rng.js?v=202612080936";
-import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, chartHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsOn, fsToggle, ic } from "./ui.js?v=202612080936";
-import { initBank, pickQuestion, openManager, LV_NAME } from "./qbank.js?v=202612080936";
-import { Sound, fxOf } from "./sound.js?v=202612080936";
+import { Net, P, newCode } from "./net.js?v=202612080937";
+import { STALE_MS } from "./firebase-config.js?v=202612080937";
+import * as E from "./engine.js?v=202612080937";
+import { COLOR_INFO } from "./cards.js?v=202612080937";
+import { shuffle } from "./rng.js?v=202612080937";
+import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, chartHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsOn, fsToggle, ic } from "./ui.js?v=202612080937";
+import { initBank, pickQuestion, openManager, LV_NAME } from "./qbank.js?v=202612080937";
+import { Sound, fxOf } from "./sound.js?v=202612080937";
 
 const LS = "ryuno-host-v1";
 const LEVELS = {
@@ -406,12 +406,9 @@ function renderQR() {
   if (!qrOpen || H.phase === "lobby") { if (el) el.remove(); qrOpen = false; return; }
   if (el && el.isConnected && el.parentElement === $stage) return;        // 이미 떠 있음
   el = document.createElement("div"); el.id = "qrov"; el.className = "qrov";
-  const gone = Object.entries(seats).filter(([, s]) => s && !s.on).map(([u]) => nm(u));
-  el.innerHTML = `<div class="qrbox"><div class="qrt">📱 다시 들어오기</div>
+  el.innerHTML = `<div class="qrbox"><div class="qrt">QR코드</div>
     <div class="qr big">${typeof qrSVG === "function" ? qrSVG(ctx.joinURL(code)) : ""}</div>
     <div class="qrc">방 번호 <b>${code}</b></div>
-    <p>튕긴 친구는 <b>쓰던 기기</b>로 이 QR을 다시 찍으세요.<br>원래 자리와 손에 든 카드 그대로 돌아와요.</p>
-    ${gone.length ? `<div class="qrg">지금 나간 학생: ${gone.slice(0, 10).map(esc).join(", ")}${gone.length > 10 ? " …" : ""}</div>` : ""}
     <button class="pill y" data-qx="1">닫기</button></div>`;
   el.onclick = e => { if (e.target === el || e.target.closest("[data-qx]")) { qrOpen = false; el.remove(); } };
   $stage.appendChild(el);

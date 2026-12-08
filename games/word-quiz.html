@@ -25,8 +25,9 @@ body{font-family:'Pretendard',-apple-system,sans-serif;background:var(--bg);colo
 .sel-label{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px}
 .sel-grid{display:grid;gap:8px;margin-bottom:20px}
 .sel-grid.col3{grid-template-columns:1fr 1fr 1fr}
-.sel-grid.col5{grid-template-columns:repeat(5,1fr)}
-.sel-grid.col4{grid-template-columns:1fr 1fr 1fr 1fr}
+.sel-grid.col5{grid-template-columns:repeat(5,1fr);margin-bottom:14px}
+.quiz-note{font-size:12px;color:var(--text3);text-align:center;line-height:1.5;margin-bottom:20px}
+.quiz-note b{color:var(--text2);font-weight:700}
 .sel-btn{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 6px;text-align:center;cursor:pointer;transition:all .15s;background:var(--surface)}
 .sel-btn:hover{border-color:var(--primary);background:var(--primary-light)}
 .sel-btn.active{border-color:var(--primary);background:var(--primary-light)}
@@ -162,13 +163,7 @@ body{font-family:'Pretendard',-apple-system,sans-serif;background:var(--bg);colo
       <div class="sel-btn lv4" data-grade="4" onclick="selectGrade(this,4)"><div class="s-main">고등</div><div class="s-sub">200단어</div></div>
       <div class="sel-btn lv5" data-grade="5" onclick="selectGrade(this,5)"><div class="s-main">마스터</div><div class="s-sub">200단어</div></div>
     </div>
-    <div class="sel-label">문제 수</div>
-    <div class="sel-grid col4">
-      <div class="sel-btn" data-count="20" onclick="selectCount(this,20)"><div class="s-main">20</div><div class="s-sub">빠르게</div></div>
-      <div class="sel-btn" data-count="50" onclick="selectCount(this,50)"><div class="s-main">50</div><div class="s-sub">50문제</div></div>
-      <div class="sel-btn" data-count="100" onclick="selectCount(this,100)"><div class="s-main">100</div><div class="s-sub">절반</div></div>
-      <div class="sel-btn active" data-count="0" onclick="selectCount(this,0)"><div class="s-main">전체</div><div class="s-sub" id="count-all-sub">200문제</div></div>
-    </div>
+    <div class="quiz-note">레벨을 고르면 <b>200단어 중 무작위 100문제</b>가 출제됩니다</div>
     <button class="btn-primary" id="start-btn" onclick="startQuiz()" disabled>퀴즈 시작하기 →</button>
   </div>
   <div class="card" id="scoreboard-card" style="display:none">
@@ -182,7 +177,7 @@ body{font-family:'Pretendard',-apple-system,sans-serif;background:var(--bg);colo
   <div class="quiz-header">
     <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
     <div class="quiz-meta">
-      <span id="quiz-progress">1 / 200</span>
+      <span id="quiz-progress">1 / 100</span>
       <span class="quiz-score-badge" id="quiz-score-badge">0점</span>
     </div>
     <div class="live-level-wrap">
@@ -1299,7 +1294,8 @@ const WORD_INDEX={};
 Object.values(WORD_POOLS).forEach(p=>p.forEach(w=>{if(!WORD_INDEX[w.word])WORD_INDEX[w.word]=w;}));
 
 // STATE
-let playerName='',selectedGrade=1,selectedCount=0;
+let playerName='',selectedGrade=1;
+const QUIZ_SIZE=100; // 레벨별 200단어 중 무작위 100문제 고정
 let questions=[],currentIdx=0,score=0,correctCount=0;
 let wrongWords=[],results=[],answered=false;
 const LABELS=['①','②','③','④'];
@@ -1325,19 +1321,6 @@ function selectGrade(el,grade){
   document.querySelectorAll('[data-grade]').forEach(b=>b.classList.remove('active'));
   el.classList.add('active');
   selectedGrade=grade;
-  const pool=WORD_POOLS[grade];
-  document.getElementById('count-all-sub').textContent=pool.length+'문제';
-  document.querySelectorAll('[data-count]').forEach(b=>{
-    const c=parseInt(b.dataset.count);
-    if(c>0&&c>pool.length){b.style.opacity='.4';b.style.pointerEvents='none';}
-    else{b.style.opacity='1';b.style.pointerEvents='auto';}
-  });
-}
-
-function selectCount(el,count){
-  document.querySelectorAll('[data-count]').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
-  selectedCount=count;
 }
 
 // ── START QUIZ ──
@@ -1349,8 +1332,7 @@ function startQuiz(){
 
   const pool=WORD_POOLS[selectedGrade];
   const shuffled=[...pool].sort(()=>Math.random()-.5);
-  const count=selectedCount===0?pool.length:Math.min(selectedCount,pool.length);
-  const picked=shuffled.slice(0,count);
+  const picked=shuffled.slice(0,Math.min(QUIZ_SIZE,pool.length));
 
   // 고등·마스터는 유형 다양화
   const isHard=selectedGrade>=4;

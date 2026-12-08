@@ -5,10 +5,10 @@
    ?local=1           → 인터넷 없이 한 브라우저 탭끼리 시험
    ?tab=1             → 탭마다 다른 사람으로 접속 (PC 한 대로 시험할 때)
    ────────────────────────────────────────────────────────────── */
-import { Net, P, CODE_RE } from "./net.js?v=202612011703";
-import { Board } from "./board.js?v=202612011703";
-import { Player } from "./player.js?v=202612011703";
-import { esc, rulesHTML, ic } from "./ui.js?v=202612011703";
+import { Net, P, CODE_RE } from "./net.js?v=202612080933";
+import { Board } from "./board.js?v=202612080933";
+import { Player } from "./player.js?v=202612080933";
+import { esc, rulesHTML, ic } from "./ui.js?v=202612080933";
 
 const QS = new URLSearchParams(location.search);
 const $app = document.getElementById("app");
@@ -61,13 +61,20 @@ function Home() {
       <button class="pill ghost" id="rl">${ic("book")} 규칙 보기</button></div>
     <div class="grid2 homegrid">
       <div class="box host"><h2 style="margin-top:0">칠판 · 모둠 태블릿</h2>
-        <p class="muted" style="margin-bottom:18px">방 번호와 QR을 띄우고 게임판을 보여 줍니다. 이 기기가 심판을 맡아요.</p>
+        <p class="muted" style="margin-bottom:12px">방 번호와 QR을 띄우고 게임판을 보여 줍니다. 이 기기가 심판을 맡아요.</p>
+        <ul class="hostlist"><li>들어온 인원에 맞춰 테이블을 자동으로 나눠요</li><li>선생님 판에서 별 순위를 보고, 끝나면 최종 순위를 띄워요</li></ul>
         <button class="pill y big" id="mk">방 만들기</button></div>
       <div class="box join"><h2 style="margin-top:0">참가 (학생)</h2>
         <label class="otp"><input id="jc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="방 번호 6자리">
           <span class="slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></label>
         <button class="pill y big" id="jb">들어가기</button>
         <div id="jm"></div></div>
+    </div>
+    <div class="feats">
+      <div class="ft"><span>🔗</span><b>소리로 잇기</b><i>색 · 조음 위치 · 소리 세기</i></div>
+      <div class="ft"><span>⚔</span><b>공격 쌓기</b><i>+2 · +4로 받아쳐서 넘기기</i></div>
+      <div class="ft hot"><span>💥</span><b>24장 파산</b><i>카드가 24장이 되면 그 판은 구경</i></div>
+      <div class="ft"><span>⭐</span><b>별 모으기</b><i>승리 3 · 방어 1 · 깜짝 문제 1</i></div>
     </div></div>`;
   watchConn();
   // 방 번호 6칸: 입력값을 칸에 나눠 보여 줌

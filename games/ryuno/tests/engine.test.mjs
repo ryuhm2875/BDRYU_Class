@@ -233,6 +233,38 @@ const Q4 = () => ({ id: "q", q: "?", opts: ["a", "b", "c", "d"], a: 1, ex: "" })
   ok(!E.addPlayer(T2, "G", 0), "6명이면 더 못 들어옴");
 }
 
+/* ---------- 3-5. 파산 (24장) ---------- */
+{
+  const many = (c, cnt, skip = 0) => DECK.filter(x => x.k === "n" && x.c === c).slice(skip, skip + cnt).map(x => x.i);
+  const B22 = [...many("yel", 18), ...many("grn", 4)];
+  /* +2 맞고 24장 → 파산, 카드는 더미로, 다음은 C */
+  const T = rig(["A", "B", "C"], { A: [pick("d2", "red", null), ...many("blue", 2)], B: B22, C: many("grn", 3, 4) }, pick("n", "red", "ㄱ"));
+  const deck0 = T.draw.length;
+  ok(E.act(T, "A", { t: "play", card: T.hands.A[0] }, 0).ok, "+2 냄");
+  ok(T.out.includes("B") && !T.players.includes("B") && T.hands.B.length === 0, "B 파산 → 구경");
+  ok(T.draw.length === deck0 - 2 + 24 && E.curPid(T) === "C", "24장은 더미로, C 차례");
+  ok(T.ev.some(e => e.t === "bust" && e.pid === "B" && e.n === 24), "파산 사건");
+  ok(!E.act(T, "B", { t: "catch" }, 0).ok, "구경꾼은 행동 못 함");
+  ok(E.ranking(T).at(-1) === "B", "파산은 순위 맨 뒤");
+  ok(E.publicView(T).out.includes("B"), "공개 정보에 파산");
+  /* 2명이면 남은 사람이 승리 */
+  const T2 = rig(["A", "B"], { A: [pick("d2", "red", null), ...many("blue", 2)], B: B22 }, pick("n", "red", "ㄱ"));
+  E.act(T2, "A", { t: "play", card: T2.hands.A[0] }, 0);
+  ok(T2.phase === "end" && T2.winner === "A" && T2.ev.some(e => e.t === "win" && e.last), "혼자 남은 A 승리");
+  /* 내 차례에 뽑다가 24장 → 차례가 다음 사람에게 (반시계 방향도) */
+  const B23 = [...many("yel", 18), ...many("grn", 5)];
+  for (const dir of [1, -1]) {
+    const T3 = rig(["A", "B", "C", "D"], { A: many("blue", 3), B: B23, C: many("blue", 3, 3), D: many("blue", 3, 6) }, pick("n", "red", "ㄱ"), { turn: 1, dir });
+    ok(E.act(T3, "B", { t: "draw", seq: 1 }, 0).ok && T3.out.includes("B"), "뽑다가 파산 " + dir);
+    ok(E.curPid(T3) === (dir > 0 ? "C" : "A") && T3.drawn == null, "다음 사람 차례 " + dir);
+  }
+  /* 선생님 +1 로도 파산 */
+  const T4 = rig(["A", "B", "C"], { A: many("blue", 3), B: B23, C: many("blue", 3, 3) }, pick("n", "red", "ㄱ"));
+  E.forceGive(T4, "B", 1, 0);
+  ok(T4.out.includes("B") && E.curPid(T4) === "A", "+1 선물로 파산, 차례는 그대로 A");
+  ok(E.removePlayer(T4, "B", 0) && !T4.out.includes("B"), "구경꾼 내보내기");
+}
+
 /* ---------- 4. 무작위 자동 대전 ---------- */
 function check(T) {
   const all = [...T.draw, ...T.disc, ...Object.values(T.hands).flat()];
@@ -241,7 +273,7 @@ function check(T) {
   assert.ok(COLORS.includes(T.color), "색");
 }
 const QP = () => ({ id: "q", q: "?", opts: ["a", "b", "c", "d"], a: 2, ex: "" });
-let games = 0, turnsMax = 0, events = {};
+let games = 0, turnsMax = 0, events = {}, bustGames = 0, busts = 0;
 for (let g = 0; g < 3000; g++) {
   const rint = seeded(g + 1); E.useRng(rint);
   const np = 2 + (g % 5);
@@ -283,7 +315,8 @@ for (let g = 0; g < 3000; g++) {
   }
   assert.equal(T.phase, "end", `판 ${g} 끝나지 않음`);
   assert.ok(T.winner == null || T.players.includes(T.winner));
-  if (T.winner && !T.ev.some(e => e.left)) assert.equal(T.hands[T.winner].length, 0, "우승자 0장");
+  if (T.out && T.out.length) { bustGames++; busts += T.out.length; }
+  if (T.winner && !T.ev.some(e => e.left || e.last)) assert.equal(T.hands[T.winner].length, 0, "우승자 0장");
   games++; turnsMax = Math.max(turnsMax, steps);
 }
 E.useRng(null);
@@ -305,5 +338,6 @@ ok(Math.abs(meanChi - (K - 1)) < 6, "섞기 평균 카이제곱 " + meanChi.toFi
 
 console.log(`✅ ${pass}개 확인 통과`);
 console.log(`   자동 대전 3000판 (2~6명) · 가장 긴 판 ${turnsMax}번 움직임`);
+console.log(`   파산이 나온 판 ${bustGames} / 3000 · 파산 ${busts}번`);
 console.log(`   나온 사건 수:`, JSON.stringify(events));
 console.log(`   섞기 ${RUNS.toLocaleString()}번: 카드별 카이제곱 평균 ${meanChi.toFixed(1)} (이론값 ${K - 1}) · 한 칸 최대 차이 ${(worst * 100).toFixed(1)}%`);

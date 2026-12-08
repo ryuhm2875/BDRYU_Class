@@ -18,9 +18,11 @@
      다음 사람이 움직이기 전에 남이 먼저 [잡았다] → 2장
    · 음운 변동 콤보(비음화·유음화) → 다음 사람 1장
    · 차례마다 20초. 지나면 자동으로 1장 뽑고 넘어감
+   · 파산: 손패가 24장 이상이 되면 카드를 모두 더미에 돌려놓고 그 판은 구경(참관)
+     한 명만 남으면 그 사람이 승리
    ────────────────────────────────────────────────────────────── */
-import { DECK, CONS, COLORS, findCombo } from "./cards.js?v=202612011703";
-import { shuffle, cryptoInt } from "./rng.js?v=202612011703";
+import { DECK, CONS, COLORS, findCombo } from "./cards.js?v=202612080933";
+import { shuffle, cryptoInt } from "./rng.js?v=202612080933";
 
 export const RULES = {
   hand: 7,
@@ -31,7 +33,8 @@ export const RULES = {
   w4: 4,
   w4Defended: 2,
   minPlayers: 2,
-  maxPlayers: 6
+  maxPlayers: 6,
+  bust: 24
 };
 
 let RINT = cryptoInt;
@@ -94,7 +97,7 @@ export function newTable(id, pids, now) {
     id, players: pids.slice(), hands, draw, disc: [top],
     color: DECK[top].c, dir: 1, turn: RINT(pids.length),
     phase: "play", seq: 0, deadline: 0, drawn: null,
-    uno: null, ready: {}, quiz: null, attack: null, winner: null, evn: 0, ev: []
+    uno: null, ready: {}, quiz: null, attack: null, winner: null, evn: 0, ev: [], out: []
   };
   startTurn(T, now);
   return T;
@@ -130,7 +133,43 @@ function give(T, pid, n) {
     T.hands[pid].push(T.draw.pop()); got++;
   }
   if (T.hands[pid].length > 1) delete T.ready[pid];
+  if (T.hands[pid].length >= RULES.bust && T.players.includes(pid)) {      // 파산은 행동이 끝난 뒤 한꺼번에 처리
+    T.bustQ = T.bustQ || [];
+    if (!T.bustQ.includes(pid)) T.bustQ.push(pid);
+  }
   return got;
+}
+
+/* ---------- 파산 처리 ----------
+   손패를 더미에 섞어 넣고, 판에서 빠져 구경꾼(out)이 됨. 차례였다면 다음 사람에게.
+   남은 사람이 한 명이면 그 사람이 승리 */
+function settleBust(T, now) {
+  const q = T.bustQ; T.bustQ = null;
+  if (!q || T.phase === "end") return;
+  T.out = T.out || [];
+  for (const pid of q) {
+    const at = T.players.indexOf(pid);
+    if (at < 0) continue;
+    const n = T.hands[pid].length, wasTurn = at === T.turn;
+    T.draw = shuffle(T.draw.concat(T.hands[pid]), RINT);
+    T.hands[pid] = [];
+    delete T.ready[pid];
+    if (T.uno && T.uno.pid === pid) T.uno = null;
+    if (T.quiz && T.quiz.target === pid) { T.quiz = null; T.phase = "play"; }
+    if (wasTurn) { T.attack = null; T.drawn = null; }
+    T.players.splice(at, 1); T.out.push(pid);
+    emit(T, { t: "bust", pid, n });
+    if (T.players.length < 2) {
+      T.phase = "end"; T.winner = T.players[0] || null; T.uno = null; T.attack = null; T.seq++;
+      emit(T, { t: "win", pid: T.winner, last: true });
+      return;
+    }
+    const L = T.players.length;
+    if (at < T.turn) T.turn--;
+    else if (wasTurn && T.dir < 0) T.turn--;              // 반시계면 다음 사람은 한 칸 앞
+    T.turn = ((T.turn % L) + L) % L;
+    if (wasTurn) startTurn(T, now); else T.seq++;
+  }
 }
 /* 다른 사람이 움직이면 류노 빈틈은 닫힘 */
 function closeUno(T, byPid) { if (T.uno && T.uno.pid !== byPid) T.uno = null; }
@@ -146,6 +185,11 @@ export function playable(T, pid) {
    돌려주는 값: { ok:true } 또는 { ok:false, err }
    ================================================================ */
 export function act(T, pid, a, now, quizPick) {
+  const r = act0(T, pid, a, now, quizPick);
+  if (r.ok) settleBust(T, now);
+  return r;
+}
+function act0(T, pid, a, now, quizPick) {
   if (T.phase === "end") return no("끝난 판");
   if (!T.players.includes(pid)) return no("이 판 사람이 아님");
   switch (a.t) {
@@ -352,6 +396,11 @@ function resolveQuiz(T, ok, choice, now) {
 
 /* ---------- 시간 흐름: 심판이 0.25초마다 부름. 바뀐 게 있으면 true ---------- */
 export function tick(T, now, quizPick) {
+  const ch = tick0(T, now, quizPick);
+  if (ch) settleBust(T, now);
+  return ch;
+}
+function tick0(T, now, quizPick) {
   if (T.phase === "quiz" && T.quiz && now > T.quiz.deadline) {
     resolveQuiz(T, false, null, now);
     return true;
@@ -377,12 +426,13 @@ export function tick(T, now, quizPick) {
 }
 
 /* 선생님이 카드를 더 줄 때 */
-export function forceGive(T, pid, n) {
+export function forceGive(T, pid, n, now = Date.now()) {
   if (T.phase === "end" || !T.hands[pid]) return 0;
   if (T.uno && T.uno.pid === pid) T.uno = null;
   const got = give(T, pid, n);
   T.seq++;
   emit(T, { t: "gift", pid, got });
+  settleBust(T, now);
   return got;
 }
 
@@ -407,6 +457,7 @@ export function addPlayer(T, pid, now) {
 
 /* 사람이 판에서 빠질 때 (선생님이 내보내기 등). 그 사람 카드는 더미 밑으로 */
 export function removePlayer(T, pid, now) {
+  if (T.out && T.out.includes(pid)) { T.out = T.out.filter(u => u !== pid); delete T.hands[pid]; T.seq++; return true; }
   const at = T.players.indexOf(pid);
   if (at < 0 || T.phase === "end") return false;
   const wasTurn = at === T.turn;
@@ -446,8 +497,10 @@ export function tableCount(n, size) {
 
 /* 남은 카드 수 순위 (우승자 먼저) */
 export function ranking(T) {
-  return T.players.slice().sort((a, b) => (a === T.winner ? -1 : b === T.winner ? 1 : T.hands[a].length - T.hands[b].length));
+  const live = T.players.slice().sort((a, b) => (a === T.winner ? -1 : b === T.winner ? 1 : T.hands[a].length - T.hands[b].length));
+  return live.concat((T.out || []).slice().reverse());          // 파산한 사람은 맨 뒤 (늦게 파산할수록 앞)
 }
+export const isOut = (T, pid) => !!(T.out && T.out.includes(pid));
 
 /* 칠판·학생 모두가 보는 공개 정보 (손패 내용은 빠짐) */
 export function publicView(T) {
@@ -461,6 +514,6 @@ export function publicView(T) {
     uno: T.uno, ready: Object.keys(T.ready),
     quiz: T.quiz ? { target: T.quiz.target, by: T.quiz.by, n: T.quiz.n || RULES.w4, q: T.quiz.q, opts: T.quiz.opts, dl: T.quiz.deadline } : null,
     atk: T.attack ? { n: T.attack.n, w4: T.attack.w4, by: T.attack.by } : null,
-    winner: T.winner, ev: T.ev.slice(-6)
+    winner: T.winner, ev: T.ev.slice(-6), out: T.out || [], bust: RULES.bust
   };
 }

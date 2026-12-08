@@ -3,11 +3,11 @@
    - 공개 정보(pub)와 내 손패(hands/나)만 구독합니다.
    - 하는 일은 모두 신호함(inbox)에 '요청'으로 보내고, 판정은 칠판이 합니다.
    ────────────────────────────────────────────────────────────── */
-import { Net, P } from "./net.js?v=202612011703";
-import { DECK, CONS, COLORS, COLOR_INFO, describe } from "./cards.js?v=202612011703";
-import { matchReason, canPlay, sameFace, RULES } from "./engine.js?v=202612011703";
-import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, rulesHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsToggle, lastLine, ic } from "./ui.js?v=202612011703";
-import { Sound, fxOf } from "./sound.js?v=202612011703";
+import { Net, P } from "./net.js?v=202612080933";
+import { DECK, CONS, COLORS, COLOR_INFO, describe } from "./cards.js?v=202612080933";
+import { matchReason, canPlay, sameFace, RULES } from "./engine.js?v=202612080933";
+import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, rulesHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsToggle, lastLine, ic } from "./ui.js?v=202612080933";
+import { Sound, fxOf } from "./sound.js?v=202612080933";
 
 const ORDER = Object.keys(CONS);
 const sortKey = i => {
@@ -81,6 +81,7 @@ export function Player(code, name, ctx) {
     if (!g("status")) return;                         // 방에서 나간 뒤
     const V = T();
     g("tbl").textContent = V ? `${hand.tid}번 테이블` : "";
+    if (pub && pub.phase === "final") return drawFinal();
     if (!pub || pub.phase === "lobby" || !V) {
       const msg = !pub || pub.phase === "lobby" ? "선생님이 게임을 시작하면 카드가 나와요."
         : "잠깐 기다려요. 테이블 판이 끝나면 다음 판에 들어가요.";
@@ -102,8 +103,8 @@ export function Player(code, name, ctx) {
     let fx = null;
     for (const e of V.ev || []) if (e.n > lastN) {
       const t = evText(e, nm); if (t) toast(t);
-      const f = fxOf(e); if (f && lastN && (e.pid === me || e.by === me || ["uno", "catch", "combo", "win", "skip", "rev"].includes(e.t))) fx = f;
-      if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive && (e.pid === me || (e.t === "swap" && e.target === me)) && ["d2", "w4", "catch", "skip", "swap"].includes(e.t)) navigator.vibrate(120);
+      const f = fxOf(e); if (f && lastN && (e.pid === me || e.by === me || ["uno", "catch", "combo", "win", "skip", "rev", "bust"].includes(e.t))) fx = f;
+      if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive && (e.pid === me || (e.t === "swap" && e.target === me)) && ["d2", "w4", "catch", "skip", "swap", "bust"].includes(e.t)) navigator.vibrate(e.t === "bust" ? [200, 80, 200] : 120);
     }
     lastN = Math.max(lastN, ...(V.ev || []).map(e => e.n), 0);
     const turnNow = V.turn === me && V.phase === "play" ? V.seq : null;
@@ -113,7 +114,8 @@ export function Player(code, name, ctx) {
     if (draw.star !== (pub.stars || {})[me]) { draw.star = (pub.stars || {})[me]; g("star").textContent = draw.star ? `⭐${draw.star}` : ""; }
 
     const deal = V.deal, dl = !!(deal && Net.now() < deal.at + deal.ms);   // 칠판이 카드를 나눠 주는 중
-    const mine = !dl && V.turn === me && V.phase === "play";
+    const out = !!hand.out || (V.out || []).includes(me);                  // 파산해서 구경 중
+    const mine = !out && !dl && V.turn === me && V.phase === "play";
     const cards = (hand.cards || []).slice().sort((a, b) => sortKey(a) - sortKey(b));
     const can = new Set(mine ? cards.filter(i => (hand.drawn == null || i === hand.drawn) && canPlay(i, V.top, V.color, V.atk)) : []);
     if (sel != null && !cards.includes(sel)) sel = null;
@@ -123,7 +125,8 @@ export function Player(code, name, ctx) {
 
     /* 상태 띠 */
     const st = g("status");
-    if (V.phase === "end") { st.className = "status " + (V.winner === me ? "win" : "end"); st.innerHTML = V.winner === me ? "🏆 내가 이겼어요!" : `${esc(nm(V.winner))} 승리! 다음 판을 기다려요.`; }
+    if (out && V.phase !== "end") { st.className = "status bust"; st.innerHTML = `💥 파산! 이번 판은 구경해요 <span class="muted">${esc(nm(V.turn))} 차례</span>`; }
+    else if (V.phase === "end") { st.className = "status " + (V.winner === me ? "win" : "end"); st.innerHTML = V.winner === me ? "🏆 내가 이겼어요!" : `${esc(nm(V.winner))} 승리! 다음 판을 기다려요.`; }
     else if (V.quiz && V.quiz.target === me) { st.className = "status quiz"; st.innerHTML = `방어 문제! <b data-dl="${V.quiz.dl}"></b>`; }
     else if (V.quiz) { st.className = "status"; st.innerHTML = `${ic("shield")} ${esc(nm(V.quiz.target))} 방어 문제 푸는 중… <b data-dl="${V.quiz.dl}"></b>`; }
     else if (dl) { st.className = "status wait"; st.innerHTML = Net.now() < deal.at ? `🔀 새 테이블 발표 중… <span class="muted">${hand.tid}번 테이블</span>` : "카드를 받는 중…"; }
@@ -132,12 +135,12 @@ export function Player(code, name, ctx) {
     else { st.className = "status"; st.innerHTML = `${esc(nm(V.turn))} 차례 <b data-dl="${V.dl}"></b>`; }
 
     /* 다른 사람들 (도는 순서대로, 내 다음 사람부터) */
-    const at = V.p.indexOf(me), order = V.p.map((_, k) => V.p[(at + V.dir * (k + 1) + V.p.length * 7) % V.p.length]).filter(p => p !== me);
+    const at = V.p.indexOf(me), order = (at < 0 ? V.p.slice() : V.p.map((_, k) => V.p[(at + V.dir * (k + 1) + V.p.length * 7) % V.p.length])).filter(p => p !== me);
     g("opps").innerHTML = order.map(p => {
       const tag = V.uno && V.uno.pid === p ? (V.uno.safe ? `<i class="tag uno">류노!</i>` : `<i class="tag warn">1장!</i>`)
         : V.atk && V.turn === p ? `<i class="tag warn">⚔+${V.atk.n}</i>` : V.quiz && V.quiz.target === p ? `<i class="tag q">${ic("shield")}</i>` : "";
       return `<div class="opp ${V.turn === p ? "now" : ""} ${seats[p] && seats[p].on ? "" : "gone"}"><span>${esc(nm(p))}</span><b>${dl ? dealCount(V.p.indexOf(p), V.p.length, Net.now() - deal.at) : V.n[p]}</b>${tag}</div>`;
-    }).join("");
+    }).join("") + (V.out || []).filter(p => p !== me).map(p => `<div class="opp bust"><span>${esc(nm(p))}</span><b>💥</b></div>`).join("");
     g("lastl").textContent = dl ? "" : lastLine(V.ev, nm);
 
     g("deck").innerHTML = `${backHTML()}<b>${V.deck}</b>`;
@@ -158,10 +161,11 @@ export function Player(code, name, ctx) {
     const n = cards.length;
     const unoOpen = V.uno && V.uno.pid === me && !V.uno.safe;
     if (unoOpen) btns.push(`<button class="pill uno hot" data-a="uno">류노!</button>`);
-    if (V.uno && !V.uno.safe && V.uno.pid !== me && V.phase !== "end") btns.push(`<button class="pill r hot" data-a="catch">잡았다! ${esc(nm(V.uno.pid))}</button>`);
+    if (!out && V.uno && !V.uno.safe && V.uno.pid !== me && V.phase !== "end") btns.push(`<button class="pill r hot" data-a="catch">잡았다! ${esc(nm(V.uno.pid))}</button>`);
     g("acts").innerHTML = btns.join("");
 
-    g("desc").innerHTML = sel != null
+    const risk = !out && !dl && cards.length >= RULES.bust - 6;
+    g("desc").innerHTML = risk && sel == null ? `<b class="bad">💥 파산까지 ${RULES.bust - cards.length}장!</b> ${mine ? "카드를 내서 줄여요." : ""}` : out ? "다음 판에 다시 들어가요. 친구들 판을 구경해 보세요." : sel != null
       ? (twins.size ? `<b class="y">같은 카드가 ${twins.size}장 더 있어요.</b> 눌러서 함께 낼 수 있어요.` : esc(describe(DECK[sel])))
       : (mine ? (V.atk ? (can.size ? "공격 카드로 받아치거나, 그냥 받으세요." : "받아칠 카드가 없어요.") : can.size ? "낼 수 있는 카드가 위로 올라와 있어요." : "낼 카드가 없어요. 한 장 뽑으세요.") : "");
 
@@ -202,6 +206,30 @@ export function Player(code, name, ctx) {
     } else if (m.dataset.kind === "rules") { /* 규칙 창은 그대로 */ }
     else if (m.dataset.kind !== "color" || !mine) { m.className = "modal"; m.dataset.q = ""; m.dataset.kind = ""; }
     timers();
+  }
+
+  /* ---------- 게임 마무리: 내 최종 순위 ---------- */
+  function drawFinal() {
+    const S = pub.stars || {};
+    const list = Object.keys(seats).map(u => [u, S[u] || 0]).sort((a, b) => b[1] - a[1]);
+    const mineN = S[me] || 0, rank = 1 + list.filter(([, n]) => n > mineN).length;
+    const top = list.filter(([, n]) => n > 0).slice(0, 3);
+    g("tbl").textContent = "";
+    g("status").className = "status final";
+    g("status").innerHTML = `🏁 게임 끝! 나는 <em class="rk">${rank}등</em> ⭐${mineN}`;
+    g("opps").innerHTML = top.map(([u, n], i) => `<div class="opp ${u === me ? "now" : ""}"><span>${["🥇", "🥈", "🥉"][i]} ${esc(nm(u))}</span><b>⭐${n}</b></div>`).join("");
+    ["desc", "lastl"].forEach(k => g(k).innerHTML = "");
+    g("acts").innerHTML = ""; g("top").innerHTML = ""; g("deck").innerHTML = ""; g("cname").textContent = ""; g("dir").textContent = "";
+    g("hand").innerHTML = "";
+    g("desc").textContent = "칠판에서 최종 순위를 확인하세요!";
+    if (rank <= 3 && mineN > 0 && draw.finalFx !== pub.round) {
+      draw.finalFx = pub.round;
+      const w = document.createElement("div"); w.className = "winfx";
+      w.innerHTML = `${confettiHTML(70, 0, rank * 13)}<div class="wbox"><span>${["🥇", "🥈", "🥉"][rank - 1]}</span><b>최종 ${rank}등!</b></div>`;
+      document.body.appendChild(w);
+      setTimeout(() => w.classList.add("out"), 4200); setTimeout(() => w.remove(), 5000);
+      Sound.fx("win");
+    }
   }
 
   /* ---------- 멈춤 · 깜짝 문제 (판 밖에 있어도 보임) ---------- */

@@ -5,14 +5,14 @@
    - 전자칠판: 테이블 여러 개를 한꺼번에 / 모둠 태블릿: 테이블 하나
    - [선생님] 판: 멈춤 · 깜짝 문제 · 난이도 · 학생 관리 · 별 순위 · 소리
    ────────────────────────────────────────────────────────────── */
-import { Net, P, newCode } from "./net.js?v=202612011703";
-import { STALE_MS } from "./firebase-config.js?v=202612011703";
-import * as E from "./engine.js?v=202612011703";
-import { COLOR_INFO } from "./cards.js?v=202612011703";
-import { shuffle } from "./rng.js?v=202612011703";
-import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, chartHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsOn, fsToggle, ic } from "./ui.js?v=202612011703";
-import { initBank, pickQuestion, openManager, LV_NAME } from "./qbank.js?v=202612011703";
-import { Sound, fxOf } from "./sound.js?v=202612011703";
+import { Net, P, newCode } from "./net.js?v=202612080933";
+import { STALE_MS } from "./firebase-config.js?v=202612080933";
+import * as E from "./engine.js?v=202612080933";
+import { COLOR_INFO } from "./cards.js?v=202612080933";
+import { shuffle } from "./rng.js?v=202612080933";
+import { esc, cardHTML, backHTML, colorName, evText, toaster, secLeft, chartHTML, DEAL, dealLeave, dealCount, confettiHTML, fsOK, fsOn, fsToggle, ic } from "./ui.js?v=202612080933";
+import { initBank, pickQuestion, openManager, LV_NAME } from "./qbank.js?v=202612080933";
+import { Sound, fxOf } from "./sound.js?v=202612080933";
 
 const LS = "ryuno-host-v1";
 const LEVELS = {
@@ -20,7 +20,7 @@ const LEVELS = {
   normal: { name: "보통",   desc: "1~3단계 · 소리의 세기, 단모음, 이중 모음까지", lv: [1, 2, 3] },
   hard:   { name: "어려움", desc: "3~5단계 · 음운 변동까지", lv: [3, 4, 5] }
 };
-const POP_MS = 15000, POP_SHOW_MS = 7000, STAR = { win: 3, defend: 1, pop: 1 };
+const POP_MS = 15000, POP_SHOW_MS = 7000, STAR = { win: 3, defend: 1, pop: 1, bust: -1 };
 const ls = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -94,6 +94,11 @@ function publish() {
       const key = JSON.stringify(h);
       if (lastHands[p] !== key) { upd[p] = h; lastHands[p] = key; }
     }
+    for (const T of Object.values(H.tables)) for (const p of T.out || []) {      // 파산해서 구경하는 학생
+      inGame.add(p);
+      const h = { tid: T.id, rk: rkOf(T), cards: [], drawn: null, out: true }, key = JSON.stringify(h);
+      if (lastHands[p] !== key) { upd[p] = h; lastHands[p] = key; }
+    }
     for (const p of Object.keys(lastHands)) if (!inGame.has(p)) { upd[p] = null; delete lastHands[p]; }
     if (Object.keys(upd).length) Net.update(P.hands(code), upd).catch(() => {});
   }, 30);
@@ -118,7 +123,7 @@ function listenInbox() {
     if (changed) afterChange();
   });
 }
-const tableOf = pid => Object.values(H.tables).find(T => T.players.includes(pid)) || null;
+const tableOf = pid => Object.values(H.tables).find(T => T.players.includes(pid) || (T.out && T.out.includes(pid))) || null;
 function handle(u, m) {
   if (!m || typeof m.t !== "string") return false;
   if (m.t === "pop") {
@@ -138,6 +143,7 @@ function afterChange() {
     for (const e of T.ev) if (e.n > seen) {
       if (e.t === "win" && !e.left && e.pid) star(e.pid, STAR.win);
       if (e.t === "quizres" && e.ok) star(e.pid, STAR.defend);
+      if (e.t === "bust") star(e.pid, STAR.bust);
     }
     H.awarded[key] = T.evn;
     /* 테이블이 끝나면: 기록 남기고 우승 장면 (선생님이 [결과 보기]·[다음 판]을 누를 때까지) */
@@ -148,7 +154,7 @@ function afterChange() {
     }
   }
   const V = viewTable();
-  Sound.setScene(H.phase === "lobby" ? "lobby" : V && V.phase === "end" ? "win" : "play");
+  Sound.setScene(H.phase === "lobby" ? "lobby" : H.phase === "final" || (V && V.phase === "end") ? "win" : "play");
   publish(); render();
 }
 /* 지금 크게 보고 있는 테이블 (테이블이 하나면 늘 그 테이블) */
@@ -158,7 +164,7 @@ function viewTable() {
   if (ts.length === 1) return ts[0];
   return H.view !== "grid" && H.tables[H.view] ? H.tables[H.view] : null;
 }
-const star = (pid, n) => { H.stars[pid] = (H.stars[pid] || 0) + n; };
+const star = (pid, n) => { H.stars[pid] = Math.max(0, (H.stars[pid] || 0) + n); };   // 0개 아래로는 안 내려감
 
 /* 0.25초마다: 시간 초과 · 깜짝 문제 마감 · 남은 시간 표시 */
 let lastTickSec = 0;
@@ -268,7 +274,7 @@ function moveTo(pid, to) {
   if (dst && dst.phase !== "end" && dst.players.length >= E.RULES.maxPlayers) return alert("그 테이블은 6명이 꽉 찼어요.");
   if (from) {
     if (from.phase !== "end") E.removePlayer(from, pid, now);
-    else { from.players = from.players.filter(u => u !== pid); delete from.hands[pid]; }
+    else { from.players = from.players.filter(u => u !== pid); from.out = (from.out || []).filter(u => u !== pid); delete from.hands[pid]; }
   }
   if (dst && dst.phase !== "end") E.addPlayer(dst, pid, now);
   afterChange();
@@ -298,6 +304,22 @@ function tidyRoom() {
   gone.forEach(u => { Net.remove(P.seat(code, u)).catch(() => {}); delete seats[u]; });
   H.stars = {}; H.history = []; H.awarded = {}; H.round = 0; H.pop = null;
   toLobby();
+}
+/* 별 순위: 같은 별 수면 같은 등수 (1, 1, 3 …). 방에 이름이 남아 있는 학생만 */
+function starRank(withZero = false) {
+  const list = Object.keys(seats).map(u => [u, H.stars[u] || 0]).filter(([, n]) => withZero || n > 0)
+    .sort((a, b) => b[1] - a[1] || nm(a[0]).localeCompare(nm(b[0]), "ko"));
+  let rank = 0, prev = null;
+  return list.map(([u, n], i) => { if (n !== prev) { rank = i + 1; prev = n; } return { u, n, rank }; });
+}
+/* 게임 마무리: 진행 중인 판을 모두 끝내고 최종 별 순위를 칠판에 */
+function finishGame() {
+  if (!Object.keys(seats).length) return alert("아직 들어온 학생이 없어요.");
+  if (!confirm("게임을 마무리하고 최종 별 순위를 띄울까요?\n\n진행 중인 판은 모두 끝나요. 별은 그대로 남아요.")) return;
+  H.phase = "final"; H.tables = {}; H.paused = null; H.pop = null; H.tour = false; H.view = "grid"; H.finalAt = Date.now();
+  closePanel();
+  if (fsOK() && !fsOn()) fsToggle(true);
+  afterChange();
 }
 function toLobby() { H.phase = "lobby"; H.tables = {}; H.paused = null; H.tour = false; H.view = "grid"; afterChange(); }
 function togglePause(id) {
@@ -339,7 +361,7 @@ function kick(pid) {
   if (!confirm(`${s.name} 학생을 내보낼까요? (다시 들어오면 새로 참가합니다)`)) return;
   const T = tableOf(pid);
   if (T && T.phase !== "end") E.removePlayer(T, pid, Net.now());
-  else if (T) { T.players = T.players.filter(u => u !== pid); delete T.hands[pid]; }
+  else if (T) { T.players = T.players.filter(u => u !== pid); T.out = (T.out || []).filter(u => u !== pid); delete T.hands[pid]; }
   Net.remove(P.seat(code, pid)).catch(() => {});
   delete seats[pid];
   afterChange();
@@ -351,7 +373,7 @@ function rename(pid) {
 }
 function gift(pid) {
   const T = tableOf(pid); if (!T || T.phase === "end") return;
-  E.forceGive(T, pid, 1); afterChange();
+  E.forceGive(T, pid, 1, Net.now()); afterChange();
 }
 async function closeRoom() {
   if (!confirm("방을 닫을까요? 들어온 학생들은 모두 나가게 됩니다.")) return;
@@ -365,6 +387,7 @@ const nm = p => (seats[p] && seats[p].name) || "?";
 function render() {
   if (!$stage) return;
   if (H.phase === "lobby") renderLobby();
+  else if (H.phase === "final") renderFinal();
   else {
     const ts = Object.values(H.tables), V = viewTable();
     if (!ts.length) renderLobby();
@@ -406,6 +429,7 @@ function wire() {
     if (k === "tidy") return tidyRoom();
     if (k === "results") { const V = viewTable(); if (V) V.celebrate = false; save(); return afterChange(); }
     if (k === "lobby") return toLobby();
+    if (k === "finish") return finishGame();
     if (k === "qm") return openManager(document.body, () => {});
   });
 }
@@ -428,7 +452,8 @@ function renderLobby() {
       <div class="opt"><span>한 테이블 인원</span><div class="seg">${[3, 4, 5, 6].map(n => `<button data-size="${n}" class="${H.cfg.size === n ? "on" : ""}">${n}명</button>`).join("")}</div></div>
       <div class="opt"><span>방어 문제</span><div class="seg">${Object.entries(LEVELS).map(([k2, v]) => `<button data-lv="${k2}" class="${H.cfg.level === k2 ? "on" : ""}">${v.name}</button>`).join("")}</div>
         <button class="pill sm" data-b="qm">문제 관리</button></div>
-      <div class="muted small">${LEVELS[H.cfg.level].desc}</div>
+      <div class="lb-sub"><span class="muted small">${LEVELS[H.cfg.level].desc}</span>
+        <span class="lb-rules"><span>⚔ 공격 쌓기</span><span class="hot">💥 ${E.RULES.bust}장 파산</span><span>⭐ 파산 -1</span></span></div>
       <div class="lb-chart">${chartHTML()}</div>
       <div class="go">${k ? `<span class="muted">→ 테이블 ${k}개 (${split}명)</span>` : `<span class="muted">두 명 이상 들어오면 시작할 수 있어요.</span>`}
         <button class="pill y xl" data-b="start" ${k ? "" : "disabled"}>게임 시작</button></div>
@@ -451,6 +476,7 @@ function renderOne(T) {
       <div class="seats" id="seats"></div>
       <div class="quizbox" id="quiz"></div>
       <div class="dealfx" id="dealfx"></div>
+      <div class="bustfx" id="bustfx"></div>
       <div class="toastwrap" id="toast"></div>${zoomBar(T)}`;
     toast = toaster(document.getElementById("toast"));
     lastEv[T.id] = T.evn;                                  // 다른 화면에서 넘어왔으면 지난 알림은 건너뜀
@@ -464,7 +490,8 @@ function renderOne(T) {
   g("dir").innerHTML = V.dir > 0 ? "↻" : "↺";
   g("deck").innerHTML = `${backHTML()}<b>${V.deck}</b>`;
   const now = Net.now(), dl = dealing(T), N = V.p.length;
-  g("seats").innerHTML = V.p.map((p, s) => seatHTML(T, V, p, dl ? dealCount(s, N, now - T.dealAt) : null)).join("");
+  g("seats").innerHTML = V.p.map((p, s) => seatHTML(T, V, p, dl ? dealCount(s, N, now - T.dealAt) : null)).join("")
+    + (V.out || []).map(p => `<div class="seat bust"><div class="sn">${esc(nm(p))}</div><div class="sc"><b>💥</b>파산</div><div class="tags"><i class="tag off">구경 중</i>${H.stars[p] ? `<i class="tag st">⭐${H.stars[p]}</i>` : ""}</div></div>`).join("");
 
   /* 바닥 카드: 낸 사람 자리에서 날아오게. 나눠 주는 동안은 뒷면, 끝나면 뒤집힘 */
   const disc = g("disc"), topKey = dl ? "deal" : String(V.top) + ":" + T.disc.length;
@@ -488,13 +515,23 @@ function renderOne(T) {
   disc.style.setProperty("--glow", dl ? "transparent" : COLOR_INFO[V.color].hex);   // 나눠 주는 동안은 색을 숨김
   dealFly(g, V, T, dl, now);                             // 바닥 카드를 놓은 뒤에 재야 더미 위치가 맞음
   if (dl) g("cname").innerHTML = `<span class="muted">카드를 나눠 주는 중…</span>`;
-  else g("cname").innerHTML = `<span class="sw" style="background:${COLOR_INFO[V.color].hex}"></span>${colorName(V.color)}${V.atk ? ` <span class="atkb">⚔ +${V.atk.n} 쌓임</span>` : ""}`;
+  else g("cname").innerHTML = `<span class="sw" style="background:${COLOR_INFO[V.color].hex}"></span>${colorName(V.color)}${V.atk ? ` <span class="atkb ${V.atk.n >= 8 ? "big" : ""}">⚔ +${V.atk.n} 쌓임</span>` : ""}`;
   g("quiz").innerHTML = V.quiz ? `<div class="qhd">${esc(nm(V.quiz.target))} 방어 문제 · ${V.quiz.n || 4}장 <b data-dl="${V.quiz.dl}" data-tot="${E.RULES.quizMs}">${secLeft(V.quiz.dl, Net.now())}</b></div>
       <div class="qq">${esc(V.quiz.q)}</div><ol>${V.quiz.opts.map(o => `<li>${esc(o)}</li>`).join("")}</ol>` : "";
   g("quiz").classList.toggle("on", !!V.quiz);
   let best = null;
-  newEvents(T, e => { toast(evText(e, nm)); const f = fxOf(e); if (f && (!best || f !== "card")) best = f; });
+  newEvents(T, e => {
+    if (e.t === "bust") bustFx(g("bustfx"), nm(e.pid), e.n); else toast(evText(e, nm));
+    const f = fxOf(e); if (f && (!best || f !== "card")) best = f;
+  });
   if (best) Sound.fx(best);
+}
+/* 파산 연출: 가운데에 크게 '💥 파산!' */
+function bustFx(el, who, n) {
+  if (!el) return;
+  el.innerHTML = `<div class="bbox"><span>💥</span><b>파산!</b><i>${esc(who)} · ${n}장</i><small>이번 판은 구경해요 · ⭐-1</small></div>`;
+  el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  clearTimeout(bustFx.t); bustFx.t = setTimeout(() => el.classList.remove("on"), 2600);
 }
 function seatHTML(T, V, p, dealt = null) {
   const s = seats[p] || {}, me = dealt == null && V.turn === p, n = dealt ?? V.n[p];
@@ -505,10 +542,13 @@ function seatHTML(T, V, p, dealt = null) {
   if (V.winner === p) tags.push(`<i class="tag win">승리</i>`);
   if (H.stars[p]) tags.push(`<i class="tag st">⭐${H.stars[p]}</i>`);
   if (!s.on) tags.push(`<i class="tag off">나감</i>`);
+  const B = E.RULES.bust, risk = dealt == null && n >= B - 8;           // 파산 8장 전부터 경고
+  if (risk) tags.push(`<i class="tag warn">💥까지 ${B - n}</i>`);
   const fan = Array.from({ length: Math.min(n, 12) }, () => `<i></i>`).join("");
   const bar = me && V.phase === "play" ? `<div class="bar" data-dl="${V.dl}" data-tot="${V.drawn ? E.RULES.afterDrawMs : E.RULES.turnMs}"><i></i></div>` : "";
-  return `<div class="seat ${me ? "now" : ""} ${s.on ? "" : "gone"}"><div class="sn">${esc(nm(p))}</div>
-    <div class="sc"><span class="fan">${fan}</span><b>${n}</b>장</div><div class="tags">${tags.join("")}</div>${bar}</div>`;
+  const meter = dealt == null ? `<div class="bm ${risk ? "risk" : ""}"><i style="width:${Math.min(100, n / B * 100).toFixed(1)}%"></i></div>` : "";
+  return `<div class="seat ${me ? "now" : ""} ${s.on ? "" : "gone"} ${risk ? "risk" : ""}"><div class="sn">${esc(nm(p))}</div>
+    <div class="sc"><span class="fan">${fan}</span><b>${n}</b>장</div>${meter}<div class="tags">${tags.join("")}</div>${bar}</div>`;
 }
 function newEvents(T, fn) {
   const seen = lastEv[T.id] || 0;
@@ -549,7 +589,7 @@ function renderWin(T) {
     <div class="wglow"></div>
     <div class="wcard" style="--glow:${COLOR_INFO[T.color].hex}">${cardHTML(last)}</div>
     <div class="wtitle"><span class="wtro">🏆</span><b>${esc(nm(T.winner))}</b> 승리!</div>
-    <div class="wsub">${T.ev.some(e => e.t === "win" && e.left) ? "혼자 남았어요" : "카드를 모두 냈어요!"}</div>
+    <div class="wsub">${T.ev.some(e => e.t === "win" && e.last) ? "다른 친구들이 모두 파산했어요!" : T.ev.some(e => e.t === "win" && e.left) ? "혼자 남았어요" : "카드를 모두 냈어요!"}</div>
     ${confettiHTML(140, 0, (T.rnd || 1) * 7 + +T.id)}
     <div class="ego"><button class="pill y xl" data-b="next">다음 판</button><button class="pill" data-b="results">결과 보기</button></div>${zoomBar(T)}`;
   wire();
@@ -595,7 +635,7 @@ function panelHTML(T, onFx) {
     const x = evText(e, nm);
     if (x) { line = x.big ? `${x.big} ${x.small || ""}` : x.small; flash[T.id] = Date.now(); }
     /* 눈여겨볼 일은 칸 테두리로 알림: 류노·잡았다·공격·맞바꿈·우승 */
-    const k = e.t === "win" ? "win" : ["uno", "catch"].includes(e.t) ? "uno" : ["atk", "w4", "swap"].includes(e.t) ? "hot" : null;
+    const k = e.t === "win" ? "win" : ["uno", "catch"].includes(e.t) ? "uno" : ["atk", "w4", "swap", "bust"].includes(e.t) ? "hot" : null;
     if (k) alertK[T.id] = { k, at: Date.now() };
     const f = fxOf(e); if (f) onFx(f);
   });
@@ -616,7 +656,7 @@ function panelHTML(T, onFx) {
       <ul>${V.p.map(p => {
         const tag = V.uno && V.uno.pid === p ? (V.uno.safe ? "류노!" : "1장!") : V.quiz && V.quiz.target === p ? "방어 중" : V.atk && V.turn === p ? `+${V.atk.n}!` : "";
         return `<li class="${!dl && V.turn === p ? "now" : ""} ${seats[p] && seats[p].on ? "" : "gone"}"><span>${esc(nm(p))}</span><i>${tag}</i><b>${dl ? dealCount(V.p.indexOf(p), V.p.length, t) : V.n[p]}</b></li>`;
-      }).join("")}</ul></div>
+      }).join("")}${(V.out || []).map(p => `<li class="bust"><span>${esc(nm(p))}</span><i>파산</i><b>💥</b></li>`).join("")}</ul></div>
     <div class="pline">${esc(dl ? "카드를 나눠 주는 중…" : flash[T.id + "l"] || colorName(V.color))}</div></div>`;
 }
 /* ---------- 결과 ---------- */
@@ -627,11 +667,36 @@ function renderEnd(T) {
   $stage.innerHTML = `${head(`<span class="bround">${multi ? `<b class="tno">${T.id}번 테이블</b> · ` : ""}${T.rnd || 1}판 결과</span>`)}
     <h1 class="etitle">🏆 ${esc(nm(T.winner))} 승리!</h1>
     <div class="results g1 ${top.length ? "withstars" : ""}"><div class="res-t">
-      <ol>${E.ranking(T).map((p, i) => `<li class="${i === 0 ? "w" : ""}"><span>${i === 0 ? "🏆" : i + 1}</span>${esc(nm(p))}<b>${T.hands[p] ? T.hands[p].length : 0}장</b></li>`).join("")}</ol></div>${!multi && T.disc && T.disc.length ? `<div class="ecard">${cardHTML(T.disc[T.disc.length - 1])}<small>마지막으로 낸 카드</small></div>` : ""}</div>
+      <ol>${E.ranking(T).map((p, i) => `<li class="${i === 0 ? "w" : ""} ${E.isOut(T, p) ? "bust" : ""}"><span>${i === 0 ? "🏆" : i + 1}</span>${esc(nm(p))}<b>${E.isOut(T, p) ? "💥 파산" : `${T.hands[p] ? T.hands[p].length : 0}장`}</b></li>`).join("")}</ol></div>${!multi && T.disc && T.disc.length ? `<div class="ecard">${cardHTML(T.disc[T.disc.length - 1])}<small>마지막으로 낸 카드</small></div>` : ""}</div>
     ${top.length ? `<div class="stars"><b>⭐ 별 순위</b>${top.map(([u, n], i) => `<span>${i + 1}. ${esc(nm(u))} <i>${n}</i></span>`).join("")}</div>` : ""}
     <div class="ego"><button class="pill y xl" data-b="next">다음 판</button>${multi ? "" : `<button class="pill" data-b="tidy">${ic("tidy")} 방 정리</button><button class="pill" data-b="lobby">대기실로</button>`}</div>${zoomBar(T)}`;
   wire();
 }
+/* ---------- 최종 별 순위 (게임 마무리) ----------
+   3등 → 2등 → 1등 차례로 시상대에 올라오고, 나머지는 아래 표로 */
+function renderFinal() {
+  const key = "final" + (H.finalAt || 0);
+  const R = starRank(true);
+  if ($stage.dataset.k === key) return;                    // 이미 그림: 연출을 처음부터 다시 하지 않음
+  $stage.dataset.k = key; delete $stage.dataset.tid;
+  $stage.className = "stage final";
+  const W = R.filter(r => r.n > 0).slice(0, 3);            // 시상대는 별이 있는 학생만
+  const pod = [W[1], W[0], W[2]];                          // 시상대 순서: 2 · 1 · 3
+  const step = [1, 0, 2], delay = { 2: 300, 1: 1300, 0: 2500 }; // 3등 → 2등 → 1등
+  const rest = R.slice(W.length);
+  $stage.innerHTML = `${head(`<span class="bround">🏁 게임 끝</span>`)}
+    <div class="ftitle">⭐ 최종 별 순위</div>${W.length ? "" : `<div class="fnone">아직 별을 받은 학생이 없어요</div>`}
+    <div class="podium">${pod.map((r, i) => r ? `<div class="pd p${r.rank > 3 ? 3 : r.rank}" style="animation-delay:${delay[step[i]]}ms">
+        <div class="pdn">${r.rank === 1 ? "<i>👑</i>" : ""}${esc(nm(r.u))}</div><div class="pds">⭐ ${r.n}</div>
+        <div class="pdb"><b>${r.rank}</b></div></div>` : `<div class="pd empty"></div>`).join("")}</div>
+    ${rest.length ? `<div class="frest" style="animation-delay:3300ms">${rest.map(r => `<span><i>${r.rank}</i>${esc(nm(r.u))}<b>⭐${r.n}</b></span>`).join("")}</div>` : ""}
+    <div class="fconf" style="animation-delay:2500ms">${confettiHTML(160, 0, 77)}</div>
+    <div class="ego fgo"><button class="pill" data-b="lobby">대기실로</button><button class="pill" data-b="tidy">${ic("tidy")} 방 정리 (별 지우기)</button></div>${bbar()}`;
+  wire();
+  [300, 1300].forEach(ms => setTimeout(() => Sound.fx("rise"), ms));
+  setTimeout(() => Sound.fx("win"), 2500);
+}
+
 /* ---------- 겹쳐 뜨는 것: 멈춤 · 깜짝 문제 ---------- */
 function renderOverlay() {
   let ov = document.getElementById("ov");
@@ -662,12 +727,12 @@ function renderPanel() {
   const open = $tp.querySelectorAll("details[open]");                 // 펼쳐 둔 칸은 다시 그려도 펼친 채로
   const opened = new Set([...open].map(d => d.dataset.k));
   const wait = Object.keys(seats).filter(u => !tableOf(u)).sort((a, b) => nm(a).localeCompare(nm(b), "ko"));
-  const top = Object.entries(H.stars).filter(([u]) => seats[u]).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const rankNow = starRank();
   const opts = (u, cur) => `<select data-mv="${u}" title="자리 옮기기"><option value="">${cur ? cur + "번" : "대기"}</option>${ts.filter(t => t.id !== cur).map(t => `<option value="${t.id}">→ ${t.id}번</option>`).join("")}${cur ? `<option value="-">→ 대기</option>` : ""}</select>`;
   const person = (u, T) => {
     const st = seats[u] || {};
     return `<div class="tp-p ${st.on ? "" : "gone"}"><button class="nm" data-rn="${u}" title="이름 고치기">${esc(nm(u))}</button>
-      <span class="info">${T && T.hands[u] ? `${T.hands[u].length}장` : ""}${H.stars[u] ? ` ⭐${H.stars[u]}` : ""}${st.on ? "" : " · 나감"}</span>
+      <span class="info">${T && E.isOut(T, u) ? "💥 파산" : T && T.hands[u] ? `${T.hands[u].length}장` : ""}${H.stars[u] ? ` ⭐${H.stars[u]}` : ""}${st.on ? "" : " · 나감"}</span>
       ${T && T.phase !== "end" ? `<button data-gf="${u}" title="카드 1장 주기">+1</button>` : ""}${play ? opts(u, T && T.id) : ""}<button class="r" data-kk="${u}" title="내보내기">✕</button></div>`;
   };
   const tableBox = T => {
@@ -675,7 +740,7 @@ function renderPanel() {
     return `<div class="tp-t"><div class="tp-th"><b>${T.id}번</b><span>${T.rnd || 1}판 · ${st}</span>
       ${T.phase === "end" ? `<button class="pill sm y" data-rs="${T.id}">다음 판</button>` : `<button class="pill sm" data-tp="${T.id}">${T.paused ? "▶" : "⏸"}</button>`}
       ${ts.length > 1 ? `<button class="pill sm" data-vw="${T.id}">보기</button>` : ""}</div>
-      ${T.players.map(u => person(u, T)).join("")}</div>`;
+      ${T.players.concat(T.out || []).map(u => person(u, T)).join("")}</div>`;
   };
   $tp.innerHTML = `<div class="tp-hd"><b>⚙ 선생님</b><button class="pill sm" data-t="close">닫기</button></div>
     <div class="tp-row tp-main">
@@ -686,6 +751,10 @@ function renderPanel() {
     <div class="tp-sec"><h4>⚡ 깜짝 문제 <span class="muted">모두 각자 풀고, 맞히면 ⭐+1</span></h4>
       <div class="tp-row"><div class="seg sm">${[1, 2, 3, 4, 5].map(l => `<button data-pl="${l}" class="${popLevel === l ? "on" : ""}" title="${LV_NAME[l]}">${l}</button>`).join("")}</div>
       <button class="pill y" data-t="pop" ${H.pop ? "disabled" : ""}>문제 내기</button><span class="muted small">${LV_NAME[popLevel]}</span></div></div>
+    <div class="tp-sec tp-rank"><h4>⭐ 지금 별 순위 <span class="muted">승리 3 · 방어 1 · 깜짝 문제 1 · 파산 -1</span>
+        <button class="pill sm y fin" data-t="finish">🏁 게임 마무리</button></h4>
+      ${rankNow.length ? `<div class="tp-rk">${rankNow.map(r => `<span class="${r.rank <= 3 ? "m" + r.rank : ""}"><i>${r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank}</i>${esc(nm(r.u))}<b>⭐${r.n}</b></span>`).join("")}</div>`
+        : `<div class="muted small">아직 별을 받은 학생이 없어요.</div>`}</div>
     <div class="tp-sec grow"><h4>👥 ${play ? "테이블" : "학생"} <span class="muted">이름을 누르면 고칠 수 있어요</span></h4><div class="tp-list">
       ${play ? ts.map(tableBox).join("") : ""}
       ${wait.length ? `<div class="tp-t"><div class="tp-th"><b>${play ? "대기" : "들어온 학생"}</b><span>${wait.length}명${play ? " · 판이 끝난 테이블의 다음 판에 들어가요" : ""}</span></div>${wait.map(u => person(u, null)).join("")}</div>` : ""}
@@ -697,8 +766,8 @@ function renderPanel() {
         <button class="pill sm" data-t="sfx">효과음 ${Sound.sfxOn ? "켜짐" : "꺼짐"}</button>
         <label class="pill sm">내 음악<input type="file" accept="audio/*" data-t="file" hidden></label>
         ${Sound.custom ? `<button class="pill sm" data-t="nofile">기본 음악</button>` : ""}</div></details>
-    <details class="tp-sec" data-k="rec" ${opened.has("rec") ? "open" : ""}><summary>📋 기록 <span class="muted">별 순위 · 지난 판</span></summary>
-      ${top.length ? `<div class="tp-stars">${top.map(([u, n], i) => `<span>${i + 1}. ${esc(nm(u))} <b>⭐${n}</b></span>`).join("")}</div><div class="muted small">승리 3 · 방어 성공 1 · 깜짝 문제 1</div>` : `<div class="muted small">아직 별이 없어요.</div>`}
+    <details class="tp-sec" data-k="rec" ${opened.has("rec") ? "open" : ""}><summary>📋 기록 <span class="muted">지난 판 · 방 정리</span></summary>
+      ${H.history.length ? "" : `<div class="muted small">아직 끝난 판이 없어요.</div>`}
       ${H.history.length ? `<div class="tp-hist">${H.history.slice(-8).reverse().map(h => `<div>${h.multi || h.tables ? `${h.id || ""}번 · ` : ""}${h.rnd || h.round || ""}판 🏆${esc(nm(h.winner || (h.tables && h.tables[0] && h.tables[0].winner)))}</div>`).join("")}</div>` : ""}
       <div class="tp-row"><button class="pill sm" data-t="tidy">${ic("tidy")} 방 정리</button><button class="pill sm r" data-t="close-room">방 닫기</button></div></details>
     <div class="muted small tp-foot">스페이스바: 모두 멈춤 / 다시 시작</div>`;
@@ -710,6 +779,7 @@ function renderPanel() {
     if (d.t === "again") return (H.phase === "lobby" || confirm("모든 테이블을 끝내고 새로 나눠 시작할까요?")) && startRound();
     if (d.t === "lobby") return confirm("대기실로 돌아갈까요?") && toLobby();
     if (d.t === "tidy") return tidyRoom();
+    if (d.t === "finish") return finishGame();
     if (d.pl) { popLevel = +d.pl; return renderPanel(); }
     if (d.t === "pop") return startPop(popLevel);
     if (d.tl) { H.cfg.level = d.tl; return afterChange(); }

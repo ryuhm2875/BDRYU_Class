@@ -707,3 +707,97 @@ body:not(.board){background:transparent}
 .ic{display:inline-block;width:1em;height:1em;vertical-align:-.12em;color:var(--gold);filter:drop-shadow(0 0 .2em rgba(255,200,60,.45))}
 .mbox.quiz .ic,.status .ic{color:#9fd0ff;filter:drop-shadow(0 0 .2em rgba(120,180,255,.5))}
 .pill.y .ic{color:#2a1c00;filter:none}
+
+/* ================================================================
+   파산 · 별 순위 · 게임 마무리 (2026-12)
+   ================================================================ */
+/* 파산 위험 막대: 24장까지 얼마나 찼는지 */
+.seat .bm{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:6px 0 2px;overflow:hidden}
+.seat .bm i{display:block;height:100%;background:linear-gradient(90deg,#4A8FE6,#9fd0ff);border-radius:3px;transition:width .35s}
+.seat .bm.risk i{background:linear-gradient(90deg,#F3BB28,#ED4956);animation:riskb .7s ease-in-out infinite alternate}
+@keyframes riskb{to{filter:brightness(1.5)}}
+.seat.risk:not(.now){box-shadow:0 0 0 2px rgba(237,73,86,.55),0 0 18px rgba(237,73,86,.3)}
+/* 파산한 자리 */
+.seat.bust{opacity:.75;background:repeating-linear-gradient(135deg,#1a1420 0 10px,#211826 10px 20px);border:1px dashed rgba(237,73,86,.6)}
+.seat.bust .sn{color:#bbb;text-decoration:line-through;text-decoration-color:rgba(237,73,86,.8)}
+.seat.bust .sc b{font-size:26px}
+.seat.bust .sc{color:#ff9aa3;font-weight:900}
+.panel li.bust{opacity:.6}.panel li.bust span{text-decoration:line-through}.panel li.bust i{color:#ff9aa3;font-style:normal}
+.res-t li.bust{opacity:.7}.res-t li.bust b{color:#ff9aa3}
+.opp.bust{opacity:.55;border-style:dashed}
+.pl .status.bust{background:linear-gradient(90deg,#5a1a24,#8a2433)!important;border-color:rgba(237,73,86,.6)!important;color:#fff}
+.pl .status.final{background:linear-gradient(90deg,#F3BB28,#FFE58A,#F3BB28)!important;color:#2a1c00}
+
+.desc .bad{color:#ff8a95}
+/* 파산 연출: 화면 가운데 큰 폭발 */
+.bustfx{position:absolute;inset:0;z-index:55;display:none;align-items:center;justify-content:center;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(120,20,34,.92),rgba(8,10,20,.9) 65%)}
+.bustfx.on{display:flex;animation:bustbg 2.6s ease-out both}
+.bustfx .bbox{text-align:center;animation:bustin .55s cubic-bezier(.2,1.7,.4,1) both}
+.bustfx .bbox span{display:block;font-size:120px;line-height:1;animation:bustshake .4s .5s 3}
+.bustfx .bbox b{display:block;font-size:84px;font-weight:900;color:#ff5a66;letter-spacing:-2px;text-shadow:0 0 30px rgba(237,73,86,.8),0 6px 0 #4a0d14}
+.bustfx .bbox i{display:block;font-style:normal;font-size:30px;font-weight:900;color:#fff}
+.bustfx .bbox small{display:block;font-size:18px;color:#ffc2c8;margin-top:6px}
+@keyframes bustin{from{transform:scale(2.6);opacity:0}}
+@keyframes bustshake{25%{transform:translateX(-8px) rotate(-6deg)}75%{transform:translateX(8px) rotate(6deg)}}
+@keyframes bustbg{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+/* 크게 쌓인 공격 */
+.atkb.big{display:inline-block;font-size:1.35em;color:#fff;background:linear-gradient(90deg,#b3202d,#ED4956);padding:2px 14px;border-radius:999px;
+  box-shadow:0 0 24px rgba(237,73,86,.7);animation:atkpulse .6s ease-in-out infinite alternate}
+@keyframes atkpulse{to{transform:scale(1.08);box-shadow:0 0 40px rgba(237,73,86,.95)}}
+/* 대기실 규칙 띠 */
+.lobby .lb-sub{display:flex;align-items:center;gap:10px;margin-top:-4px}
+.lobby .lb-rules{display:flex;gap:6px;margin-left:auto;flex:none}
+.lobby .lb-rules span{font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#ddd;white-space:nowrap}
+.lobby .lb-rules span.hot{border-color:rgba(237,73,86,.6);color:#ffb3ba}
+/* 선생님 판: 지금 별 순위 */
+.tp-rank h4{flex-wrap:wrap}
+.tp-rank .fin{margin-left:auto;padding:5px 12px!important;font-size:13px!important}
+.tp-rk{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;max-height:168px;overflow:auto;padding-right:4px}
+.tp-rk span{display:flex;align-items:center;gap:6px;font-size:15px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.03);white-space:nowrap;overflow:hidden}
+.tp-rk span i{font-style:normal;width:22px;text-align:center;color:var(--gray);font-weight:900;flex:none}
+.tp-rk span b{margin-left:auto;color:var(--y)}
+.tp-rk .m1{background:rgba(255,216,74,.16);box-shadow:inset 0 0 0 1px rgba(255,216,74,.5)}
+.tp-rk .m2{background:rgba(200,210,230,.10)}.tp-rk .m3{background:rgba(205,127,50,.12)}
+/* 최종 별 순위 */
+.stage.final{background:radial-gradient(ellipse at 50% 30%,#3a2f12 0,#0b1020 70%)}
+.final .ftitle{position:absolute;left:0;right:0;top:78px;text-align:center;font-size:52px;font-weight:900;color:var(--y);
+  text-shadow:0 0 30px rgba(255,200,60,.5);animation:wpop .7s cubic-bezier(.2,1.6,.4,1) both}
+.final .podium{position:absolute;left:0;right:0;top:160px;height:360px;display:flex;justify-content:center;align-items:flex-end;gap:22px}
+.final .pd{width:260px;display:flex;flex-direction:column;align-items:center;animation:rise .8s cubic-bezier(.2,1.4,.4,1) both}
+.final .pd.empty{visibility:hidden}
+.final .pdn{font-size:34px;font-weight:900;white-space:nowrap;position:relative}
+.final .pdn i{font-style:normal;position:absolute;left:50%;top:-46px;transform:translateX(-50%);font-size:40px;animation:wtro 1.4s ease-in-out infinite}
+.final .fnone{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:26px;color:var(--gray)}
+.final .pds{font-size:26px;font-weight:900;color:var(--y);margin-bottom:8px}
+.final .pdb{width:100%;border-radius:16px 16px 0 0;display:flex;justify-content:center;padding-top:12px;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 0 40px rgba(0,0,0,.4)}
+.final .pdb b{font-size:64px;font-weight:900;color:rgba(0,0,0,.45);line-height:1}
+.final .p1 .pdb{height:200px;background:linear-gradient(180deg,#FFE58A,#E0A514)}
+.final .p2 .pdb{height:140px;background:linear-gradient(180deg,#eef2fa,#9aa6bf)}
+.final .p3 .pdb{height:100px;background:linear-gradient(180deg,#f0b27a,#b06a2c)}
+.final .p1 .pdn{font-size:44px;color:var(--y);text-shadow:0 0 24px rgba(255,200,60,.7)}
+.final .frest{position:absolute;left:80px;right:80px;top:540px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;animation:fadein .6s both}
+.final .frest span{font-size:19px;font-weight:700;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.final .frest i{font-style:normal;color:var(--gray);margin-right:8px}
+.final .frest b{color:var(--y);margin-left:8px}
+.final .fconf{position:absolute;inset:0;animation:fadein .1s both;pointer-events:none}
+.final .fgo{position:absolute;left:0;right:0;bottom:84px;display:flex;justify-content:center;gap:14px;z-index:9}
+@keyframes rise{from{transform:translateY(260px);opacity:0}}
+@keyframes fadein{from{opacity:0}}
+/* 처음 화면: 칠판 상자 설명 · 규칙 네 칸 */
+.hostlist{list-style:none;margin:0 0 18px;display:flex;flex-direction:column;gap:6px}
+.hostlist li{font-size:14px;color:#cfd5e4;padding-left:20px;position:relative}
+.hostlist li::before{content:"✦";position:absolute;left:2px;color:var(--gold)}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.feats .ft{border-radius:16px;padding:14px 14px 12px;background:linear-gradient(180deg,#19223c,#111829);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:2px}
+.feats .ft span{font-size:28px;line-height:1.1}
+.feats .ft b{font-size:17px}
+.feats .ft i{font-style:normal;font-size:13px;color:var(--gray)}
+.feats .ft.hot{border-color:rgba(237,73,86,.55);box-shadow:0 0 22px rgba(237,73,86,.18)}
+.feats .ft.hot b{color:#ff8a95}
+@media (max-width:720px){.feats{grid-template-columns:1fr 1fr;gap:8px}.feats .ft{padding:10px}.feats .ft span{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.bustfx .bbox,.bustfx .bbox span,.atkb.big,.seat .bm.risk i,.final .pd{animation:none!important}}
+.pl .status.final .rk{font-style:normal;font-size:1.25em;font-weight:900;margin:0 4px}
+.stage:has(.bustfx.on) .toastwrap{opacity:0}

@@ -1,7 +1,7 @@
 /* ──────────────────────────────────────────────────────────────
    RYUNO · 칠판과 학생 화면이 함께 쓰는 그림·글
    ────────────────────────────────────────────────────────────── */
-import { DECK, CONS, COLOR_INFO, ACTION_NAME } from "./cards.js?v=202612011703";
+import { DECK, CONS, COLOR_INFO, ACTION_NAME } from "./cards.js?v=202612080933";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const 이가 = w => /[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? "이" : "가";
@@ -94,7 +94,8 @@ export function evText(e, nm) {
     case "combo": return { big: `${e.name} 콤보!`, small: `${e.show} · ${e.ex[0]} · ${N(e.pid)} +1장`, tone: "combo" };
     case "uno": return { big: "류노!", small: `${N(e.pid)} 한 장 남음`, tone: "uno" };
     case "catch": return { big: "잡았다!", small: `${N(e.by)}${이가(N(e.by))} ${N(e.pid)}${을를(N(e.pid))} 잡음 · +${e.got}장`, tone: "hit" };
-    case "win": return { big: `${N(e.pid)} 승리!`, small: e.left ? "혼자 남았어요" : "카드를 모두 냈어요", tone: "win" };
+    case "win": return { big: `${N(e.pid)} 승리!`, small: e.last ? "다른 친구들이 모두 파산했어요" : e.left ? "혼자 남았어요" : "카드를 모두 냈어요", tone: "win" };
+    case "bust": return { big: "💥 파산!", small: `${N(e.pid)} ${e.n}장 · 이번 판은 구경`, tone: "hit" };
     case "timeout": return { big: null, small: `${N(e.pid)} 시간 초과${e.drew ? " · 1장" : ""}`, tone: "dim" };
     case "recycle": return { big: null, small: "버린 카드를 다시 섞어 더미를 채웠어요", tone: "dim" };
     case "leave": return { big: null, small: `${N(e.pid)} 판에서 나감`, tone: "dim" };
@@ -152,8 +153,9 @@ export function rulesHTML() {
     <h3>받아치기</h3><p>+2를 맞으면 +2나 +4로, +4를 맞으면 +4로 다음 사람에게 넘길 수 있어요. 장수는 쌓여요. 받아치지 못한 사람이 모두 받고, 쌓인 것에 +4가 있으면 방어 문제를 풀어요(맞히면 2장 덜).</p>
     <h3>류노!</h3><p>카드를 내서 1장이 남으면 그때 [류노!]를 눌러요. 미리 누를 수는 없어요. 내가 누르기 전에 친구가 [잡았다!]를 먼저 누르면 2장을 받아요.</p>
     <h3>음운 변동 콤보</h3><p>이어서 내면 다음 사람이 1장! 비음화 ㄱ→ㅇ · ㄷ→ㄴ · ㅂ→ㅁ, 유음화 ㄴ→ㄹ · ㄹ→ㄴ</p>
+    <h3>💥 파산</h3><p>손에 든 카드가 <b>24장</b>이 되면 파산! 카드를 모두 내려놓고 그 판은 구경만 해요. 별도 1개 줄어요. 다른 친구가 모두 파산하면 혼자 남은 사람이 이겨요.</p>
     <h3>시간</h3><p>차례마다 20초. 지나면 저절로 1장 뽑고 넘어가요.</p>
-    <h3>별 ⭐</h3><p>승리 3개 · 방어 성공 1개 · 선생님 깜짝 문제 정답 1개</p></div>`;
+    <h3>별 ⭐</h3><p>승리 3개 · 방어 성공 1개 · 선생님 깜짝 문제 정답 1개 · 파산하면 1개 줄어요</p></div>`;
 }
 
 /* 남은 시간(초) */

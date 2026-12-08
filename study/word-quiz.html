@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6C4CF5">
+<meta name="robots" content="noindex, nofollow">
+<title>류봉두의 국어수업 — 어휘 마스터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#F3F0FF;--ink:#1E1B3A;--ink2:#4A4570;--ink3:#8C87AD;
+  --surface:#FFFFFF;--surface2:#F6F4FF;--line:#1E1B3A;
+  --primary:#6C4CF5;--primary-light:#EDE8FF;--primary-dark:#5537E0;
+  --yellow:#FFC93C;--yellow-light:#FFF4D1;
+  --success:#19C37D;--success-light:#DDF8EC;
+  --danger:#FF5A5F;--danger-light:#FFE6E7;
+  --radius:20px;--radius-sm:14px;
+  --bw:2.5px;--lift:0 5px 0 var(--line);--lift-sm:0 3px 0 var(--line);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:0 16px 60px;word-break:keep-all;overflow-wrap:break-word;
+  background-color:var(--bg);
+  background-image:radial-gradient(rgba(108,76,245,.13) 1.5px,transparent 1.5px);
+  background-size:22px 22px;
+}
+button{font-family:inherit}
+.topbar,.card,.quiz-header,.screen{width:100%;max-width:520px}
+@media (min-width:768px){.topbar,.card,.quiz-header,.screen{max-width:640px}}
+
+/* 상단 */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 6px}
+.topbar-brand{font-size:14px;font-weight:900;color:var(--primary);letter-spacing:-.3px}
+.topbar-sub{font-size:11px;color:var(--ink3);margin-top:2px;font-weight:600}
+.topbar-user{font-size:13px;font-weight:800;color:var(--ink);background:var(--yellow);border:2px solid var(--line);border-radius:999px;padding:5px 12px;box-shadow:0 2px 0 var(--line);display:none}
+
+/* 카드 */
+.card{background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--radius);padding:24px 20px;box-shadow:var(--lift);margin-top:16px}
+@media (min-width:768px){.card{padding:30px 28px}}
+
+/* 시작 화면 */
+.hero{text-align:center;margin-bottom:22px}
+.hero-chip{display:inline-block;font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--primary);background:var(--primary-light);border:2px solid var(--primary);border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.hero-title{font-size:34px;font-weight:900;letter-spacing:-1.5px;line-height:1.15}
+.hero-title em{font-style:normal;color:var(--primary);position:relative;z-index:0}
+.hero-title em::after{content:'';position:absolute;left:-2px;right:-2px;bottom:3px;height:12px;background:var(--yellow);z-index:-1;border-radius:4px}
+.hero-desc{font-size:14px;color:var(--ink2);line-height:1.65;margin-top:10px;font-weight:500}
+@media (min-width:768px){.hero-title{font-size:42px}}
+
+.input-label,.sel-label{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.input-field{width:100%;border:var(--bw) solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;font-size:17px;font-weight:700;font-family:inherit;color:var(--ink);background:var(--surface);outline:none;margin-bottom:22px;transition:box-shadow .15s}
+.input-field:focus{box-shadow:0 0 0 4px var(--primary-light),var(--lift-sm)}
+.input-field::placeholder{color:var(--ink3);font-weight:500}
+
+.sel-grid{display:grid;gap:8px;margin-bottom:22px}
+.sel-grid.col3{grid-template-columns:repeat(3,1fr)}
+.sel-grid.col5{grid-template-columns:repeat(5,1fr)}
+.sel-btn{border:var(--bw) solid var(--line);border-radius:var(--radius-sm);padding:10px 4px 9px;text-align:center;cursor:pointer;background:var(--surface);box-shadow:var(--lift-sm);transition:transform .08s,box-shadow .08s,background .15s;user-select:none;-webkit-tap-highlight-color:transparent}
+.sel-btn:hover{background:var(--surface2)}
+.sel-btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.sel-btn .s-icon{font-size:24px;line-height:1.1}
+.sel-btn .s-main{font-size:14px;font-weight:900;color:var(--ink);margin-top:4px}
+.sel-btn .s-sub{font-size:10px;font-weight:700;color:var(--ink3);margin-top:2px}
+.sel-btn.active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.sel-btn[data-grade="1"].active{background:#D9F7E8}
+.sel-btn[data-grade="2"].active{background:#DCEEFF}
+.sel-btn[data-grade="3"].active{background:var(--yellow-light)}
+.sel-btn[data-grade="4"].active{background:#FFE5CC}
+.sel-btn[data-grade="5"].active{background:#FFDDE0}
+.sel-btn[data-count].active{background:var(--primary);}
+.sel-btn[data-count].active .s-main,.sel-btn[data-count].active .s-sub{color:#fff}
+@media (max-width:380px){.sel-btn .s-icon{font-size:20px}.sel-btn .s-main{font-size:12px}.sel-btn .s-sub{font-size:9px}}
+
+.sel-grid.col5{margin-bottom:12px}
+.quiz-note{font-size:12px;color:var(--ink2);text-align:center;line-height:1.5;margin-bottom:18px;font-weight:600}
+.quiz-note b{color:var(--primary);font-weight:900}
+.hub-back{width:100%;max-width:520px;margin:10px 0 -8px;padding:6px 2px;font-size:13px;font-weight:800;color:var(--ink2);text-decoration:none}
+.hub-back:hover{color:var(--primary)}
+@media (min-width:768px){.hub-back{max-width:640px}}
+
+/* 버튼 */
+.btn-primary,.btn-secondary,.btn-outline{width:100%;border:var(--bw) solid var(--line);border-radius:var(--radius-sm);padding:15px;font-size:17px;font-weight:900;cursor:pointer;letter-spacing:-.3px;box-shadow:var(--lift);transition:transform .08s,box-shadow .08s,background .15s;-webkit-tap-highlight-color:transparent}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-primary:active,.btn-secondary:active,.btn-outline:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn-primary:disabled{background:#D8D5E8;color:#8C87AD;cursor:not-allowed;transform:none;box-shadow:var(--lift)}
+.btn-secondary{background:var(--surface);color:var(--ink);margin-top:12px;font-size:15px}
+.btn-secondary:hover{background:var(--surface2)}
+.btn-outline{background:var(--yellow);color:var(--ink);margin-top:12px;font-size:15px}
+.btn-review{background:var(--danger);margin-top:12px}
+.btn-review:hover{background:#F04449}
+.link-btn{background:none;border:none;color:var(--ink3);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;margin-left:auto}
+
+/* 이어 풀기 */
+.resume-card{background:var(--yellow-light)}
+.resume-info{font-size:14px;color:var(--ink2);line-height:1.6;margin-bottom:14px;font-weight:600}
+
+/* 문제 화면 HUD */
+.quiz-header{margin-top:10px}
+.hud{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--lift)}
+.live-emoji{font-size:26px;width:46px;height:46px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border-radius:12px}
+.live-info{flex:1;min-width:0}
+.live-title{font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:1px;font-weight:600}
+.live-bar-bg{width:100%;height:10px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin-top:7px}
+.live-bar-fill{height:100%;border-radius:999px;transition:width .4s ease,background-color .4s ease;width:0%}
+.live-right{flex-shrink:0;text-align:right}
+.live-pct-num{font-size:20px;font-weight:900;color:var(--yellow)}
+
+.quiz-meta{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--ink2);font-weight:800}
+.quiz-meta .grow{flex:1}
+.quiz-score-badge{background:var(--surface);color:var(--ink);border:2px solid var(--line);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;transition:transform .2s}
+.quiz-score-badge.pop{animation:pop .35s ease}
+.streak-chip{background:var(--yellow);color:var(--ink);border:2px solid var(--line);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;display:none}
+.streak-chip.show{display:inline-block}
+.streak-chip.hot{background:var(--danger);color:#fff;animation:pop .35s ease}
+.progress-bar-wrap{width:100%;height:12px;background:var(--surface);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.progress-bar-fill{height:100%;background:var(--primary);transition:width .4s ease;background-image:linear-gradient(45deg,rgba(255,255,255,.18) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.18) 75%,transparent 75%);background-size:16px 16px}
+
+/* 문제 카드 */
+.q-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.q-type-tag{display:inline-block;background:var(--primary-light);color:var(--primary);font-size:12px;font-weight:900;padding:5px 11px;border-radius:999px;border:2px solid var(--primary)}
+.difficulty-badge{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:900;border:2px solid var(--line)}
+.diff-hard{background:var(--yellow);color:var(--ink)}
+.diff-expert{background:var(--danger);color:#fff}
+.q-text{font-size:20px;font-weight:900;line-height:1.5;letter-spacing:-.6px;color:var(--ink);margin-bottom:10px}
+.q-hint{font-size:15px;color:var(--ink2);margin-bottom:20px;line-height:1.7;background:var(--surface2);border:2px dashed #C9C2EE;border-radius:var(--radius-sm);padding:12px 14px;font-weight:600}
+.q-hint.no-hint{background:transparent;padding:0;border:none;margin-bottom:14px}
+@media (min-width:768px){.q-text{font-size:23px}.q-hint{font-size:16px}}
+
+.options-list{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.option-btn{width:100%;background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--radius-sm);padding:14px 14px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left;line-height:1.55;display:flex;align-items:flex-start;gap:12px;box-shadow:var(--lift-sm);transition:transform .08s,box-shadow .08s,background .15s;-webkit-tap-highlight-color:transparent}
+.option-btn:hover:not(:disabled){background:var(--primary-light)}
+.option-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.option-btn.correct{background:var(--success);color:#fff;animation:pop .35s ease}
+.option-btn.wrong{background:var(--danger);color:#fff;animation:shake .4s ease}
+.option-btn.reveal{background:var(--success-light);color:#0B7A4B}
+.option-btn:disabled{cursor:default}
+.option-btn:disabled:not(.correct):not(.wrong):not(.reveal){opacity:.55}
+.opt-label{display:flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:9px;background:var(--surface2);border:2px solid var(--line);font-size:13px;font-weight:900;color:var(--ink);flex-shrink:0}
+.option-btn.correct .opt-label,.option-btn.wrong .opt-label{background:#fff;color:var(--ink)}
+.option-btn.reveal .opt-label{background:var(--success);color:#fff}
+@media (min-width:768px){.option-btn{font-size:16px;padding:16px}}
+
+.feedback-box{border-radius:var(--radius-sm);padding:14px 16px;font-size:14px;font-weight:600;line-height:1.65;margin-bottom:14px;display:none;border:var(--bw) solid var(--line)}
+.feedback-box.show{display:block;animation:fadeUp .25s ease}
+.feedback-box.ok{background:var(--success-light);color:#0B5E3B}
+.feedback-box.ng{background:var(--danger-light);color:#9E1F25}
+.fb-title{font-weight:900;margin-bottom:5px;font-size:16px}
+.fb-meaning{font-size:14px;margin-top:2px}
+.fb-example{font-size:13px;color:var(--ink2);margin-top:6px}
+.key-hint{text-align:center;font-size:11px;color:var(--ink3);margin-top:10px;font-weight:600}
+@media (hover:none){.key-hint{display:none}}
+
+/* 토스트 (연속 정답) */
+.toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:50;background:var(--yellow);color:var(--ink);border:3px solid var(--line);border-radius:18px;padding:14px 22px;font-size:22px;font-weight:900;box-shadow:0 6px 0 var(--line);white-space:nowrap}
+.toast.show{animation:toast 1.3s ease forwards}
+
+/* 결과 화면 */
+.title-banner{border:var(--bw) solid var(--line);border-radius:var(--radius);padding:24px 20px;text-align:center;margin-bottom:18px;background:var(--primary);box-shadow:var(--lift-sm)}
+.title-banner.gold{background:linear-gradient(135deg,#FFB800,#FFD84D)}
+.title-banner.silver{background:linear-gradient(135deg,#7D93A8,#A9BCCB)}
+.title-banner.bronze{background:linear-gradient(135deg,#B9773F,#DC9A5E)}
+.title-banner.green{background:linear-gradient(135deg,#17A86B,#3CCB8C)}
+.title-banner.sprout{background:linear-gradient(135deg,#6BAF2E,#93CF4F)}
+.title-banner.red{background:linear-gradient(135deg,#F0474C,#FF7A7E)}
+.banner-emoji{font-size:48px;display:block;margin-bottom:8px;animation:pop .5s ease}
+.banner-title{font-size:24px;font-weight:900;color:#fff;letter-spacing:-.5px;margin-bottom:4px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.banner-sub{font-size:13px;color:rgba(255,255,255,.95);line-height:1.6;white-space:pre-line;font-weight:700}
+.result-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px}
+.rstat{background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--radius-sm);padding:12px 6px;text-align:center;box-shadow:var(--lift-sm)}
+.rstat-num{font-size:26px;font-weight:900;letter-spacing:-1px}
+.rstat-label{font-size:11px;color:var(--ink3);margin-top:2px;font-weight:700}
+.rstat.c .rstat-num{color:var(--success)}
+.rstat.w .rstat-num{color:var(--danger)}
+.rstat.s .rstat-num{color:var(--primary)}
+.send-status{text-align:center;font-size:13px;font-weight:800;padding:12px;border-radius:var(--radius-sm);margin-top:10px;display:none;border:2px solid var(--line)}
+.send-status.sending{background:var(--primary-light);color:var(--primary);display:block}
+.send-status.sent{background:var(--success-light);color:#0B7A4B;display:block}
+.send-status.failed{background:var(--danger-light);color:#C62828;display:block}
+.section-title{font-size:14px;font-weight:900;color:var(--ink);margin:20px 0 10px;display:flex;align-items:center;gap:6px}
+.wrong-list{display:flex;flex-direction:column;gap:10px}
+.wrong-item{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--danger);border-radius:var(--radius-sm);padding:12px 14px}
+.wrong-word{font-size:16px;font-weight:900;color:var(--ink);margin-bottom:3px}
+.wrong-meaning{font-size:14px;color:var(--ink2);line-height:1.5;font-weight:600}
+.wrong-mine{font-size:12px;color:var(--danger);margin-top:5px;font-weight:700}
+.wrong-example{font-size:12px;color:var(--ink3);margin-top:4px}
+.score-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.score-item{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);border:2px solid #E2DDF7;border-radius:var(--radius-sm)}
+.score-rank{font-size:14px;font-weight:900;color:var(--ink3);width:24px;text-align:center}
+.score-name{flex:1;font-size:14px;font-weight:800}
+.score-val{font-size:14px;font-weight:900;color:var(--primary)}
+.grade-badge{font-size:10px;background:var(--primary-light);color:var(--primary);padding:2px 7px;border-radius:999px;font-weight:800}
+.divider{height:2px;background:#E2DDF7;margin:22px 0;border-radius:2px}
+
+/* 화면 전환·움직임 */
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:#CFC8F2;border-radius:3px}
+</style>
+</head>
+<body>
+<a class="hub-back" href="index.html">‹ 학습 주머니</a>
+<div class="topbar">
+  <div>
+    <div class="topbar-brand">류봉두의 국어수업</div>
+    <div class="topbar-sub">고흥대서중학교 어휘 퀴즈</div>
+  </div>
+  <div class="topbar-user" id="topbar-user"></div>
+</div>
+
+<!-- START -->
+<div id="screen-start" class="screen active">
+  <div class="card resume-card" id="resume-card" style="display:none">
+    <div class="section-title" style="margin-top:0">⏸️ 풀던 퀘스트가 있어요</div>
+    <div class="resume-info" id="resume-info"></div>
+    <button class="btn-primary" onclick="resumeQuiz()">이어서 풀기 →</button>
+    <button class="btn-secondary" onclick="discardResume()">지우고 새로 시작</button>
+  </div>
+  <div class="card">
+    <div class="hero">
+      <span class="hero-chip">📚 국어 어휘 퀘스트</span>
+      <div class="hero-title">어휘 <em>마스터</em></div>
+      <div class="hero-desc">스테이지를 고르고 단어를 정복해 보세요.<br>연속으로 맞히면 콤보가 터져요!</div>
+    </div>
+    <div class="input-label">✏️ 이름</div>
+    <input class="input-field" id="name-input" type="text" placeholder="예: 홍길동" maxlength="10" autocomplete="off">
+    <div class="sel-label">🗺️ 스테이지</div>
+    <div class="sel-grid col5">
+      <div class="sel-btn active" data-grade="1" onclick="selectGrade(this,1)"><div class="s-icon">🌱</div><div class="s-main">중1</div><div class="s-sub">200단어</div></div>
+      <div class="sel-btn" data-grade="2" onclick="selectGrade(this,2)"><div class="s-icon">🌿</div><div class="s-main">중2</div><div class="s-sub">200단어</div></div>
+      <div class="sel-btn" data-grade="3" onclick="selectGrade(this,3)"><div class="s-icon">🌳</div><div class="s-main">중3</div><div class="s-sub">200단어</div></div>
+      <div class="sel-btn lv4" data-grade="4" onclick="selectGrade(this,4)"><div class="s-icon">🔥</div><div class="s-main">고등</div><div class="s-sub">200단어</div></div>
+      <div class="sel-btn lv5" data-grade="5" onclick="selectGrade(this,5)"><div class="s-icon">👑</div><div class="s-main">마스터</div><div class="s-sub">200단어</div></div>
+    </div>
+    <div class="quiz-note">스테이지를 고르면 <b>200단어 중 무작위 100문제</b>가 나와요</div>
+    <button class="btn-primary" id="start-btn" onclick="startQuiz()" disabled>퀘스트 시작 ▶</button>
+  </div>
+  <div class="card" id="scoreboard-card" style="display:none">
+    <div class="section-title" style="margin-top:0"><span id="score-list-start-title">🏆 기록</span><button class="link-btn" onclick="clearScores()">기록 지우기</button></div>
+    <div class="score-list" id="score-list-start"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="hud">
+      <div class="live-emoji" id="live-emoji">🌱</div>
+      <div class="live-info">
+        <div class="live-title" id="live-title">류봉두의 떡잎</div>
+        <div class="live-sub" id="live-sub">문제를 풀수록 레벨이 올라가요!</div>
+        <div class="live-bar-bg"><div class="live-bar-fill" id="live-bar"></div></div>
+      </div>
+      <div class="live-right"><div class="live-pct-num" id="live-pct">-</div></div>
+    </div>
+    <div class="quiz-meta">
+      <span id="quiz-progress">1 / 100</span>
+      <span class="grow"></span>
+      <span class="streak-chip" id="streak-chip"></span>
+      <span class="quiz-score-badge" id="quiz-score-badge">정답 0개</span>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="card" id="quiz-card">
+    <div class="q-top">
+      <div class="q-type-tag" id="q-type-tag"></div>
+      <span class="difficulty-badge" id="diff-badge"></span>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-hint" id="q-hint"></div>
+    <div class="options-list" id="options-list"></div>
+    <div class="feedback-box" id="feedback-box">
+      <div class="fb-title" id="fb-title"></div>
+      <div class="fb-meaning" id="fb-meaning"></div>
+      <div class="fb-example" id="fb-example"></div>
+    </div>
+    <button class="btn-primary" id="next-btn" style="display:none" onclick="nextQuestion()">다음 문제 →</button>
+    <div class="key-hint">⌨️ 숫자 1~4로 답 고르기 · Enter로 다음 문제</div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="card">
+    <div class="title-banner" id="title-banner">
+      <span class="banner-emoji" id="banner-emoji"></span>
+      <div class="banner-title" id="banner-title"></div>
+      <div class="banner-sub" id="banner-sub"></div>
+    </div>
+    <div class="result-stats">
+      <div class="rstat c"><div class="rstat-num" id="res-correct">0</div><div class="rstat-label">정답</div></div>
+      <div class="rstat w"><div class="rstat-num" id="res-wrong">0</div><div class="rstat-label">오답</div></div>
+      <div class="rstat s"><div class="rstat-num" id="res-score">0</div><div class="rstat-label" id="res-score-label">점수(100점)</div></div>
+    </div>
+    <button class="btn-primary" id="btn-send" onclick="sendToSheet()">📤 결과 전송하기</button>
+    <div class="send-status" id="send-status"></div>
+    <button class="btn-primary btn-review" id="btn-review" onclick="startReview()" style="display:none"></button>
+    <button class="btn-outline" onclick="retryQuiz()">🔄 처음부터 다시 도전</button>
+    <button class="btn-secondary" onclick="goHome()">처음으로</button>
+    <div id="wrong-section" style="display:none">
+      <div class="divider"></div>
+      <div class="section-title">❌ 틀린 단어 복습 <span id="wrong-count-badge" style="background:var(--danger);color:#fff;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:900;margin-left:4px"></span></div>
+      <div class="wrong-list" id="wrong-list"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title" style="margin-top:0"><span id="score-list-result-title">🏆 기록</span></div>
+    <div class="score-list" id="score-list-result"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── 중1 단어 (200개) ──
+const WORDS_1=[
+{"id":1,"word":"요점","hanja":"要點","meaning":"말이나 글에서 가장 중심이 되는 중요한 부분.","example":"선생님께서 핵심 요점만 간추려 설명해 주셨다."},
+{"id":2,"word":"개요","hanja":"槪要","meaning":"전체적인 내용의 대강을 추린 것.","example":"글을 쓰기 전에 개요를 먼저 작성하면 도움이 된다."},
+{"id":3,"word":"요소","hanja":"要素","meaning":"사물의 성립에 없어서는 안 되는 근본 조건.","example":"의식주는 인간 생활의 기본 요소이다."},
+{"id":4,"word":"요긴하다","hanja":"要緊—","meaning":"꼭 필요하고 소중하다.","example":"이 도구는 살림에 아주 요긴하게 쓰인다."},
+{"id":5,"word":"방대하다","hanja":"尨大—","meaning":"규모나 양이 매우 크다.","example":"도서관에는 방대한 양의 자료가 보관되어 있다."},
+{"id":6,"word":"급진적","hanja":"急進的","meaning":"변화나 발전의 속도가 매우 빠르고 격렬한 것.","example":"사회 변화가 너무 급진적으로 이루어지면 혼란이 생길 수 있다."},
+{"id":7,"word":"비약적","hanja":"飛躍的","meaning":"단계를 밟지 않고 빠르게 발전하거나 향상되는 것.","example":"기계 발명으로 생산량이 비약적으로 늘어났다."},
+{"id":8,"word":"재간","hanja":"才幹","meaning":"어떤 일을 해낼 수 있는 재주와 능력.","example":"그를 설득하는 데는 도저히 당할 재간이 없었다."},
+{"id":9,"word":"구분","hanja":"區分","meaning":"일정한 기준에 따라 전체를 몇 개의 부분으로 나눔.","example":"읽은 책과 읽지 않은 책을 따로 구분해 두었다."},
+{"id":10,"word":"성찰","hanja":"省察","meaning":"자기의 마음을 반성하고 살핌.","example":"하루를 마무리하며 자신의 행동을 성찰하는 습관을 길렀다."},
+{"id":11,"word":"진솔하다","hanja":"眞率—","meaning":"진실하고 솔직하다.","example":"그는 자신의 실수를 진솔하게 인정했다."},
+{"id":12,"word":"의연하다","hanja":"毅然—","meaning":"의지가 굳세고 꿋꿋하다.","example":"그녀는 어려움 속에서도 항상 의연하게 행동했다."},
+{"id":13,"word":"생채기","hanja":"","meaning":"손톱이나 날카로운 것에 긁혀서 생긴 작은 상처.","example":"나뭇가지에 긁혀 팔에 생채기가 났다."},
+{"id":14,"word":"시행착오","hanja":"試行錯誤","meaning":"목적 달성을 위해 여러 방법을 시도하는 과정에서 겪는 실패.","example":"여러 번의 시행착오 끝에 마침내 문제를 해결했다."},
+{"id":15,"word":"오도카니","hanja":"","meaning":"작은 것이 외따로 떨어져 있는 모양. 또는 멍하니 있는 모양.","example":"어둠 속에서 오도카니 앉아 있는 그의 뒷모습이 쓸쓸해 보였다."},
+{"id":16,"word":"연단","hanja":"演壇","meaning":"연설이나 강연 등을 하기 위하여 올라서는 단.","example":"발표자가 연단에 오르자 청중이 조용해졌다."},
+{"id":17,"word":"관용적","hanja":"慣用的","meaning":"오래전부터 습관적으로 굳어져 널리 쓰이는 것.","example":"'발이 넓다'는 '아는 사람이 많다'는 뜻으로 관용적으로 쓰이는 표현이다."},
+{"id":18,"word":"전문어","hanja":"專門語","meaning":"특정 전문 분야에서 특별한 의미로 쓰는 말.","example":"의학 전문어는 일반인이 이해하기 어려울 수 있다."},
+{"id":19,"word":"상호 작용","hanja":"相互作用","meaning":"둘 이상의 것이 서로 영향을 주고받는 일.","example":"선생님과 학생 사이의 활발한 상호 작용이 수업을 풍요롭게 한다."},
+{"id":20,"word":"공정성","hanja":"公正性","meaning":"어느 쪽으로도 치우치지 않고 올바른 성질.","example":"심판은 경기에서 공정성을 잃지 않아야 한다."},
+{"id":21,"word":"영향력","hanja":"影響力","meaning":"다른 것에 영향을 미치는 힘.","example":"그 사람은 주변 사람들에게 큰 영향력을 발휘한다."},
+{"id":22,"word":"양상","hanja":"樣相","meaning":"사물이나 현상의 모양이나 상태.","example":"기술이 발전하면서 생활 양상이 크게 달라졌다."},
+{"id":23,"word":"차별적","hanja":"差別的","meaning":"둘 이상의 대상을 각각 다르게 구별하여 대하는 것.","example":"타인에게 차별적인 언어를 사용하지 말자."},
+{"id":24,"word":"성화","hanja":"","meaning":"몹시 성가시게 구는 짓. 또는 그런 사람.","example":"동생이 과자를 사 달라고 성화를 부렸다."},
+{"id":25,"word":"여의다","hanja":"","meaning":"부모나 사랑하는 사람이 죽어서 이별하다.","example":"그는 어린 나이에 부모님을 여의고 힘들게 자랐다."},
+{"id":26,"word":"당초","hanja":"當初","meaning":"일이 생기기 시작한 처음.","example":"당초 계획과는 달리 일이 틀어지고 말았다."},
+{"id":27,"word":"필시","hanja":"必是","meaning":"틀림없이 꼭.","example":"그렇게 무리하면 필시 다치고 말 것이다."},
+{"id":28,"word":"도시","hanja":"","meaning":"도무지. 전혀. 주로 부정어와 함께 쓰임.","example":"설명을 들어도 도시 무슨 말인지 이해가 되지 않았다."},
+{"id":29,"word":"교만하다","hanja":"驕慢—","meaning":"잘난 체하며 남을 업신여기는 데가 있다.","example":"능력이 뛰어나더라도 교만하게 굴면 사람들이 멀어진다."},
+{"id":30,"word":"궁리","hanja":"窮理","meaning":"어떤 일을 해결하기 위하여 이리저리 깊이 생각함.","example":"어떻게 하면 더 잘할 수 있을지 궁리를 거듭했다."},
+{"id":31,"word":"구실","hanja":"","meaning":"어떤 행동에 대한 이유나 변명거리.","example":"그는 바쁘다는 구실로 모임에 빠졌다."},
+{"id":32,"word":"허물","hanja":"","meaning":"잘못이나 실수로 인한 흠.","example":"친구의 허물을 탓하기보다 먼저 이해하려고 노력했다."},
+{"id":33,"word":"축내다","hanja":"","meaning":"일정한 수나 양에서 모자람이 생기게 하다.","example":"음식을 함부로 축내지 말고 아껴 먹어야 한다."},
+{"id":34,"word":"적적하다","hanja":"寂寂—","meaning":"외롭고 쓸쓸하다.","example":"친구들이 모두 떠나고 나니 몹시 적적하다."},
+{"id":35,"word":"야박하다","hanja":"野薄—","meaning":"인정이 없고 인색하다.","example":"도움이 필요한 사람에게 야박하게 굴면 안 된다."},
+{"id":36,"word":"정갈하다","hanja":"","meaning":"깨끗하고 깔끔하다.","example":"할머니께서 차려 주신 밥상이 정갈하고 보기 좋았다."},
+{"id":37,"word":"수더분하다","hanja":"","meaning":"성격이 까다롭지 않고 무난하여 사귀기 쉽다.","example":"그는 성격이 수더분해서 처음 만난 사람과도 금방 친해진다."},
+{"id":38,"word":"곰살궂다","hanja":"","meaning":"성질이 부드럽고 다정스러우며 친절하다.","example":"그녀는 성격이 곰살궂어 어른들께 인기가 많다."},
+{"id":39,"word":"여낙낙하다","hanja":"","meaning":"성격이 너그럽고 상냥하여 잘 어울리다.","example":"선생님은 여낙낙하셔서 학생들과 잘 어울리신다."},
+{"id":40,"word":"우쭐거리다","hanja":"","meaning":"가볍게 잘난 체하며 자꾸 뽐내다.","example":"상을 받고 나서 우쭐거리다가 친구들의 눈총을 샀다."},
+{"id":41,"word":"말문","hanja":"","meaning":"말을 시작할 수 있는 계기나 입장.","example":"오랜 침묵 끝에 그가 먼저 말문을 열었다."},
+{"id":42,"word":"삽시간","hanja":"霎時間","meaning":"매우 짧은 시간.","example":"소문은 삽시간에 온 학교에 퍼졌다."},
+{"id":43,"word":"추론","hanja":"推論","meaning":"알려진 사실로부터 알려지지 않은 사실을 미루어 헤아리는 일.","example":"글의 맥락을 통해 숨겨진 의미를 추론해 보았다."},
+{"id":44,"word":"관점","hanja":"觀點","meaning":"사물이나 현상을 관찰할 때 보고 생각하는 태도나 방향.","example":"같은 사건도 관점에 따라 전혀 다르게 해석될 수 있다."},
+{"id":45,"word":"맥락","hanja":"脈絡","meaning":"사물 따위가 서로 이어져 있는 관계나 연관.","example":"단어의 의미는 문장의 전체적인 맥락 속에서 파악해야 한다."},
+{"id":46,"word":"의도","hanja":"意圖","meaning":"무엇을 하고자 하는 생각이나 계획.","example":"글쓴이의 의도를 파악하며 글을 읽었다."},
+{"id":47,"word":"공유","hanja":"共有","meaning":"두 사람 이상이 한 물건이나 정보를 함께 소유함.","example":"자신이 쓴 글을 친구들과 공유하며 생각을 나누었다."},
+{"id":48,"word":"품사","hanja":"品詞","meaning":"단어를 기능, 형태, 의미에 따라 나눈 갈래.","example":"국어에서 품사는 명사, 동사, 형용사 등으로 나뉜다."},
+{"id":49,"word":"체언","hanja":"體言","meaning":"문장에서 주로 주어 구실을 하는 명사, 대명사, 수사를 통틀어 이르는 말.","example":"명사, 대명사, 수사를 묶어 체언이라고 한다."},
+{"id":50,"word":"용언","hanja":"用言","meaning":"문장에서 서술어 기능을 하는 동사와 형용사를 통틀어 이르는 말.","example":"동사와 형용사는 형태가 변하는 용언에 해당한다."},
+{"id":51,"word":"어근","hanja":"語根","meaning":"단어에서 실질적인 의미를 나타내는 중심 부분.","example":"'풋사과'에서 '사과'가 어근에 해당한다."},
+{"id":52,"word":"접사","hanja":"接辭","meaning":"어근에 붙어 그 의미를 제한하거나 새로운 단어를 만드는 부분.","example":"'풋사과'에서 '풋-'은 어근 앞에 붙은 접사이다."},
+{"id":53,"word":"단일어","hanja":"單一語","meaning":"하나의 형태소로 이루어진 단어.","example":"'산', '강', '하늘'은 모두 단일어이다."},
+{"id":54,"word":"복합어","hanja":"複合語","meaning":"둘 이상의 형태소가 결합하여 이루어진 단어.","example":"합성어와 파생어를 합쳐서 복합어라고 한다."},
+{"id":55,"word":"합성어","hanja":"合成語","meaning":"둘 이상의 어근이 결합하여 이루어진 단어.","example":"'봄비'는 '봄'과 '비' 두 어근이 합쳐진 합성어이다."},
+{"id":56,"word":"파생어","hanja":"派生語","meaning":"어근에 접사가 붙어서 이루어진 단어.","example":"'맨손'은 어근 '손'에 접사 '맨-'이 붙은 파생어이다."},
+{"id":57,"word":"성취감","hanja":"成就感","meaning":"목적한 것을 이루었을 때 느끼는 흡족한 느낌.","example":"어려운 문제를 스스로 풀었을 때 큰 성취감을 느꼈다."},
+{"id":58,"word":"형상화","hanja":"形象化","meaning":"추상적인 것을 구체적인 모양으로 나타냄.","example":"시인은 슬픔을 비로 형상화하여 표현했다."},
+{"id":59,"word":"내면화","hanja":"內面化","meaning":"외부의 가치나 규범 등을 자신의 것으로 받아들임.","example":"문학 작품을 읽으며 인류의 보편적 가치를 내면화했다."},
+{"id":60,"word":"갈등","hanja":"葛藤","meaning":"서로 다른 생각이나 이해관계 등이 부딪혀 충돌하는 상태.","example":"소설 속 주인공은 진실을 말할지 침묵할지 갈등했다."},
+{"id":61,"word":"비유","hanja":"比喩","meaning":"어떤 현상이나 사물을 비슷한 것에 빗대어 표현하는 일.","example":"비유 표현을 쓰면 글에 감동이 커진다."},
+{"id":62,"word":"암시","hanja":"暗示","meaning":"넌지시 알려 줌. 또는 그런 내용.","example":"작가는 첫 장면에서 결말을 암시하는 단서를 숨겨 두었다."},
+{"id":63,"word":"참신하다","hanja":"嶄新—","meaning":"새롭고 산뜻하다.","example":"참신한 발상으로 쓴 글이 독자들의 큰 호응을 얻었다."},
+{"id":64,"word":"보상","hanja":"報償","meaning":"남에게 진 빚이나 받은 손해를 갚음. 또는 그 대가.","example":"열심히 노력한 것에 대한 보상을 받았을 때 기뻤다."},
+{"id":65,"word":"막연하다","hanja":"漠然—","meaning":"뚜렷하지 않고 어렴풋하다.","example":"미래에 대한 꿈은 있지만 아직 계획이 막연하다."},
+{"id":66,"word":"시스템","hanja":"system","meaning":"필요한 기능을 실현하기 위해 관련 요소를 어떤 법칙에 따라 조합한 집합체.","example":"컴퓨터 보안 시스템을 강화해야 한다는 의견이 나왔다."},
+{"id":67,"word":"보급","hanja":"普及","meaning":"널리 퍼지거나 퍼뜨림.","example":"스마트폰이 보급되면서 생활 방식이 크게 변화했다."},
+{"id":68,"word":"수용","hanja":"受容","meaning":"받아들임.","example":"다양한 의견을 수용하는 열린 자세가 필요하다."},
+{"id":69,"word":"점검","hanja":"點檢","meaning":"낱낱이 검사함.","example":"시험 전날 배운 내용을 꼼꼼히 점검했다."},
+{"id":70,"word":"세분화","hanja":"細分化","meaning":"사물이나 개념 등을 더욱 잘게 나눔.","example":"발표 내용을 항목별로 세분화하여 정리했다."},
+{"id":71,"word":"직결","hanja":"直結","meaning":"직접 이어짐. 또는 직접 이어 맺음.","example":"건강한 식습관은 건강 유지와 직결된다."},
+{"id":72,"word":"배려","hanja":"配慮","meaning":"도와주거나 보살펴 주려고 마음을 씀.","example":"따뜻한 배려가 관계를 더욱 돈독하게 만든다."},
+{"id":73,"word":"책무","hanja":"責務","meaning":"책임이 있는 임무.","example":"시민으로서 환경을 지키는 것이 우리 모두의 책무이다."},
+{"id":74,"word":"북새통","hanja":"","meaning":"많은 사람이 한데 모여 몹시 떠들썩하고 혼잡한 모양.","example":"축제가 열린 광장은 온종일 북새통을 이루었다."},
+{"id":75,"word":"명예 훼손","hanja":"名譽毁損","meaning":"다른 사람의 사회적 평가를 낮추는 행위.","example":"근거 없는 소문을 퍼뜨리는 것은 명예 훼손에 해당할 수 있다."},
+{"id":76,"word":"차용","hanja":"借用","meaning":"남의 것을 빌려서 씀.","example":"이 소설은 전통 설화의 구조를 차용하여 쓰였다."},
+{"id":77,"word":"비판적","hanja":"批判的","meaning":"현상이나 사물의 옳고 그름을 분별하여 판단하는 것.","example":"정보를 비판적으로 분석하는 능력을 길러야 한다."},
+{"id":78,"word":"신속성","hanja":"迅速性","meaning":"매우 빠른 성질.","example":"인터넷 뉴스는 신속성 면에서 신문보다 뛰어나다."},
+{"id":79,"word":"타협","hanja":"妥協","meaning":"어떤 일을 서로 양보하여 협의함.","example":"두 나라는 오랜 협상 끝에 타협점을 찾았다."},
+{"id":80,"word":"성취","hanja":"成就","meaning":"목적한 것을 이룸.","example":"꾸준한 노력 끝에 목표를 성취하는 기쁨을 맛보았다."},
+{"id":81,"word":"기개","hanja":"氣槪","meaning":"의지가 강하고 씩씩한 기운.","example":"역경 앞에서도 꺾이지 않는 기개를 보여 주었다."},
+{"id":82,"word":"추월","hanja":"追越","meaning":"뒤에서 따라가다가 앞질러 감.","example":"마지막 바퀴에서 선두를 추월하며 역전에 성공했다."},
+{"id":83,"word":"여파","hanja":"餘波","meaning":"어떤 일이 끝난 뒤에 남아 미치는 영향.","example":"경제 위기의 여파로 많은 가정이 어려움을 겪었다."},
+{"id":84,"word":"소통","hanja":"疏通","meaning":"뜻이 서로 통함.","example":"세대 간 소통을 위해 서로 이해하려는 노력이 필요하다."},
+{"id":85,"word":"초벌","hanja":"","meaning":"맨 처음으로 하는 일. 또는 그 처음의 것.","example":"글을 쓸 때는 초벌로 먼저 자유롭게 써 본다."},
+{"id":86,"word":"철점","hanja":"鐵點","meaning":"도자기 표면에 나타나는 철분으로 인한 검은 점.","example":"흙의 철분 때문에 도자기 표면에 철점이 나타났다."},
+{"id":87,"word":"요철","hanja":"凹凸","meaning":"우묵하게 들어간 부분과 볼록하게 나온 부분.","example":"도자기 표면의 요철을 부드럽게 다듬어야 한다."},
+{"id":88,"word":"유래","hanja":"由來","meaning":"사물이나 일이 생겨남. 또는 그 내력.","example":"커튼콜은 유럽 공연 문화에서 유래한 전통이다."},
+{"id":89,"word":"관습","hanja":"慣習","meaning":"어떤 사회에서 오랫동안 지켜 내려와 널리 인정하는 질서나 풍습.","example":"악수는 서양에서 시작된 인사 관습이다."},
+{"id":90,"word":"판가름","hanja":"","meaning":"일의 옳고 그름이나 이기고 짐 등을 판단하는 일.","example":"마지막 경기에서 우승팀의 판가름이 날 것이다."},
+{"id":91,"word":"입체적 구성","hanja":"立體的構成","meaning":"시간 순서에 따르지 않고 다양한 방식으로 이야기를 배열하는 구성 방식.","example":"이 소설은 현재와 과거를 오가는 입체적 구성을 취하고 있다."},
+{"id":92,"word":"줄거리","hanja":"","meaning":"이야기나 사건 등의 주요 내용을 간추린 것.","example":"책을 읽고 나서 줄거리를 간단히 정리해 보았다."},
+{"id":93,"word":"가속","hanja":"加速","meaning":"속도를 더함. 또는 빨라지는 속도.","example":"내리막길에서 자전거 속도가 점점 가속되었다."},
+{"id":94,"word":"곡예","hanja":"曲藝","meaning":"재주를 부려 어려운 동작을 해 보이는 놀이.","example":"줄 위에서 균형을 잡는 곡예사의 솜씨가 놀라웠다."},
+{"id":95,"word":"쾌감","hanja":"快感","meaning":"무엇을 이루거나 할 때 느끼는 즐거운 감정.","example":"오랫동안 풀지 못하던 문제를 해결했을 때 큰 쾌감을 느꼈다."},
+{"id":96,"word":"도랑","hanja":"","meaning":"폭이 좁고 작은 개울.","example":"비가 오자 길가의 도랑에 물이 가득 찼다."},
+{"id":97,"word":"원리","hanja":"原理","meaning":"사물의 근본이 되는 이치.","example":"과학 실험을 통해 지레의 원리를 배웠다."},
+{"id":98,"word":"자백","hanja":"自白","meaning":"자기의 잘못이나 비밀을 스스로 고백함.","example":"주인공은 마침내 자신의 잘못을 자백하기로 결심했다."},
+{"id":99,"word":"곤경","hanja":"困境","meaning":"어렵고 딱한 처지나 형편.","example":"예상치 못한 문제가 생겨 큰 곤경에 빠졌다."},
+{"id":100,"word":"죄책감","hanja":"罪責感","meaning":"자신이 잘못을 저질렀다는 느낌이나 의식.","example":"친구에게 거짓말을 하고 나서 죄책감이 들었다."},
+{"id":101,"word":"대립","hanja":"對立","meaning":"두 대상이 서로 맞서거나 버팀.","example":"두 후보의 의견이 팽팽하게 대립하였다."},
+{"id":102,"word":"추상적","hanja":"抽象的","meaning":"직접 경험하거나 지각할 수 없는, 구체성이 없는 것.","example":"'자유'나 '사랑' 같은 단어는 추상적인 개념이다."},
+{"id":103,"word":"지전","hanja":"紙錢","meaning":"종이로 만든 돈. 지폐.","example":"할아버지는 지전 몇 장을 꺼내 손자에게 용돈으로 주셨다."},
+{"id":104,"word":"둥구미","hanja":"","meaning":"짚으로 엮어 만든 둥글고 큰 그릇.","example":"농부가 둥구미에 곡식을 담아 창고로 옮겼다."},
+{"id":105,"word":"주뼛주뼛하다","hanja":"","meaning":"겁이 나거나 부끄러워서 머뭇거리며 선뜻 나서지 못하다.","example":"발표 순서가 돌아왔지만 자신이 없어 주뼛주뼛했다."},
+{"id":106,"word":"느물거리다","hanja":"","meaning":"능청스럽게 남을 교묘히 꾀거나 속이는 태도를 보이다.","example":"그는 느물거리며 자신은 아무것도 모른다고 했다."},
+{"id":107,"word":"다리오금","hanja":"","meaning":"무릎 뒤쪽의 오목하게 들어간 부분.","example":"오래 달리고 나니 다리오금이 저렸다."},
+{"id":108,"word":"공무 집행 방해","hanja":"公務執行妨害","meaning":"공무원이 직무를 수행하는 것을 방해하는 행위.","example":"경찰의 업무를 방해하는 행동은 공무 집행 방해에 해당한다."},
+{"id":109,"word":"절박하다","hanja":"切迫—","meaning":"형편이나 처지가 몹시 급하고 어렵다.","example":"시간이 촉박해 상황이 절박하게 느껴졌다."},
+{"id":110,"word":"건들바람","hanja":"","meaning":"초가을에 선들선들 부는 서늘한 바람.","example":"초가을이 되자 건들바람이 불어와 더위가 가셨다."},
+{"id":111,"word":"된서리","hanja":"","meaning":"늦가을에 몹시 독하게 내리는 서리.","example":"늦가을 된서리가 내리자 들판의 풀이 모두 시들었다."},
+{"id":112,"word":"무서리","hanja":"","meaning":"늦가을에 처음 내리는 묽은 서리.","example":"올가을 첫 무서리가 내리자 날씨가 부쩍 차가워졌다."},
+{"id":113,"word":"올서리","hanja":"","meaning":"제철보다 일찍 내리는 서리.","example":"올해는 올서리가 일찍 내려 농작물에 피해가 생겼다."},
+{"id":114,"word":"사흘","hanja":"","meaning":"세 날. 삼 일.","example":"감기로 사흘 동안 학교에 나오지 못했다."},
+{"id":115,"word":"나흘","hanja":"","meaning":"네 날. 사 일.","example":"나흘 동안 계속 비가 내려 강물이 불었다."},
+{"id":116,"word":"되","hanja":"","meaning":"곡식, 가루, 액체 등의 분량을 헤아리는 단위. 한 되는 한 말의 10분의 1.","example":"예전에는 쌀을 한 되씩 빌려 주고 받던 풍습이 있었다."},
+{"id":117,"word":"포기","hanja":"","meaning":"배추나 무 따위의 낱낱의 덩이를 세는 단위.","example":"어머니께서 김장용 배추를 열 포기 사 오셨다."},
+{"id":118,"word":"주장","hanja":"主張","meaning":"자신의 의견이나 생각이 옳다고 굳게 내세움.","example":"모둠 대표는 환경을 먼저 지키자고 주장했다."},
+{"id":119,"word":"근거","hanja":"根據","meaning":"어떤 사실이나 주장을 뒷받침하는 까닭이나 자료.","example":"주장을 펴기 전에 근거를 먼저 마련해야 한다."},
+{"id":120,"word":"풀이","hanja":"","meaning":"어려운 말이나 글의 뜻을 알기 쉽게 밝혀 주는 일.","example":"어려운 낱말 옆에 풀이를 적어 두었다."},
+{"id":121,"word":"요약","hanja":"要約","meaning":"많은 내용 가운데 중요한 것만 간추려 정리함.","example":"글을 읽고 세 문장으로 요약해 보았다."},
+{"id":122,"word":"사실","hanja":"事實","meaning":"실제로 있었거나 있는 일.","example":"그 소문이 사실인지 확인해 보아야 한다."},
+{"id":123,"word":"의견","hanja":"意見","meaning":"어떤 일에 대하여 마음에 품고 있는 생각.","example":"회의에서 각자의 의견을 차례로 들었다."},
+{"id":124,"word":"기준","hanja":"基準","meaning":"옳고 그름이나 좋고 나쁨을 판단하는 잣대.","example":"평가 기준을 먼저 정하고 과제를 시작했다."},
+{"id":125,"word":"조건","hanja":"條件","meaning":"어떤 일이 이루어지기 위해 갖추어야 하는 상태.","example":"참가 조건을 자세히 읽어 보고 신청했다."},
+{"id":126,"word":"원인","hanja":"原因","meaning":"어떤 일이나 현상이 일어나게 된 까닭.","example":"사고의 원인을 조사하는 사람들이 모였다."},
+{"id":127,"word":"결과","hanja":"結果","meaning":"어떤 일이나 과정이 끝나서 나타난 상태.","example":"오랜 연습 끝에 좋은 결과를 얻었다."},
+{"id":128,"word":"목적","hanja":"目的","meaning":"이루려고 하거나 도달하려고 하는 것.","example":"이 글을 쓴 목적은 무엇인지 생각하며 읽었다."},
+{"id":129,"word":"방법","hanja":"方法","meaning":"어떤 일을 해내기 위한 방식.","example":"문제를 푸는 더 쉬운 방법을 함께 찾아보자."},
+{"id":130,"word":"대상","hanja":"對象","meaning":"어떤 일이나 행동이 미치는 상대.","example":"이 설문의 대상은 우리 학교 학생들이다."},
+{"id":131,"word":"특징","hanja":"特徵","meaning":"다른 것과 구별되는 특별한 성질이나 모습.","example":"이 식물의 특징은 잎이 넓다는 것이다."},
+{"id":132,"word":"변화","hanja":"變化","meaning":"모양이나 성질이 달라짐.","example":"계절의 변화에 따라 옷차림도 달라진다."},
+{"id":133,"word":"규칙","hanja":"規則","meaning":"여러 사람이 지키기로 정한 질서나 약속.","example":"교실 규칙을 모두 함께 지키기로 했다."},
+{"id":134,"word":"질서","hanja":"秩序","meaning":"여러 사람이 함께 생활하며 지키는 차례와 순서.","example":"줄을 서서 질서를 지키며 버스를 탔다."},
+{"id":135,"word":"습관","hanja":"習慣","meaning":"오래 반복하여 몸에 밴 행동.","example":"하루 열 장씩 읽는 습관을 들였다."},
+{"id":136,"word":"태도","hanja":"態度","meaning":"어떤 일이나 사람을 대하는 마음가짐.","example":"수업에 임하는 태도가 지난달과 달라졌다."},
+{"id":137,"word":"감정","hanja":"感情","meaning":"어떤 일을 겪으며 일어나는 마음의 움직임.","example":"그 장면을 보며 깊은 감정이 밀려왔다."},
+{"id":138,"word":"상황","hanja":"狀況","meaning":"일이 되어 가는 형편이나 처지.","example":"지금 상황에서 가장 필요한 것이 무엇인지 물었다."},
+{"id":139,"word":"해결","hanja":"解決","meaning":"문제나 어려운 일을 풀어 없앰.","example":"친구와 대화로 오해를 해결했다."},
+{"id":140,"word":"계획","hanja":"計劃","meaning":"앞으로 할 일을 미리 헤아려 정함.","example":"방학 계획을 종이에 적어 벽에 붙였다."},
+{"id":141,"word":"노력","hanja":"努力","meaning":"목표를 이루려고 힘을 쏟음.","example":"꾸준한 노력이 결국 좋은 결과로 이어졌다."},
+{"id":142,"word":"존중","hanja":"尊重","meaning":"남의 인격이나 생각을 높이 여기고 함부로 대하지 않음.","example":"친구의 선택을 존중하는 마음을 배웠다."},
+{"id":143,"word":"예절","hanja":"禮節","meaning":"사람이 마땅히 지켜야 할 바른 태도와 몸가짐.","example":"어른께 인사하는 예절을 익혔다."},
+{"id":144,"word":"관찰","hanja":"觀察","meaning":"사물이나 현상을 주의 깊게 살펴봄.","example":"개미의 움직임을 오래 관찰하며 기록했다."},
+{"id":145,"word":"실험","hanja":"實驗","meaning":"이론이나 가설이 맞는지 실제로 해 보는 일.","example":"물의 끓는점을 확인하는 실험을 했다."},
+{"id":146,"word":"측정","hanja":"測定","meaning":"기구를 써서 길이, 무게, 시간 따위를 잼.","example":"줄자의 눈금으로 책상 길이를 측정했다."},
+{"id":147,"word":"기록","hanja":"記錄","meaning":"일이나 사실을 적어 남김. 또는 그 글.","example":"매일의 운동 시간을 기록하며 습관을 만들었다."},
+{"id":148,"word":"단위","hanja":"單位","meaning":"길이, 무게, 시간 따위를 재는 기준의 양.","example":"무게의 단위로 그램을 배웠다."},
+{"id":149,"word":"비율","hanja":"比率","meaning":"두 양을 견주어 나타낸 값.","example":"반 전체에서 남학생의 비율을 구해 보았다."},
+{"id":150,"word":"평균","hanja":"平均","meaning":"여러 값의 고른 정도를 나타낸 가운데 값.","example":"우리 반 수학 점수의 평균이 지난달보다 올랐다."},
+{"id":151,"word":"증가","hanja":"增加","meaning":"수나 양이 늘어남.","example":"운동을 시작한 뒤로 체력이 눈에 띄게 증가했다."},
+{"id":152,"word":"감소","hanja":"減少","meaning":"수나 양이 줄어듦.","example":"늦은 저녁을 줄이자 몸무게가 조금씩 감소했다."},
+{"id":153,"word":"추측","hanja":"推測","meaning":"미루어 짐작함.","example":"구름의 모양으로 내일 날씨를 추측해 보았다."},
+{"id":154,"word":"설명","hanja":"說明","meaning":"어떤 내용이나 까닭을 알기 쉽게 풀어 밝힘.","example":"선생님의 설명을 듣고 원리를 이해했다."},
+{"id":155,"word":"관계","hanja":"關係","meaning":"둘 이상의 대상이 서로 맺고 있는 연관.","example":"두 사건의 관계를 설명해 보았다."},
+{"id":156,"word":"공통점","hanja":"共通點","meaning":"둘 이상의 대상에서 서로 같은 점.","example":"두 작품의 공통점을 표로 정리했다."},
+{"id":157,"word":"차이점","hanja":"差異點","meaning":"둘 이상의 대상에서 서로 다른 점.","example":"두 낱말의 쓰임에 어떤 차이점이 있는지 살폈다."},
+{"id":158,"word":"판단","hanja":"判斷","meaning":"사리를 헤아려 옳고 그름을 따짐.","example":"소문만 듣고 섣불리 판단하지 않기로 했다."},
+{"id":159,"word":"평가","hanja":"評價","meaning":"사물이나 사람의 값어치를 따져 매김.","example":"이번 발표에 대한 평가를 친구들과 나누었다."},
+{"id":160,"word":"가치","hanja":"價値","meaning":"사물이나 일이 지니는 보람이나 쓸모.","example":"책이 지닌 가치를 다시 생각하게 되었다."},
+{"id":161,"word":"의미","hanja":"意味","meaning":"말이나 행동이 지니고 있는 뜻.","example":"그 선물에 담긴 의미를 헤아려 보았다."},
+{"id":162,"word":"느낌","hanja":"","meaning":"마음에 와닿는 기분이나 인상.","example":"오래된 사진에서 따뜻한 느낌이 전해졌다."},
+{"id":163,"word":"책임","hanja":"責任","meaning":"자기가 맡은 일이나 잘못에 대하여 지는 의무.","example":"모둠장으로서 맡은 일에 책임을 다했다."},
+{"id":164,"word":"약속","hanja":"約束","meaning":"앞으로 어떤 일을 하기로 서로 정함.","example":"친구와 도서관에서 만나기로 약속을 했다."},
+{"id":165,"word":"신뢰","hanja":"信賴","meaning":"굳게 믿고 의지함.","example":"오랜 시간 쌓은 우정으로 서로에 대한 신뢰가 깊다."},
+{"id":166,"word":"양보","hanja":"讓步","meaning":"자신의 이익이나 의견을 한 발 물러서서 내어 줌.","example":"서로 양보한 덕분에 갈등이 풀렸다."},
+{"id":167,"word":"아지랑이","hanja":"","meaning":"봄날 햇볕에 따뜻해진 땅에서 피어오르는 아른거리는 기운.","example":"산기슭에 아지랑이가 피어올랐다."},
+{"id":168,"word":"너울","hanja":"","meaning":"바다의 크게 출렁이는 물결.","example":"멀리서 너울이 크게 치는 소리가 들렸다."},
+{"id":169,"word":"이슬비","hanja":"","meaning":"가늘게 내리는 비.","example":"이슬비가 내리는 길을 우산 없이 걸었다."},
+{"id":170,"word":"여우비","hanja":"","meaning":"햇볕이 비치는 가운데 내리는 비.","example":"해가 나 있는데도 여우비가 내렸다."},
+{"id":171,"word":"잔물결","hanja":"","meaning":"잔잔하게 이는 작은 물결.","example":"바람이 지나간 호수에 잔물결이 일었다."},
+{"id":172,"word":"소나기","hanja":"","meaning":"갑자기 세차게 내리다가 곧 그치는 비.","example":"오후에 소나기가 지나간 뒤 하늘이 맑아졌다."},
+{"id":173,"word":"노을","hanja":"","meaning":"해가 질 무렵 하늘이 붉게 물드는 현상.","example":"강 건너 하늘이 노을로 붉게 물들었다."},
+{"id":174,"word":"보름달","hanja":"","meaning":"음력 보름날 밤에 뜨는 둥근 달.","example":"마당에서 보름달을 보며 소원을 빌었다."},
+{"id":175,"word":"초승달","hanja":"","meaning":"음력으로 달 초에 저녁 서쪽 하늘에 뜨는 눈썹 모양의 가느다란 달.","example":"서쪽 하늘에 초승달이 걸려 있었다."},
+{"id":176,"word":"여울","hanja":"","meaning":"물이 흐르다가 바닥이 얕아 급하게 흐르는 곳.","example":"계곡의 여울에서 물소리가 크게 났다."},
+{"id":177,"word":"자갈","hanja":"","meaning":"강이나 바닷가에 굴러다니는 작은 돌.","example":"신발 속에 들어간 자갈을 털어냈다."},
+{"id":178,"word":"다락","hanja":"","meaning":"부엌 위에 이 층처럼 만들어 물건을 넣어 두는 곳.","example":"다락에 오래된 책 상자가 쌓여 있었다."},
+{"id":179,"word":"아궁이","hanja":"","meaning":"방이나 솥에 불을 때기 위하여 만든 구멍.","example":"할머니는 아궁이에 불을 지피셨다."},
+{"id":180,"word":"어여쁘다","hanja":"","meaning":"보기에 사랑스럽고 예쁘다.","example":"꽃밭에 핀 제비꽃이 참 어여쁘다."},
+{"id":181,"word":"가냘프다","hanja":"","meaning":"가늘고 여리다.","example":"그의 목소리가 가냘프다."},
+{"id":182,"word":"야위다","hanja":"","meaning":"몸의 살이 빠져 조금 파리하게 되다.","example":"긴 병을 앓은 뒤 얼굴이 몰라보게 야위었다."},
+{"id":183,"word":"앙상하다","hanja":"","meaning":"잎이 지고 가지만 남아 여위고 빈약하다.","example":"잎이 다 진 나무가 앙상하다."},
+{"id":184,"word":"비스듬히","hanja":"","meaning":"한쪽으로 조금 기울어진 모양.","example":"액자가 벽에 비스듬히 걸려 있었다."},
+{"id":185,"word":"어리숙하다","hanja":"","meaning":"서투르고 모자라 보이지만 순박하다.","example":"어리숙한 척하지만 동생은 속이 깊다."},
+{"id":186,"word":"다부지다","hanja":"","meaning":"생김새가 옹골차고 굳세며 야무지다.","example":"그의 걸음걸이가 다부지다."},
+{"id":187,"word":"야무지다","hanja":"","meaning":"사람의 성질이나 행동, 생김새가 빈틈없이 단단하고 굳세다.","example":"동생은 나이에 비해 야무지다."},
+{"id":188,"word":"가뿐하다","hanja":"","meaning":"몸의 상태가 가볍고 상쾌하다.","example":"푹 자고 일어났더니 몸이 가뿐하다."},
+{"id":189,"word":"어수선하다","hanja":"","meaning":"어지럽고 정돈되지 않다.","example":"교실 책상 위가 어수선하다."},
+{"id":190,"word":"뿌듯하다","hanja":"","meaning":"보람이나 만족으로 마음이 흐뭇하다.","example":"상을 받고 나니 마음이 뿌듯하다."},
+{"id":191,"word":"시원섭섭하다","hanja":"","meaning":"시원하기도 하고 섭섭하기도 하다.","example":"졸업식이 끝나자 마음이 시원섭섭하다."},
+{"id":192,"word":"언짢다","hanja":"","meaning":"기분이 좋지 않고 마음에 걸리는 데가 있다.","example":"친구의 장난에 기분이 언짢다."},
+{"id":193,"word":"서운하다","hanja":"","meaning":"아쉽고 섭섭하다.","example":"먼저 연락이 없어 괜히 서운하다."},
+{"id":194,"word":"뭉클하다","hanja":"","meaning":"슬픔이나 감동으로 가슴이 갑자기 꽉 차는 듯한 느낌이 들다.","example":"오랜 친구의 편지를 읽으며 가슴이 뭉클하다."},
+{"id":195,"word":"되새기다","hanja":"","meaning":"지난 일을 마음속으로 다시 헤아리다.","example":"선생님의 말씀을 되새기다 보면 뜻이 새로워진다."},
+{"id":196,"word":"마음가짐","hanja":"","meaning":"어떤 일을 대하는 마음의 자세.","example":"새 학기를 앞두고 마음가짐을 다잡았다."},
+{"id":197,"word":"금세","hanja":"","meaning":"바로 지금. '금시에'가 줄어든 말.","example":"비가 그치자 길이 금세 말랐다."},
+{"id":198,"word":"웬일","hanja":"","meaning":"뜻밖의 일. 또는 그런 일이 생긴 까닭.","example":"평소에 일찍 오지 않던 네가 오다니 웬일이냐."},
+{"id":199,"word":"오랜만","hanja":"","meaning":"많은 시간이 지난 뒤. '오래간만'의 준말.","example":"오랜만에 만난 친구는 훨씬 키가 컸다."},
+{"id":200,"word":"어떡해","hanja":"","meaning":"일이 뜻대로 되지 않을 때 하는 말. '어떻게 해'가 줄어든 말.","example":"지갑을 두고 왔다니 정말 어떡해."}
+];
+
+// ── 중2 단어 (200개) ──
+const WORDS_2=[
+{"id":1,"word":"고역","hanja":"苦役","meaning":"몹시 힘들고 고생스러운 일.","example":"무거운 짐을 오랫동안 나르는 것은 정말 고역이었다."},
+{"id":2,"word":"을씨년스럽다","hanja":"","meaning":"날씨나 분위기가 춥고 스산하여 어쩐지 쓸쓸하고 불길한 느낌이 있다.","example":"흐린 하늘 아래 빈 거리가 을씨년스럽게 느껴졌다."},
+{"id":3,"word":"도사리다","hanja":"","meaning":"나쁜 것이 어느 곳에 숨어서 기회를 엿보다.","example":"어두운 골목에는 위험이 도사리고 있을 수 있다."},
+{"id":4,"word":"주워섬기다","hanja":"","meaning":"이것저것 닥치는 대로 말하거나 끌어다 대다.","example":"그는 아무 이름이나 주워섬기며 변명하려 했다."},
+{"id":5,"word":"어깻죽지","hanja":"","meaning":"어깨에 팔이 붙은 부분.","example":"무거운 가방을 메고 다녔더니 어깻죽지가 결렸다."},
+{"id":6,"word":"장딴지","hanja":"","meaning":"종아리의 살이 불룩한 부분.","example":"오래 걸었더니 장딴지가 뭉치고 아팠다."},
+{"id":7,"word":"넓적다리","hanja":"","meaning":"다리에서 무릎 관절 위의 부분.","example":"넓적다리에 힘을 주어 자전거 페달을 힘껏 밟았다."},
+{"id":8,"word":"정강이","hanja":"","meaning":"무릎 아래에서 앞 뼈가 있는 부분.","example":"공에 맞아 정강이가 멍들었다."},
+{"id":9,"word":"명치","hanja":"","meaning":"사람의 복장뼈 아래 한가운데의 오목하게 들어간 곳.","example":"갑자기 놀라는 바람에 명치가 답답하게 조여들었다."},
+{"id":10,"word":"볼기","hanja":"","meaning":"뒤쪽 허리 아래, 허벅다리 위의 양쪽으로 살이 불룩한 부분.","example":"넘어지면서 볼기를 세게 부딪혔다."},
+{"id":11,"word":"진솔","hanja":"眞率","meaning":"거짓이나 꾸밈이 없이 참되고 솔직함.","example":"서로의 감정을 진솔하게 나누는 대화가 필요하다."},
+{"id":12,"word":"조정","hanja":"調整","meaning":"어떤 기준이나 실정에 맞게 정돈함.","example":"양측의 의견 차이를 좁히기 위해 내용을 조정했다."},
+{"id":13,"word":"복합양식","hanja":"複合樣式","meaning":"언어, 이미지, 소리 등 다양한 의미 전달 방식이 결합된 형태.","example":"영상 광고는 복합양식을 활용하여 메시지를 전달한다."},
+{"id":14,"word":"문해력","hanja":"文解力","meaning":"글을 읽고 이해하는 능력.","example":"책을 많이 읽으면 문해력을 키울 수 있다."},
+{"id":15,"word":"재현","hanja":"再現","meaning":"다시 나타남. 또는 다시 나타냄.","example":"박물관에서 당시 생활 모습을 재현한 전시를 관람했다."},
+{"id":16,"word":"내재","hanja":"內在","meaning":"어떤 사물이나 범위의 안에 들어 있음.","example":"작품 속에 내재된 작가의 의도를 파악해야 한다."},
+{"id":17,"word":"건의","hanja":"建議","meaning":"어떤 일에 대하여 의견이나 희망을 말함.","example":"학교 시설 개선을 위해 학생회에 건의서를 제출했다."},
+{"id":18,"word":"고정 관념","hanja":"固定觀念","meaning":"쉽게 바뀌지 않는 확고한 생각이나 관념.","example":"고정 관념에 사로잡히지 않고 유연하게 생각해야 한다."},
+{"id":19,"word":"쟁점","hanja":"爭點","meaning":"서로 다투는 중심이 되는 점.","example":"토론에서 핵심 쟁점이 무엇인지 먼저 파악해야 한다."},
+{"id":20,"word":"도출","hanja":"導出","meaning":"어떤 생각이나 결론을 이끌어 냄.","example":"여러 의견을 모아 하나의 결론을 도출했다."},
+{"id":21,"word":"가상","hanja":"假想","meaning":"사실이 아니거나 사실 여부가 분명하지 않은 것을 사실인 것처럼 가정하여 생각함.","example":"게임 속 가상의 세계에서는 무엇이든 가능하다."},
+{"id":22,"word":"창제","hanja":"創製","meaning":"처음으로 만들어 냄.","example":"세종 대왕은 훈민정음을 창제하여 백성들의 문자 생활을 도왔다."},
+{"id":23,"word":"운용","hanja":"運用","meaning":"무엇을 실제로 활용하여 움직임.","example":"자금을 효율적으로 운용하는 방법을 배웠다."},
+{"id":24,"word":"과학성","hanja":"科學性","meaning":"과학적인 성질이나 특성.","example":"한글은 체계적인 원리를 갖춘 과학성이 뛰어난 문자이다."},
+{"id":25,"word":"체계","hanja":"體系","meaning":"일정한 원리에 따라 낱낱의 부분이 짜임새 있게 조직되어 통일된 전체.","example":"글을 쓸 때는 내용이 논리적 체계를 갖추어야 한다."},
+{"id":26,"word":"거푼거푼","hanja":"","meaning":"물체의 한 부분이 바람에 들려 자꾸 가볍게 움직이는 모양.","example":"바람이 불자 나뭇잎이 거푼거푼 움직였다."},
+{"id":27,"word":"건들건들","hanja":"","meaning":"바람이 부드럽게 살랑거리며 부는 모양.","example":"봄날 오후 바람이 건들건들 불어왔다."},
+{"id":28,"word":"다팔다팔","hanja":"","meaning":"탐스러운 물건 따위가 조금 길게 늘어져 바람에 흔들리는 모양.","example":"수양버들 가지가 다팔다팔 흔들렸다."},
+{"id":29,"word":"냉해","hanja":"冷害","meaning":"이상 저온 현상으로 농작물이 자라는 도중에 입는 피해.","example":"봄철 이상 저온으로 과수원이 냉해를 입었다."},
+{"id":30,"word":"폭염","hanja":"暴炎","meaning":"기온이 정상적인 상태를 벗어난 매우 심한 더위.","example":"연일 계속되는 폭염에 야외 활동을 자제해야 한다."},
+{"id":31,"word":"논리","hanja":"論理","meaning":"말이나 글에서 사고를 이치에 맞게 이끌어 가는 과정이나 원리.","example":"주장을 뒷받침하는 논리가 탄탄해야 설득력을 얻는다."},
+{"id":32,"word":"논점","hanja":"論點","meaning":"논의나 논쟁에서 중심이 되는 문제점.","example":"토론에서 논점을 흐리면 결론을 내리기 어렵다."},
+{"id":33,"word":"규제","hanja":"規制","meaning":"규칙이나 규정에 의하여 일정한 한도를 정하거나 정한 한도를 넘지 못하게 막음.","example":"환경 보호를 위해 무분별한 개발을 규제해야 한다."},
+{"id":34,"word":"폐사","hanja":"斃死","meaning":"죽어 없어짐.","example":"갑작스러운 수온 변화로 양식장 물고기들이 폐사했다."},
+{"id":35,"word":"강구","hanja":"講究","meaning":"좋은 대책이나 방법을 찾아냄.","example":"사고 재발을 막기 위한 대책을 강구해야 한다."},
+{"id":36,"word":"이치","hanja":"理致","meaning":"사물의 정당한 조리. 또는 도리에 맞는 근거.","example":"노력한 만큼 결과가 따르는 것이 자연의 이치이다."},
+{"id":37,"word":"상기","hanja":"想起","meaning":"지난 일을 돌이켜 생각함.","example":"옛 추억을 상기하며 일기장을 다시 펼쳐 보았다."},
+{"id":38,"word":"피동","hanja":"被動","meaning":"주어가 다른 대상에 의해 동작을 당하게 되는 것.","example":"피동 표현을 사용하면 행위의 주체를 감출 수 있다."},
+{"id":39,"word":"인용","hanja":"引用","meaning":"남의 말이나 글을 자신의 말이나 글 속에 끌어 씀.","example":"유명한 학자의 말을 인용하여 글의 신뢰도를 높였다."},
+{"id":40,"word":"객관","hanja":"客觀","meaning":"자기와의 관계에서 벗어나 제삼자의 입장에서 사물을 보거나 생각하는 것.","example":"감정을 배제하고 객관적인 시각으로 상황을 분석했다."},
+{"id":41,"word":"생동감","hanja":"生動感","meaning":"생기 있게 살아 움직이는 듯한 느낌.","example":"현장 목소리를 직접 인용하면 글에 생동감이 살아난다."},
+{"id":42,"word":"전망","hanja":"展望","meaning":"앞날의 일을 미리 헤아려 봄.","example":"전문가들은 내년 경제 전망이 밝지 않다고 분석했다."},
+{"id":43,"word":"보완","hanja":"補完","meaning":"모자라거나 부족한 것을 보충하여 완전하게 함.","example":"발표 자료의 부족한 부분을 보완하여 다시 제출했다."},
+{"id":44,"word":"수립","hanja":"樹立","meaning":"계획이나 법 따위를 이루어 세움.","example":"구체적인 학습 계획을 수립하고 실천에 옮겼다."},
+{"id":45,"word":"함량","hanja":"含量","meaning":"물질이 어떤 성분을 포함하고 있는 분량.","example":"이 식품은 단백질 함량이 매우 높다."},
+{"id":46,"word":"지수","hanja":"指數","meaning":"여러 속성을 반영하여 하나의 수치로 나타낸 값.","example":"대기 오염 지수가 높은 날에는 외출을 자제해야 한다."},
+{"id":47,"word":"주기","hanja":"週期","meaning":"같은 현상이 한 번 나타나고부터 다음번 되풀이되기까지의 기간.","example":"지구가 태양 주위를 한 바퀴 도는 주기는 약 365일이다."},
+{"id":48,"word":"출처","hanja":"出處","meaning":"사물이나 말 따위가 생기거나 나온 근거.","example":"보고서를 쓸 때 반드시 자료의 출처를 밝혀야 한다."},
+{"id":49,"word":"양질","hanja":"良質","meaning":"좋은 바탕이나 품질.","example":"양질의 정보를 선별하는 능력이 중요하다."},
+{"id":50,"word":"저렴","hanja":"低廉","meaning":"물건 따위의 값이 쌈.","example":"가격이 저렴하면서도 품질이 좋은 제품을 찾았다."},
+{"id":51,"word":"이완","hanja":"弛緩","meaning":"팽팽하던 것이 느슨하게 풀림.","example":"명상을 하면 긴장된 몸과 마음이 이완된다."},
+{"id":52,"word":"실태","hanja":"實態","meaning":"실제의 상태나 형편.","example":"청소년의 수면 실태를 조사한 결과가 발표되었다."},
+{"id":53,"word":"기원","hanja":"起源","meaning":"사물이 처음으로 생김. 또는 그 근원.","example":"우리말 '내일'의 기원에 대해 여러 학설이 있다."},
+{"id":54,"word":"추정","hanja":"推定","meaning":"미루어 생각하여 판정함.","example":"현재 증거만으로는 정확한 원인을 추정하기 어렵다."},
+{"id":55,"word":"너나들이","hanja":"","meaning":"서로 너니 나니 하고 부르며 허물없이 말을 건넴.","example":"오랜 친구 사이라 너나들이로 편하게 지낸다."},
+{"id":56,"word":"도탑다","hanja":"","meaning":"정이 매우 두텁다.","example":"두 사람 사이의 도타운 우정은 오랜 세월이 지나도 변하지 않았다."},
+{"id":57,"word":"구순하다","hanja":"","meaning":"서로 사귀거나 지내는 데 사이가 좋아 화목하다.","example":"두 집안은 오랫동안 구순하게 지내왔다."},
+{"id":58,"word":"한올지다","hanja":"","meaning":"한 가닥의 실처럼 매우 가깝고 친밀하다.","example":"그 두 사람은 한올진 사이라 늘 함께 다닌다."},
+{"id":59,"word":"안달","hanja":"","meaning":"마음이 초조하고 답답하여 애태우는 짓.","example":"결과가 나오기 전부터 안달하지 말고 기다려야 한다."},
+{"id":60,"word":"경청","hanja":"傾聽","meaning":"귀를 기울여 들음.","example":"상대방의 말을 끝까지 경청하는 자세가 중요하다."},
+{"id":61,"word":"포용","hanja":"包容","meaning":"남을 너그럽게 감싸 주거나 받아들임.","example":"서로 다른 의견을 포용하는 열린 마음이 필요하다."},
+{"id":62,"word":"역력","hanja":"歷歷","meaning":"자취나 모양이 뚜렷하게 나타나 있는 상태.","example":"그의 얼굴에는 피곤한 기색이 역력했다."},
+{"id":63,"word":"아스라이","hanja":"","meaning":"보기에 아슬아슬할 만큼 높거나 까마득할 정도로 멀게.","example":"산봉우리가 구름 사이로 아스라이 보였다."},
+{"id":64,"word":"벋대다","hanja":"","meaning":"쉬이 따르지 않고 고집스럽게 버티다.","example":"아이가 학원에 가기 싫다며 벋대었다."},
+{"id":65,"word":"멋쩍다","hanja":"","meaning":"어색하고 쑥스럽다.","example":"그는 칭찬을 받고 멋쩍은지 머리를 긁적였다."},
+{"id":66,"word":"동정","hanja":"同情","meaning":"남의 어려운 처지를 자기 일처럼 딱하고 가엾게 여김.","example":"그녀의 딱한 처지가 주변 사람들의 동정을 샀다."},
+{"id":67,"word":"비꼬다","hanja":"","meaning":"비틀거나 꼬아서 비웃거나 빈정대다.","example":"그는 직접 말하지 않고 비꼬는 방식으로 불만을 표현했다."},
+{"id":68,"word":"트다","hanja":"","meaning":"싹이나 움이 돋아나다.","example":"봄이 되자 나뭇가지마다 새싹이 텄다."},
+{"id":69,"word":"순항","hanja":"順航","meaning":"순조롭게 항행함.","example":"사업이 초반부터 순항을 거듭하며 빠르게 성장했다."},
+{"id":70,"word":"항로","hanja":"航路","meaning":"배나 비행기가 다니는 길.","example":"악천후로 인해 선박이 기존 항로를 바꾸었다."},
+{"id":71,"word":"고행길","hanja":"苦行—","meaning":"힘들고 고된 길.","example":"험난한 고행길을 걸어온 끝에 마침내 목적지에 도달했다."},
+{"id":72,"word":"모순","hanja":"矛盾","meaning":"두 사실이 이치상 서로 맞지 않음.","example":"그의 말에는 앞뒤가 맞지 않는 모순이 있었다."},
+{"id":73,"word":"지양","hanja":"止揚","meaning":"더 높은 단계로 오르기 위하여 어떤 것을 하지 않음.","example":"수업 시간에 스마트폰 사용을 지양해야 한다."},
+{"id":74,"word":"창시","hanja":"創始","meaning":"처음으로 시작함.","example":"그 철학을 창시한 학자는 수많은 제자를 길러냈다."},
+{"id":75,"word":"원칙","hanja":"原則","meaning":"어떤 행동이나 이론 따위에서 일관되게 지켜야 하는 기본적인 규칙이나 법칙.","example":"어떤 상황에서도 원칙을 지키는 자세가 신뢰를 만든다."},
+{"id":76,"word":"설계","hanja":"設計","meaning":"앞으로 할 일의 내용과 순서를 미리 정함.","example":"미래를 위한 체계적인 삶의 설계가 필요하다."},
+{"id":77,"word":"함양","hanja":"涵養","meaning":"학문이나 덕성, 역량 따위를 기르고 닦음.","example":"독서는 올바른 인성을 함양하는 데 큰 도움이 된다."},
+{"id":78,"word":"의의","hanja":"意義","meaning":"어떤 사실이나 행위의 중요성이나 가치.","example":"이번 대회 참가 자체에 큰 의의가 있다."},
+{"id":79,"word":"재해석","hanja":"再解釋","meaning":"이미 해석된 것을 다시 새롭게 해석함.","example":"고전 작품을 현대적 시각으로 재해석한 공연이 주목받았다."},
+{"id":80,"word":"상위 인지","hanja":"上位認知","meaning":"자신의 사고 과정을 스스로 인식하고 조절하는 능력.","example":"자신이 무엇을 모르는지 파악하는 상위 인지 능력이 중요하다."},
+{"id":81,"word":"유의","hanja":"留意","meaning":"마음에 새겨 두어 조심함.","example":"실험 중 안전에 유의하며 조심스럽게 진행했다."},
+{"id":82,"word":"전략","hanja":"戰略","meaning":"목적을 달성하기 위한 방법이나 책략.","example":"시험 준비를 위한 효율적인 학습 전략을 세웠다."},
+{"id":83,"word":"유창","hanja":"流暢","meaning":"말이나 글이 거침없이 잘 통함.","example":"외국어를 유창하게 말하려면 꾸준한 연습이 필요하다."},
+{"id":84,"word":"통일성","hanja":"統一性","meaning":"전체가 하나로 고르게 어우러지는 성질.","example":"글의 통일성을 위해 주제와 관련 없는 내용을 삭제했다."},
+{"id":85,"word":"습득","hanja":"習得","meaning":"배워서 익힘.","example":"어린 시절에 언어를 습득하는 속도는 매우 빠르다."},
+{"id":86,"word":"의혹","hanja":"疑惑","meaning":"의심스럽고 이상하게 여기는 마음.","example":"그의 갑작스러운 행동에 의혹이 생겼다."},
+{"id":87,"word":"제기","hanja":"提起","meaning":"의견이나 문제 따위를 내어 놓음.","example":"회의에서 새로운 방안에 대한 문제를 제기했다."},
+{"id":88,"word":"파손","hanja":"破損","meaning":"깨어지거나 상하여 못 쓰게 됨.","example":"이삿짐을 옮기다가 물건이 파손되어 속상했다."},
+{"id":89,"word":"주체","hanja":"主體","meaning":"어떤 행동이나 운동의 중심이 되는 것.","example":"학생이 학습의 주체가 되는 수업이 효과적이다."},
+{"id":90,"word":"복원","hanja":"復原","meaning":"원래대로 회복함.","example":"훼손된 문화재를 원래 모습으로 복원하는 작업이 진행됐다."},
+{"id":91,"word":"복귀","hanja":"復歸","meaning":"본래의 자리나 상태로 되돌아가거나 되돌아옴.","example":"부상에서 회복한 선수가 마침내 경기장에 복귀했다."},
+{"id":92,"word":"훼손","hanja":"毁損","meaning":"체면, 명예 따위를 손상함. 또는 물건을 손상함.","example":"낙서로 문화재를 훼손하는 행위는 엄격히 금지되어 있다."},
+{"id":93,"word":"미관","hanja":"美觀","meaning":"아름다운 경관이나 외관.","example":"도시 미관을 해치는 불법 광고물을 정비해야 한다."},
+{"id":94,"word":"저명인사","hanja":"著名人士","meaning":"사회적으로 이름이 널리 알려진 사람.","example":"강연회에 각 분야의 저명인사들이 초청되었다."},
+{"id":95,"word":"재구성","hanja":"再構成","meaning":"이미 구성된 것을 다시 새롭게 구성함.","example":"기존 이야기를 현대적으로 재구성한 영화가 개봉했다."},
+{"id":96,"word":"창의","hanja":"創意","meaning":"새로운 것을 처음으로 생각해 내는 것.","example":"창의적인 아이디어로 문제를 독창적으로 해결했다."},
+{"id":97,"word":"협업","hanja":"協業","meaning":"여럿이 힘을 합하여 일함.","example":"팀원들이 협업하여 짧은 시간 안에 과제를 완성했다."},
+{"id":98,"word":"매체","hanja":"媒體","meaning":"어떤 작용을 한쪽에서 다른 쪽으로 전달하는 물체, 수단, 기관.","example":"현대인은 다양한 매체를 통해 정보를 얻는다."},
+{"id":99,"word":"복합양식성","hanja":"複合樣式性","meaning":"다양한 의미 전달 방식이 복합적으로 사용되는 성질.","example":"복합양식성을 활용한 광고는 더 큰 효과를 발휘한다."},
+{"id":100,"word":"반향","hanja":"反響","meaning":"어떤 일이 세상에 영향을 미쳐 반응이 일어남.","example":"그 발표는 학계에 큰 반향을 일으켰다."},
+{"id":101,"word":"탐구","hanja":"探究","meaning":"진리, 학문 따위를 파고들어 깊이 연구함.","example":"과학자들은 우주의 비밀을 탐구하는 데 일생을 바쳤다."},
+{"id":102,"word":"이해관계","hanja":"利害關係","meaning":"이익과 손해가 걸려 있는 관계.","example":"두 회사의 이해관계가 맞아떨어져 협력하기로 했다."},
+{"id":103,"word":"배경지식","hanja":"背景知識","meaning":"어떤 내용을 이해하는 데 도움을 주는 이미 알고 있는 지식.","example":"역사 소설을 읽을 때 배경지식이 있으면 이해가 쉽다."},
+{"id":104,"word":"수용자","hanja":"受容者","meaning":"정보나 문화를 받아들이는 사람.","example":"광고는 수용자의 심리를 고려하여 제작된다."},
+{"id":105,"word":"발상","hanja":"發想","meaning":"어떤 생각을 해 냄. 또는 그 생각.","example":"기발한 발상으로 만든 작품이 많은 사람의 관심을 받았다."},
+{"id":106,"word":"소재","hanja":"素材","meaning":"작품 속에서 이야기를 이끌어 가는 재료.","example":"이 소설의 소재는 전쟁으로 인한 이별이다."},
+{"id":107,"word":"주제","hanja":"主題","meaning":"작품이나 글이 말하려는 중심 생각.","example":"시의 주제를 한 문장으로 정리해 보았다."},
+{"id":108,"word":"배경","hanja":"背景","meaning":"사건이 일어나는 시간과 장소, 사회적 환경.","example":"이야기의 배경은 1950년대 어느 시골 마을이다."},
+{"id":109,"word":"인물","hanja":"人物","meaning":"이야기 속에서 행동하고 사고하는 사람.","example":"이 소설의 인물은 모두 평범한 이웃이다."},
+{"id":110,"word":"사건","hanja":"事件","meaning":"이야기 속에서 일어나는 일.","example":"이야기는 작은 사건 하나에서 시작된다."},
+{"id":111,"word":"반전","hanja":"反轉","meaning":"예상하지 못한 쪽으로 상황이 뒤바뀜.","example":"마지막 장면의 반전에 모두 놀랐다."},
+{"id":112,"word":"도입","hanja":"導入","meaning":"글이나 이야기의 처음 부분.","example":"도입에서 작가는 배경을 간단히 소개한다."},
+{"id":113,"word":"운율","hanja":"韻律","meaning":"시에서 느껴지는 리듬.","example":"시를 소리 내어 읽으면 운율이 살아난다."},
+{"id":114,"word":"어조","hanja":"語調","meaning":"말이나 글에 드러나는 화자의 말투.","example":"이 시의 어조는 차분하고 담담하다."},
+{"id":115,"word":"분위기","hanja":"雰圍氣","meaning":"그 자리나 작품에서 풍기는 느낌.","example":"잔잔한 분위기 속에서 발표가 시작되었다."},
+{"id":116,"word":"정서","hanja":"情緒","meaning":"마음속에 일어나는 깊은 느낌.","example":"이 시에는 고향을 그리워하는 정서가 배어 있다."},
+{"id":117,"word":"여운","hanja":"餘韻","meaning":"일이 끝난 뒤에도 남아 있는 느낌.","example":"영화가 끝난 뒤에도 여운이 오래 남았다."},
+{"id":118,"word":"감흥","hanja":"感興","meaning":"마음속에서 일어나는 흥과 감동.","example":"옛 그림을 보며 큰 감흥을 받았다."},
+{"id":119,"word":"장면","hanja":"場面","meaning":"이야기나 연극에서 하나의 사건이 펼쳐지는 때와 곳.","example":"가장 기억에 남는 장면은 마지막 포옹이다."},
+{"id":120,"word":"일대기","hanja":"一代記","meaning":"한 사람의 평생 이야기.","example":"할아버지의 일대기를 글로 정리했다."},
+{"id":121,"word":"자서전","hanja":"自敍傳","meaning":"자신이 겪은 일을 스스로 적은 글.","example":"그는 자서전에서 어린 시절을 자세히 다뤘다."},
+{"id":122,"word":"수필","hanja":"隨筆","meaning":"느낌이나 생각을 자유롭게 쓴 글.","example":"아침 산책을 소재로 한 수필을 읽었다."},
+{"id":123,"word":"희곡","hanja":"戲曲","meaning":"무대에서 공연하기 위해 쓴 대본.","example":"이번 축제에서는 희곡을 직접 써서 공연한다."},
+{"id":124,"word":"시나리오","hanja":"scenario","meaning":"영화나 방송의 대본.","example":"시나리오에 등장인물의 대사가 자세히 적혀 있었다."},
+{"id":125,"word":"우화","hanja":"寓話","meaning":"동식물을 등장시켜 교훈을 전하는 짧은 이야기.","example":"이솝 우화는 짧지만 깊은 가르침을 준다."},
+{"id":126,"word":"전설","hanja":"傳說","meaning":"옛날부터 전해 내려오는 이야기.","example":"마을에 내려오는 전설을 할머니께 들었다."},
+{"id":127,"word":"신화","hanja":"神話","meaning":"신이나 초자연적 존재를 다룬 옛 이야기.","example":"단군 신화는 우리 민족의 시작을 전한다."},
+{"id":128,"word":"민담","hanja":"民譚","meaning":"민간에서 전해 내려오는 이야기.","example":"옛 민담에는 해학이 가득하다."},
+{"id":129,"word":"고전","hanja":"古典","meaning":"오래전에 씌었지만 지금도 가치가 높은 작품.","example":"학기 말에 고전 한 권을 골라 읽기로 했다."},
+{"id":130,"word":"창작","hanja":"創作","meaning":"자신의 생각이나 느낌으로 새로운 것을 만듦.","example":"모둠별로 짧은 동화를 창작해 발표했다."},
+{"id":131,"word":"각색","hanja":"脚色","meaning":"기존 작품을 다른 장르로 바꾸어 다시 만듦.","example":"이 소설은 영화로 각색되어 인기를 끌었다."},
+{"id":132,"word":"서정","hanja":"抒情","meaning":"자기의 감정이나 정서를 그려 냄.","example":"그의 글은 서정이 깊어 읽는 이의 마음을 울린다."},
+{"id":133,"word":"극적","hanja":"劇的","meaning":"연극처럼 긴장과 변화가 큰.","example":"마지막 순간에 극적인 반전이 일어났다."},
+{"id":134,"word":"개념","hanja":"概念","meaning":"여러 사물이나 현상에서 공통되는 속성을 묶어 만든 생각.","example":"먼저 '정의'라는 개념을 정확히 알아야 한다."},
+{"id":135,"word":"법칙","hanja":"法則","meaning":"반드시 지켜지는 일정한 규칙.","example":"만유인력의 법칙을 실험으로 확인했다."},
+{"id":136,"word":"가설","hanja":"假說","meaning":"사실을 설명하기 위해 임시로 세우는 이론.","example":"실험을 시작하기 전에 가설을 세웠다."},
+{"id":137,"word":"검증","hanja":"檢證","meaning":"사실인지 아닌지 확인함.","example":"주장의 타당성을 검증할 근거가 필요하다."},
+{"id":138,"word":"반박","hanja":"反駁","meaning":"남의 주장이나 의견에 반대하여 따져 밝힘.","example":"친구는 내 주장의 허점을 반박했다."},
+{"id":139,"word":"반론","hanja":"反論","meaning":"다른 사람의 주장에 반대하는 의견.","example":"발표를 듣고 반론을 제기하는 학생이 있었다."},
+{"id":140,"word":"옹호","hanja":"擁護","meaning":"남의 주장이나 처지를 감싸 지킴.","example":"그는 토론에서 소수 의견을 옹호했다."},
+{"id":141,"word":"설득","hanja":"說得","meaning":"상대가 그렇게 하도록 마음을 움직임.","example":"근거를 갖추어야 상대를 설득할 수 있다."},
+{"id":142,"word":"동의","hanja":"同意","meaning":"다른 사람의 의견에 찬성함.","example":"충분히 고민한 뒤 동의의 뜻을 밝혔다."},
+{"id":143,"word":"이견","hanja":"異見","meaning":"다른 의견.","example":"이 문제에 대해서는 이견이 있어 토론이 길어졌다."},
+{"id":144,"word":"합의","hanja":"合意","meaning":"서로 뜻이 맞아 의견을 모음.","example":"긴 대화 끝에 규칙을 바꾸는 데 합의했다."},
+{"id":145,"word":"논의","hanja":"論議","meaning":"여러 사람이 의견을 내어 서로 따짐.","example":"학생회에서 급식 개선을 주제로 논의했다."},
+{"id":146,"word":"지적","hanja":"指摘","meaning":"잘못이나 문제가 되는 점을 짚어 말함.","example":"선생님은 글의 논리적 비약을 지적하셨다."},
+{"id":147,"word":"시사점","hanja":"示唆點","meaning":"마음에 새길 만한 가르침이 되는 점.","example":"이 사례에서 우리가 얻을 시사점을 정리했다."},
+{"id":148,"word":"함의","hanja":"含意","meaning":"속에 담겨 있는 뜻.","example":"그 말의 함의를 곰곰이 생각했다."},
+{"id":149,"word":"개선","hanja":"改善","meaning":"잘못된 것이나 모자란 것을 좋게 고침.","example":"불편한 점을 찾아 하나씩 개선했다."},
+{"id":150,"word":"대안","hanja":"代案","meaning":"다른 방향으로 생각해 낸 해결 방안.","example":"값을 낮추는 대신 품질을 지키는 대안을 찾았다."},
+{"id":151,"word":"한계","hanja":"限界","meaning":"더 나아갈 수 없는 마지막 경계.","example":"이 방법에도 분명한 한계가 있다."},
+{"id":152,"word":"오류","hanja":"誤謬","meaning":"잘못된 판단이나 이치에 맞지 않는 점.","example":"계산 과정에서 작은 오류를 발견했다."},
+{"id":153,"word":"편견","hanja":"偏見","meaning":"공정하지 못하고 한쪽으로 치우친 생각.","example":"편견 없이 상대를 대하려고 노력했다."},
+{"id":154,"word":"선입견","hanja":"先入見","meaning":"미리 굳어져 사실과 다르기 쉬운 견해.","example":"지역에 대한 선입견을 버리기로 했다."},
+{"id":155,"word":"과장","hanja":"誇張","meaning":"사실보다 크게 부풀려 표현함.","example":"광고는 효과를 과장하는 경우가 많다."},
+{"id":156,"word":"일반화","hanja":"一般化","meaning":"여러 경우에 두루 들어맞는 것으로 만듦.","example":"한두 사례만 보고 전체를 일반화하면 안 된다."},
+{"id":157,"word":"구체적","hanja":"具體的","meaning":"눈앞에 있는 것처럼 실제적이고 자세한.","example":"계획을 더 구체적으로 적어 보았다."},
+{"id":158,"word":"주관적","hanja":"主觀的","meaning":"자기 자신의 생각이나 느낌에 치우친.","example":"이 글은 작가의 주관적 감상이 잘 드러난다."},
+{"id":159,"word":"합리적","hanja":"合理的","meaning":"이치나 사리에 맞는.","example":"시간을 아끼는 합리적 방법을 함께 찾았다."},
+{"id":160,"word":"정당성","hanja":"正當性","meaning":"그 행동이나 주장이 옳다는 근거.","example":"그 조치의 정당성을 설명할 수 있어야 한다."},
+{"id":161,"word":"적절성","hanja":"適切性","meaning":"꼭 알맞은 정도나 성질.","example":"발표에서 표현의 적절성을 검토했다."},
+{"id":162,"word":"효율성","hanja":"效率性","meaning":"힘에 비해 좋은 결과를 얻는 성질.","example":"이 방법이 효율성이 높아 시간을 아꼈다."},
+{"id":163,"word":"생산성","hanja":"生産性","meaning":"일정한 시간 안에 만들어 내는 성과의 정도.","example":"불필요한 회의를 줄이자 생산성이 올랐다."},
+{"id":164,"word":"확장","hanja":"擴張","meaning":"범위나 규모를 넓힘.","example":"배운 개념을 새 상황에 확장하여 적용했다."},
+{"id":165,"word":"축소","hanja":"縮小","meaning":"크기나 범위를 줄임.","example":"글의 분량을 줄이기 위해 예를 축소했다."},
+{"id":166,"word":"범주","hanja":"範疇","meaning":"같은 성질로 묶이는 범위.","example":"두 단어를 같은 범주에 묶어 정리했다."},
+{"id":167,"word":"유형","hanja":"類型","meaning":"성질이나 모양이 비슷한 것끼리 묶은 갈래.","example":"문제의 유형이 몇 가지로 나뉜다."},
+{"id":168,"word":"사례","hanja":"事例","meaning":"실제로 있었던 구체적인 일.","example":"규칙이 잘 지켜진 사례를 모아 보았다."},
+{"id":169,"word":"통계","hanja":"統計","meaning":"수치를 모아 정리한 자료.","example":"통계에 따르면 하루 독서 시간이 줄고 있다."},
+{"id":170,"word":"지표","hanja":"指標","meaning":"상태나 정도를 헤아릴 수 있는 기준.","example":"행복도를 재는 지표로 무엇을 쓸지 고민했다."},
+{"id":171,"word":"경향","hanja":"傾向","meaning":"일정한 방향으로 기울어지는 성향.","example":"요즘 청소년의 독서 경향이 달라졌다."},
+{"id":172,"word":"추세","hanja":"趨勢","meaning":"일이 나아가는 형세.","example":"인구가 줄어드는 추세가 이어지고 있다."},
+{"id":173,"word":"변수","hanja":"變數","meaning":"결과에 영향을 미치는 변하는 요인.","example":"날씨라는 변수 때문에 결과가 달라졌다."},
+{"id":174,"word":"요인","hanja":"要因","meaning":"어떤 결과를 일으키는 작용을 하는 것.","example":"운동 부족이 비만의 큰 요인으로 꼽힌다."},
+{"id":175,"word":"주안점","hanja":"主眼點","meaning":"가장 중요하게 여겨 살피는 점.","example":"이 글의 주안점은 대화의 힘에 있다."},
+{"id":176,"word":"핵심","hanja":"核心","meaning":"가장 중심이 되는 부분.","example":"이야기의 핵심을 한 문장으로 잡아 보았다."},
+{"id":177,"word":"본질","hanja":"本質","meaning":"겉으로 드러난 것과 달리 근본이 되는 성질.","example":"현상이 아니라 본질을 보려는 노력이 필요하다."},
+{"id":178,"word":"현상","hanja":"現象","meaning":"겉으로 드러나 눈에 보이는 일.","example":"기온이 오르는 현상이 세계 곳곳에서 나타난다."},
+{"id":179,"word":"실체","hanja":"實體","meaning":"겉모습 뒤에 숨어 있는 참모습. 또는 실제로 있는 물체.","example":"소문의 실체를 확인하니 사실과 달랐다."},
+{"id":180,"word":"속성","hanja":"屬性","meaning":"어떤 것에 본디 붙어 있는 성질.","example":"색깔은 사물의 대표적인 속성 가운데 하나다."},
+{"id":181,"word":"구조","hanja":"構造","meaning":"여러 부분이 짜여 있는 방식.","example":"글의 구조를 파악하면 내용이 잘 보인다."},
+{"id":182,"word":"기능","hanja":"機能","meaning":"하는 일이나 작용.","example":"이 장치에는 공기를 맑게 하는 기능도 있다."},
+{"id":183,"word":"역할","hanja":"役割","meaning":"맡은 일이나 해야 할 일.","example":"모둠에서 기록을 하는 역할을 맡았다."},
+{"id":184,"word":"단계","hanja":"段階","meaning":"일이 진행되는 차례의 하나하나.","example":"문제를 풀 때는 단계를 나누어 생각하자."},
+{"id":185,"word":"연계","hanja":"連繫","meaning":"서로 이어 맺거나 이어짐.","example":"이 단원은 앞 단원과 긴밀히 연계되어 있다."},
+{"id":186,"word":"영향","hanja":"影響","meaning":"어떤 일이 다른 것에 미치게 하는 작용.","example":"친구의 말이 내 선택에 큰 영향을 주었다."},
+{"id":187,"word":"반응","hanja":"反應","meaning":"자극을 받아 일어나는 작용이나 행동.","example":"새 발표 방식에 학생들의 반응이 뜨거웠다."},
+{"id":188,"word":"적용","hanja":"適用","meaning":"여러 경우에 알맞게 씀.","example":"새 규칙을 수업 시간에 적용해 보았다."},
+{"id":189,"word":"확산","hanja":"擴散","meaning":"널리 퍼져 나감.","example":"작은 실천이 지역으로 확산되기 시작했다."},
+{"id":190,"word":"융합","hanja":"融合","meaning":"서로 다른 것이 어울려 하나로 합쳐짐.","example":"과학과 예술의 융합을 주제로 전시가 열렸다."},
+{"id":191,"word":"분화","hanja":"分化","meaning":"갈래나 형태가 나뉘어 달라짐.","example":"학문이 발달하며 여러 분야로 분화되었다."},
+{"id":192,"word":"다양성","hanja":"多樣性","meaning":"여러 가지가 고루 섞여 있는 성질.","example":"문화의 다양성을 인정하는 태도가 필요하다."},
+{"id":193,"word":"공동체","hanja":"共同體","meaning":"공통된 목표를 지니고 함께 사는 사람들의 집단.","example":"우리 반도 하나의 작은 공동체이다."},
+{"id":194,"word":"연대","hanja":"連帶","meaning":"여럿이 함께 뜻을 모아 서로 도움.","example":"어려운 이웃과 연대해 문제를 함께 풀었다."},
+{"id":195,"word":"규범","hanja":"規範","meaning":"사람들이 지켜야 할 바른 행동의 기준.","example":"언어의 규범을 지키는 것이 존중의 시작이다."},
+{"id":196,"word":"윤리","hanja":"倫理","meaning":"사람으로서 마땅히 지켜야 할 도리.","example":"인공 지능도 윤리 문제를 함께 생각해야 한다."},
+{"id":197,"word":"도덕","hanja":"道德","meaning":"사람이 사회에서 지켜야 할 옳고 그른 행동의 규칙.","example":"도덕 수업에서 공정한 분배를 다루었다."},
+{"id":198,"word":"권리","hanja":"權利","meaning":"마땅히 누릴 수 있는 자격이나 힘.","example":"학생도 자신의 의견을 낼 권리가 있다."},
+{"id":199,"word":"의무","hanja":"義務","meaning":"마땅히 해야 할 일.","example":"수업에 참여할 의무를 다해야 한다."},
+{"id":200,"word":"평등","hanja":"平等","meaning":"차별 없이 서로 같은 대우를 받음.","example":"교육 기회의 평등을 위해 노력해야 한다."}
+];
+
+// ── 중3 단어 (200개) ──
+const WORDS_3=[
+{"id":1,"word":"심미적","hanja":"審美的","meaning":"미적 감각으로 아름다움을 느끼거나 판단하는 것.","example":"문학은 심미적 체험을 바탕으로 한 소통 활동이다."},
+{"id":2,"word":"사색적","hanja":"思索的","meaning":"깊이 생각하고 이치를 따지는 성질이 있는.","example":"그 시는 사색적이고 성찰적인 분위기가 강하다."},
+{"id":3,"word":"함축적","hanja":"含蓄的","meaning":"말이나 글 속에 많은 뜻이 담겨 있는.","example":"시어의 함축적 의미를 파악하는 것이 시 해석의 핵심이다."},
+{"id":4,"word":"모방","hanja":"模倣","meaning":"다른 것을 본떠서 그대로 따라 함.","example":"모방 시를 창작하여 시의 형식을 익혔다."},
+{"id":5,"word":"선회하다","hanja":"旋回—","meaning":"빙빙 돌며 날다.","example":"제비 한 마리가 서울 하늘을 선회하며 날고 있었다."},
+{"id":6,"word":"열거","hanja":"列擧","meaning":"여러 가지 예나 사실을 낱낱이 늘어놓음.","example":"중심 소재를 열거하여 성찰적 성격을 드러냈다."},
+{"id":7,"word":"포착","hanja":"捕捉","meaning":"어떤 기회나 정황 따위를 재빨리 잡음.","example":"화자가 포착한 것들은 일상 속에서 쉽게 지나칠 수 있다."},
+{"id":8,"word":"주목","hanja":"注目","meaning":"관심을 가지고 주의 깊게 살펴봄.","example":"사소한 것에도 주목하는 시선이 시의 출발점이 된다."},
+{"id":9,"word":"조성","hanja":"造成","meaning":"무엇을 만들어 이룸.","example":"표현하려는 내용을 구체적으로 드러내 시적 분위기를 조성했다."},
+{"id":10,"word":"신비","hanja":"神秘","meaning":"사람의 힘이나 지혜로는 도저히 이해할 수 없을 만큼 신기하고 묘함.","example":"관찰 대상을 통해 생명의 신비를 나타냈다."},
+{"id":11,"word":"환기","hanja":"喚起","meaning":"주의나 여론, 생각 따위를 불러일으킴.","example":"사진을 통해 자신의 심미적 체험을 환기하도록 했다."},
+{"id":12,"word":"밀접하다","hanja":"密接—","meaning":"아주 가깝고 친밀하다.","example":"그 주제는 우리 삶과 매우 밀접하다."},
+{"id":13,"word":"뉘우치다","hanja":"","meaning":"잘못을 깨닫고 마음속으로 후회하다.","example":"매 순간 깨닫고 뉘우치며 자신을 바꿔가고 있다."},
+{"id":14,"word":"진지성","hanja":"眞摯性","meaning":"태도나 자세가 진지한 성질.","example":"강연자는 삶의 진지성에 대해 역설했다."},
+{"id":15,"word":"일화","hanja":"逸話","meaning":"세상에 널리 알려지지 않은 흥미 있는 이야기.","example":"강연자는 자신의 경험을 일화로 제시하여 청중의 흥미를 끌었다."},
+{"id":16,"word":"호응","hanja":"呼應","meaning":"부름이나 요청에 응하거나 답함.","example":"청중의 대답과 호응을 유도하여 강연에 몰입하게 했다."},
+{"id":17,"word":"몰입","hanja":"沒入","meaning":"어떤 일에 깊이 파고들거나 빠져들음.","example":"좋은 강연은 청중이 강연에 몰입하게 만든다."},
+{"id":18,"word":"신뢰도","hanja":"信賴度","meaning":"믿고 의지할 수 있는 정도.","example":"실제 사례를 통해 강연의 신뢰도를 높였다."},
+{"id":19,"word":"우뚝","hanja":"","meaning":"두드러지게 높이 솟아 있는 모양.","example":"노력한 사람은 결국 세상에 우뚝 설 수 있다."},
+{"id":20,"word":"정립","hanja":"定立","meaning":"어떤 사항을 바르게 세우거나 확립함.","example":"자신만의 가치관을 정립하는 것이 중요하다."},
+{"id":21,"word":"당부","hanja":"當付","meaning":"간곡히 부탁함.","example":"선생님은 앞으로 어떤 공부를 해야 하는지 당부하며 강연을 마무리했다."},
+{"id":22,"word":"방치","hanja":"放置","meaning":"내버려 둠.","example":"게시판이 오랫동안 방치되어 먼지가 쌓였다."},
+{"id":23,"word":"현황","hanja":"現況","meaning":"현재의 상태나 상황.","example":"우리 반 게시판의 현황과 활용 방안을 조사했다."},
+{"id":24,"word":"효율적","hanja":"效率的","meaning":"들인 노력과 얻은 결과의 비율이 높은.","example":"게시판을 효율적으로 활용하는 방안을 찾아보았다."},
+{"id":25,"word":"합일","hanja":"合一","meaning":"둘 이상이 합하여 하나가 됨.","example":"사람과 사람 간의 소통과 합일에 의한 감동을 느꼈다."},
+{"id":26,"word":"하모니","hanja":"harmony","meaning":"여러 소리가 조화롭게 어울림.","example":"합창단원들이 아름다운 하모니를 이루어 냈다."},
+{"id":27,"word":"친밀감","hanja":"親密感","meaning":"매우 친하고 가까운 느낌.","example":"인물의 말하기 방식 변화에 따라 친밀감이 형성되었다."},
+{"id":28,"word":"계승","hanja":"繼承","meaning":"조상이나 선임자의 전통이나 문화를 이어받음.","example":"국어로 형성되고 계승되는 다양한 문화를 이해해야 한다."},
+{"id":29,"word":"배열","hanja":"配列","meaning":"일정한 차례나 간격에 따라 벌여 놓음.","example":"문단의 배열을 효과적으로 구성해야 한다."},
+{"id":30,"word":"주체적","hanja":"主體的","meaning":"어떤 일이나 상황에서 자기 스스로 판단하고 행동하는.","example":"담화나 글을 주체적인 관점에서 해석하고 평가했다."},
+{"id":31,"word":"지시어","hanja":"指示語","meaning":"특정 대상이나 방향, 위치를 가리키는 말.","example":"지시어를 적절히 사용하면 글이 자연스럽게 연결된다."},
+{"id":32,"word":"모호하다","hanja":"模糊—","meaning":"말이나 태도가 흐리터분하여 분명하지 않다.","example":"의미가 모호한 표현은 피하고 명확하게 써야 한다."},
+{"id":33,"word":"발산적","hanja":"發散的","meaning":"생각이나 에너지가 여러 방향으로 퍼져 나가는.","example":"주제를 중심에 둔 발산적 사고가 창의적 글쓰기에 필요하다."},
+{"id":34,"word":"일관성","hanja":"一貫性","meaning":"방법이나 태도가 한결같은 성질.","example":"글 전체의 일관성을 유지하며 수정했다."},
+{"id":35,"word":"시제","hanja":"時制","meaning":"동사나 형용사가 나타내는 동작이나 상태의 시간적 위치.","example":"관형사형 어미에 따라 관형절이 표현하는 시제가 달라진다."},
+{"id":36,"word":"대비","hanja":"對比","meaning":"두 가지 이상의 것을 서로 맞대어 비교함.","example":"속담은 선행절과 후행절을 대비하여 의도를 극대화한다."},
+{"id":37,"word":"보편적","hanja":"普遍的","meaning":"모든 것에 두루 미치거나 통하는.","example":"'모든 사람을 위한 디자인'이라는 보편적인 의미로 쓰인다."},
+{"id":38,"word":"사유","hanja":"思惟","meaning":"철학에서 개념, 구성, 판단, 추리 따위를 행하는 인간의 이성 작용.","example":"깊은 사유 없이 내린 판단은 오류를 낳기 쉽다."},
+{"id":39,"word":"유기적","hanja":"有機的","meaning":"각 부분이 서로 밀접하게 연관되어 하나의 전체를 이루는.","example":"글 전체의 내용을 유기적인 관점에서 이해해야 한다."},
+{"id":40,"word":"인지적","hanja":"認知的","meaning":"지식을 얻거나 이해하는 정신 활동과 관련된.","example":"글을 읽으면서 생기는 인지적 문제를 스스로 해결해야 한다."},
+{"id":41,"word":"능동적","hanja":"能動的","meaning":"스스로 의욕적으로 행동하는.","example":"능동적으로 글을 읽으며 스스로 질문을 던졌다."},
+{"id":42,"word":"권위","hanja":"權威","meaning":"남을 지휘하거나 통솔하여 따르게 하는 힘.","example":"왕의 권위와 왕권의 정체성을 구체적으로 알게 되었다."},
+{"id":43,"word":"정체성","hanja":"正體性","meaning":"어떤 존재가 어떤 것인지를 규정하는 특성.","example":"청소년 시기는 자신의 정체성을 찾아가는 중요한 시간이다."},
+{"id":44,"word":"독해","hanja":"讀解","meaning":"글의 내용을 이해하며 읽음.","example":"낱말 뜻을 안다고 해서 독해에 어려움이 없는 것은 아니다."},
+{"id":45,"word":"동원","hanja":"動員","meaning":"어떤 일에 필요한 사람이나 물건 따위를 한데 모음.","example":"이전 경험을 동원하여 현재의 독해를 도왔다."},
+{"id":46,"word":"안간힘","hanja":"","meaning":"있는 힘을 다하여 버티거나 감당하려는 힘.","example":"독해를 돕기 위해 안간힘을 쓰며 기억을 더듬었다."},
+{"id":47,"word":"지대하다","hanja":"至大—","meaning":"매우 크다.","example":"독서가 자아를 인식하는 데 지대한 영향을 미쳤다."},
+{"id":48,"word":"투쟁","hanja":"鬪爭","meaning":"어떤 목적을 이루기 위하여 힘써 싸움.","example":"예술가가 인정을 받기 위해 투쟁하기 시작한 것은 근세 이후이다."},
+{"id":49,"word":"부각","hanja":"浮刻","meaning":"어떤 사물이 두드러지게 드러남.","example":"자아를 찾고자 했던 모습이 작품 속에 고스란히 부각된다."},
+{"id":50,"word":"표방","hanja":"標榜","meaning":"어떤 것을 태도나 목적으로 내세움.","example":"민주주의를 표방하는 사회에서는 모든 시민이 평등해야 한다."},
+{"id":51,"word":"경각심","hanja":"警覺心","meaning":"정신을 바짝 차리고 주의를 기울이는 마음.","example":"환경 파괴의 심각성에 경각심을 가져야 한다."},
+{"id":52,"word":"왜곡","hanja":"歪曲","meaning":"사실과 다르게 해석하거나 그릇되게 함.","example":"음원 시장의 왜곡 문제를 해결해야 한다는 목소리가 높다."},
+{"id":53,"word":"타당하다","hanja":"妥當—","meaning":"사물의 이치에 맞아 옳다.","example":"주장하는 내용에 맞게 타당한 근거를 들어 글을 써야 한다."},
+{"id":54,"word":"동질성","hanja":"同質性","meaning":"서로 같은 성질.","example":"남북한 언어의 동질성과 이질성을 함께 파악해야 한다."},
+{"id":55,"word":"이질성","hanja":"異質性","meaning":"서로 다른 성질.","example":"언어의 이질성이 커지면 소통에 어려움이 생긴다."},
+{"id":56,"word":"논박","hanja":"論駁","meaning":"어떤 의견이나 논설의 잘못된 점을 논리적으로 반박함.","example":"토론에서 상대방의 주장을 타당한 근거로 논박했다."},
+{"id":57,"word":"보편성","hanja":"普遍性","meaning":"모든 것에 두루 미치거나 통하는 성질.","example":"문학은 인간 삶의 보편성과 특수성을 함께 담는다."},
+{"id":58,"word":"특수성","hanja":"特殊性","meaning":"일반적인 것과 달리 특별한 성질.","example":"각 나라 문화의 특수성을 이해하는 것이 중요하다."},
+{"id":59,"word":"통찰","hanja":"洞察","meaning":"예리한 관찰력으로 사물을 꿰뚫어 봄.","example":"문학 속에서 삶의 가치를 발견하고 통찰하는 능력을 길렀다."},
+{"id":60,"word":"제재","hanja":"題材","meaning":"예술 작품이나 학문 연구 따위의 바탕이 되는 재료.","example":"동일한 화제를 다룬 수필과 설명문을 제재로 비교했다."},
+{"id":61,"word":"체계성","hanja":"體系性","meaning":"내용과 결과가 일정한 원리에 따라 짜임새 있게 조직되어 있는 성질.","example":"논문은 내용의 체계성을 갖추어야 신뢰를 얻는다."},
+{"id":62,"word":"징용","hanja":"徵用","meaning":"국가가 국민을 강제로 동원하여 일을 시킴.","example":"전쟁 중 많은 사람이 징용에 끌려 나가야 했다."},
+{"id":63,"word":"봉양","hanja":"奉養","meaning":"부모나 웃어른을 받들어 모심.","example":"심청은 자라면서 아버지를 지극 정성으로 봉양했다."},
+{"id":64,"word":"시주","hanja":"施主","meaning":"절이나 중에게 돈이나 물건 따위를 베풂.","example":"쌀 삼백 석을 시주하면 눈을 뜨게 된다는 말을 믿었다."},
+{"id":65,"word":"하릴없다","hanja":"","meaning":"어찌할 도리가 없다.","example":"만져 보고 이어 본들 속절없고 하릴없다."},
+{"id":66,"word":"앙화","hanja":"殃禍","meaning":"불행하고 나쁜 일.","example":"뉘라서 이 앙화를 내려보냈는가 탄식했다."},
+{"id":67,"word":"논증","hanja":"論證","meaning":"옳고 그름을 이유를 들어 밝힘.","example":"글에 사용된 다양한 논증 방법을 파악하며 읽었다."},
+{"id":68,"word":"귀납","hanja":"歸納","meaning":"개별적인 사실이나 현상에서 일반적인 원리나 법칙을 이끌어 냄.","example":"여러 관찰 사례를 모아 귀납적으로 결론을 도출했다."},
+{"id":69,"word":"연역","hanja":"演繹","meaning":"일반적인 원리나 전제로부터 개별적인 결론을 이끌어 냄.","example":"일반 원칙을 적용하여 연역적으로 답을 구했다."},
+{"id":70,"word":"표절","hanja":"剽竊","meaning":"다른 사람의 저작물의 일부 또는 전부를 몰래 따다 씀.","example":"다른 사람의 연구 결과를 표절하는 것은 학문 윤리에 어긋난다."},
+{"id":71,"word":"분절","hanja":"分節","meaning":"자음, 모음처럼 쉽게 분리되는 음운.","example":"자음과 모음처럼 쉽게 분리되는 음운을 분절 음운이라 한다."},
+{"id":72,"word":"비분절","hanja":"非分節","meaning":"소리의 길이나 높낮이처럼 쉽게 분리되지 않는 음운.","example":"소리의 길이처럼 쉽게 분리되지 않는 음운을 비분절 음운이라 한다."},
+{"id":73,"word":"입론","hanja":"立論","meaning":"토론에서 자기 측의 주장을 논리적으로 내세우는 일.","example":"모둠의 입론을 작성할 때 논거 자료를 충분히 활용했다."},
+{"id":74,"word":"동고동락","hanja":"同苦同樂","meaning":"고생과 즐거움을 함께함.","example":"소와 할머니가 동고동락하는 모습이 작품 속에 담겨 있다."},
+{"id":75,"word":"명료성","hanja":"明瞭性","meaning":"내용이나 표현이 뚜렷하고 분명한 성질.","example":"글의 명료성을 높이기 위해 불필요한 표현을 없앴다."},
+{"id":76,"word":"적막함","hanja":"寂寞—","meaning":"고요하고 쓸쓸함.","example":"멧새 소리는 화자의 적막함을 더욱 강조한다."},
+{"id":77,"word":"향유","hanja":"享有","meaning":"누리어 가짐.","example":"여성과 어린이가 점차 자신의 권리를 향유하게 되었다."},
+{"id":78,"word":"공존","hanja":"共存","meaning":"두 가지 이상의 사물이 함께 존재함.","example":"인간과 자연이 존중과 공존에 기반을 두고 살아가야 한다."},
+{"id":79,"word":"지각력","hanja":"知覺力","meaning":"사물의 이치나 상황을 판단하고 느끼는 능력.","example":"지각력 있는 모든 동물은 고통받지 않을 권리를 갖는다."},
+{"id":80,"word":"부여","hanja":"賦與","meaning":"어떤 것에 가치나 의미를 줌.","example":"새롭고 독창적인 의미를 부여하는 능력을 기른다."},
+{"id":81,"word":"신장","hanja":"伸張","meaning":"힘이나 세력 따위가 늘어남. 또는 그것을 늘림.","example":"글을 쓰는 능력을 신장하기 위한 다양한 활동을 했다."},
+{"id":82,"word":"회귀","hanja":"回歸","meaning":"본디의 자리나 상태로 되돌아감.","example":"필요하다면 앞의 단계로 회귀하여 문제를 해결할 수 있다."},
+{"id":83,"word":"선별","hanja":"選別","meaning":"여럿 가운데서 어떤 기준에 맞는 것을 골라냄.","example":"기존 자료에서 필요한 내용만 선별하여 사용했다."},
+{"id":84,"word":"시상","hanja":"詩想","meaning":"시에서 드러나는 사상이나 생각의 흐름.","example":"이 시는 1연부터 시상이 자연스럽게 이어진다."},
+{"id":85,"word":"시행","hanja":"詩行","meaning":"시를 이루는 한 줄.","example":"시행이 짧아 여백의 느낌이 크다."},
+{"id":86,"word":"음수율","hanja":"音數律","meaning":"글자 수를 기준으로 한 시의 리듬.","example":"전통 시가에서는 음수율이 뚜렷하게 드러난다."},
+{"id":87,"word":"두운","hanja":"頭韻","meaning":"시행의 첫머리에 같은 소리를 거듭 쓰는 기법.","example":"여러 시행의 첫머리를 모두 'ㄱ' 소리로 시작하게 하면 두운을 이룬다."},
+{"id":88,"word":"각운","hanja":"脚韻","meaning":"시행의 끝에 같은 소리를 거듭 쓰는 기법.","example":"영시에서는 각운이 자주 쓰인다."},
+{"id":89,"word":"압운","hanja":"押韻","meaning":"시에서 같은 소리를 규칙적으로 배열하는 일.","example":"압운을 살려 읽으면 시의 리듬이 잘 느껴진다."},
+{"id":90,"word":"산문","hanja":"散文","meaning":"운율에 얽매이지 않고 줄글처럼 쓴 글.","example":"소설과 수필은 산문에 속한다."},
+{"id":91,"word":"운문","hanja":"韻文","meaning":"운율에 맞추어 쓴 글.","example":"시와 노래 가사는 운문에 해당한다."},
+{"id":92,"word":"비극","hanja":"悲劇","meaning":"불행한 결말로 고통과 슬픔을 드러내는 연극.","example":"이 작품은 한 가족의 몰락을 그린 비극이다."},
+{"id":93,"word":"희극","hanja":"喜劇","meaning":"웃음과 익살을 바탕으로 만든 연극.","example":"축제 무대에서는 희극이 큰 호응을 받았다."},
+{"id":94,"word":"독백","hanja":"獨白","meaning":"무대에서 혼자 하는 말.","example":"주인공의 독백이 무대를 압도했다."},
+{"id":95,"word":"방백","hanja":"傍白","meaning":"무대의 다른 인물은 듣지 못하고 관객에게만 전하는 말.","example":"다른 인물 몰래 관객에게만 속마음을 털어놓는 방백이 웃음을 자아냈다."},
+{"id":96,"word":"무대 지시문","hanja":"舞臺指示文","meaning":"희곡에서 대사 외에 무대의 상황이나 인물의 행동을 적은 글.","example":"무대 지시문이 자세해서 장면이 잘 그려졌다."},
+{"id":97,"word":"서정적 자아","hanja":"抒情的自我","meaning":"시에서 감정을 드러내는 화자의 목소리.","example":"이 시에는 번민하는 서정적 자아가 담겨 있다."},
+{"id":98,"word":"시적 대상","hanja":"詩的對象","meaning":"시에서 화자가 마음을 쓰고 표현하는 대상.","example":"시적 대상인 '저수지'는 고향에 대한 그리움을 대신한다."},
+{"id":99,"word":"정서적 거리","hanja":"情緒的距離","meaning":"화자와 대상 사이에 느껴지는 마음의 거리.","example":"시인은 정서적 거리를 두고 상황을 차분히 바라본다."},
+{"id":100,"word":"시조","hanja":"時調","meaning":"고려 말부터 전해 내려온 우리나라 전통 시가.","example":"이 작품은 3장 6구로 된 시조이다."},
+{"id":101,"word":"현대시","hanja":"現代詩","meaning":"형식에 얽매이지 않고 자유롭게 쓴 오늘날의 시.","example":"이 작품은 현대시의 자유로운 형식을 보여 준다."},
+{"id":102,"word":"반증","hanja":"反證","meaning":"어떤 주장이 틀렸음을 보여 주는 증거.","example":"실험 결과는 그의 주장에 대한 반증이 되었다."},
+{"id":103,"word":"입증","hanja":"立證","meaning":"증거를 들어 사실임을 밝힘.","example":"자료를 모아 주장을 입증하려고 애썼다."},
+{"id":104,"word":"자기모순","hanja":"自己矛盾","meaning":"자신의 말이나 행동이 서로 맞지 않음.","example":"앞뒤가 맞지 않는 자기모순에 빠졌다."},
+{"id":105,"word":"순환 논법","hanja":"循環論法","meaning":"결론을 전제로 삼아 빙빙 도는 논증.","example":"'옳은 것은 옳기 때문이다'는 순환 논법이다."},
+{"id":106,"word":"성급한 일반화","hanja":"性急한 一般化","meaning":"적은 사례로 전체를 단정하는 오류.","example":"한 친구의 행동을 전체로 넓히는 것은 성급한 일반화에 해당한다."},
+{"id":107,"word":"흑백 논리","hanja":"黑白論理","meaning":"가운데가 없이 둘 중 하나로만 나누는 사고.","example":"협상에는 흑백 논리로 풀 수 없는 문제가 있다."},
+{"id":108,"word":"인신공격","hanja":"人身攻擊","meaning":"주장 대신 사람 자체를 깎아내리는 논법.","example":"논쟁에서 인신 공격은 설득력을 잃기 마련이다."},
+{"id":109,"word":"권위에 호소","hanja":"權威에 呼訴","meaning":"권위 있는 사람의 말이라는 이유만으로 옳다고 하는 논법.","example":"'전문가가 그렇게 말했으니 맞다'는 권위에 호소하는 오류이다."},
+{"id":110,"word":"다수에 호소","hanja":"多數에 呼訴","meaning":"많은 사람이 믿으니까 옳다는 논법.","example":"여럿이 믿는다는 이유만 내세우는 것은 다수에 호소하는 태도이다."},
+{"id":111,"word":"감정에 호소","hanja":"感情에 呼訴","meaning":"이성 대신 감정을 자극해 주장을 받아들이게 하는 방법.","example":"광고는 종종 감정에 호소하여 구매를 부추긴다."},
+{"id":112,"word":"허수아비 논법","hanja":"","meaning":"상대의 주장을 왜곡해 세워 놓고 공격하는 논법.","example":"상대 말을 비틀어 반박하는 것은 허수아비 논법이다."},
+{"id":113,"word":"논점 일탈","hanja":"論點逸脫","meaning":"따져야 할 핵심에서 벗어남.","example":"답변 중간에 논점 일탈이 생겨 토론이 흐려졌다."},
+{"id":114,"word":"악순환","hanja":"惡循環","meaning":"나쁜 일이 되풀이되는 상황.","example":"잠이 부족하면 집중이 안 되고, 다시 잠이 늦어지는 악순환이 이어진다."},
+{"id":115,"word":"선순환","hanja":"善循環","meaning":"좋은 일이 이어져 더 좋아지는 흐름.","example":"작은 성공이 자신감을 키우는 선순환이 시작되었다."},
+{"id":116,"word":"함축","hanja":"含蓄","meaning":"겉에 드러내지 않고 속에 뜻을 담음.","example":"그 말은 함축이 깊어 여러 해석이 가능하다."},
+{"id":117,"word":"외연","hanja":"外延","meaning":"개념이 가리키는 대상의 범위.","example":"'새'라는 말의 외연에는 참새와 독수리가 모두 들어간다."},
+{"id":118,"word":"내포","hanja":"內包","meaning":"개념이 지니고 있는 성질의 내용.","example":"'학생'이라는 개념의 내포에는 배우는 사람이라는 뜻이 있다."},
+{"id":119,"word":"전이","hanja":"轉移","meaning":"다른 곳이나 다른 대상으로 옮겨 감.","example":"감정이 주변 사물로 전이되는 표현을 찾아보았다."},
+{"id":120,"word":"확대 해석","hanja":"擴大解釋","meaning":"본뜻보다 넓게 풀어 해석함.","example":"한 문장을 근거로 전체를 단정하는 것은 확대 해석이다."},
+{"id":121,"word":"자의적 해석","hanja":"恣意的解釋","meaning":"자기 마음대로 풀어 해석함.","example":"문학 작품을 자의적 해석으로 읽으면 근거가 약해진다."},
+{"id":122,"word":"편향","hanja":"偏向","meaning":"한쪽으로 치우침.","example":"기사가 한쪽으로 편향되어 있다는 지적이 나왔다."},
+{"id":123,"word":"확증 편향","hanja":"確證偏向","meaning":"자기 믿음에 맞는 정보만 받아들이는 경향.","example":"반대 증거를 무시하는 확증 편향을 경계해야 한다."},
+{"id":124,"word":"개연성","hanja":"蓋然性","meaning":"그럴듯하게 일어날 수 있는 정도.","example":"이야기의 개연성이 부족해 결말이 어색하다."},
+{"id":125,"word":"필연성","hanja":"必然性","meaning":"반드시 그렇게 될 수밖에 없는 성질.","example":"그 결말의 필연성을 독자가 납득할 수 있어야 한다."},
+{"id":126,"word":"이중 부정","hanja":"二重否定","meaning":"부정을 두 번 거듭하여 강한 긍정을 나타내는 표현.","example":"'가슴 아프지 않은 사람이 없다'는 이중 부정으로 슬픔을 강조한다."},
+{"id":127,"word":"반성","hanja":"反省","meaning":"자신의 행동이나 마음을 되돌아보고 살핌.","example":"발표를 마치고 내 말투를 반성했다."},
+{"id":128,"word":"비판","hanja":"批判","meaning":"옳고 그름을 따져 잘못을 밝힘.","example":"작품을 비판할 때는 근거가 필요하다."},
+{"id":129,"word":"논평","hanja":"論評","meaning":"사실을 바탕으로 의견을 밝힘.","example":"신문의 논평을 읽으며 생각을 넓혔다."},
+{"id":130,"word":"진단","hanja":"診斷","meaning":"상태를 살펴 판단함.","example":"우리 학교의 독서 실태를 진단해 보았다."},
+{"id":131,"word":"해석","hanja":"解釋","meaning":"말이나 글의 뜻을 풀어 밝힘.","example":"같은 시도 다른 해석이 가능하다."},
+{"id":132,"word":"생략","hanja":"省略","meaning":"필요 없는 부분을 줄여 뺌.","example":"시에서는 생략을 통해 여백을 만든다."},
+{"id":133,"word":"반복","hanja":"反復","meaning":"같은 것을 거듭함.","example":"후렴구의 반복이 시의 리듬을 만든다."},
+{"id":134,"word":"강조","hanja":"強調","meaning":"특히 내세워 두드러지게 함.","example":"가장 중요한 문장을 굵게 써서 강조했다."},
+{"id":135,"word":"문장 성분","hanja":"文章成分","meaning":"문장을 이루면서 일정한 기능을 하는 부분.","example":"문장성분을 표시하며 문장을 분석했다."},
+{"id":136,"word":"주성분","hanja":"主成分","meaning":"문장의 뼈대를 이루는 성분.","example":"주어와 서술어는 문장의 주성분이다."},
+{"id":137,"word":"부속 성분","hanja":"附屬成分","meaning":"주성분을 꾸며 주는 성분.","example":"관형어와 부사어는 부속 성분에 속한다."},
+{"id":138,"word":"독립 성분","hanja":"獨立成分","meaning":"다른 성분과 직접적인 관계없이 쓰이는 성분.","example":"감탄사로 이루어진 독립 성분이 문장 앞에 놓였다."},
+{"id":139,"word":"주어","hanja":"主語","meaning":"문장에서 서술의 주체가 되는 성분.","example":"이 문장의 주어는 '나'이다."},
+{"id":140,"word":"서술어","hanja":"敍述語","meaning":"주어의 상태나 행동을 풀이하는 성분.","example":"'꽃이 피었다'에서 서술어는 '피었다'이다."},
+{"id":141,"word":"목적어","hanja":"目的語","meaning":"서술어가 나타내는 행위의 대상이 되는 성분.","example":"목적어가 있어야 뜻이 온전해지는 동사가 있다."},
+{"id":142,"word":"보어","hanja":"補語","meaning":"'되다', '아니다' 앞에서 서술어의 뜻을 보충하는 성분.","example":"'물이 얼음이 되었다'에서 '얼음이'는 보어이다."},
+{"id":143,"word":"수식어","hanja":"修飾語","meaning":"다른 말의 뜻을 꾸며 주는 성분.","example":"수식어를 알맞게 쓰면 문장의 뜻이 분명해진다."},
+{"id":144,"word":"관형어","hanja":"冠形語","meaning":"뒤에 오는 체언을 꾸미는 성분.","example":"'새 책'에서 '새'는 관형어이다."},
+{"id":145,"word":"부사어","hanja":"副詞語","meaning":"용언이나 다른 말을 꾸미는 성분.","example":"'아주 빠르게'에서 '아주'는 부사어이다."},
+{"id":146,"word":"독립어","hanja":"獨立語","meaning":"문장에서 다른 성분과 이어지지 않고 따로 쓰이는 말.","example":"'철수야, 이리 와'에서 '철수야'는 독립어이다."},
+{"id":147,"word":"겹문장","hanja":"","meaning":"한 문장 안에 다른 문장이 안기거나 이어진 문장.","example":"겹문장은 안은문장과 이어진문장으로 나뉜다."},
+{"id":148,"word":"홑문장","hanja":"","meaning":"주어와 서술어가 한 번만 나타나는 문장.","example":"'새가 운다'는 홑문장이다."},
+{"id":149,"word":"이어진문장","hanja":"","meaning":"둘 이상의 절이 이어져 이루어진 문장.","example":"대등하게 이어진문장에는 연결어미가 쓰인다."},
+{"id":150,"word":"높임 표현","hanja":"높임表現","meaning":"윗사람이나 손님을 높여 말하는 표현.","example":"높임 표현을 쓰면 대화가 더 공손하게 들린다."},
+{"id":151,"word":"시간 표현","hanja":"時間表現","meaning":"시제나 상을 드러내는 표현.","example":"'-았-'은 과거를 나타내는 시간 표현이다."},
+{"id":152,"word":"인용 표현","hanja":"引用表現","meaning":"다른 사람의 말이나 글을 가져다 쓰는 표현.","example":"인용 표현에는 직접 인용과 간접 인용이 있다."},
+{"id":153,"word":"부정 표현","hanja":"否定表現","meaning":"그러함을 아니라고 하는 표현.","example":"'먹지 않았다'는 부정 표현이다."},
+{"id":154,"word":"조사","hanja":"助詞","meaning":"체언이나 부사 따위 뒤에 붙어 문법적 관계를 나타내는 말.","example":"'학교에'의 '에'는 조사이다."},
+{"id":155,"word":"접두사","hanja":"接頭辭","meaning":"어근 앞에 붙어 뜻을 더하는 접사.","example":"'맨손'의 '맨-'은 접두사이다."},
+{"id":156,"word":"접미사","hanja":"接尾辭","meaning":"어근 뒤에 붙어 뜻을 더하거나 품사를 바꾸는 접사.","example":"'선생님'의 '-님'은 접미사이다."},
+{"id":157,"word":"접속어","hanja":"接續語","meaning":"문장이나 문단을 이어 주는 말.","example":"접속어를 적절히 쓰면 글이 매끄러워진다."},
+{"id":158,"word":"문어","hanja":"文語","meaning":"글로 쓰는 데 쓰이는 말투.","example":"보고서에는 문어에 가까운 말투가 어울린다."},
+{"id":159,"word":"구어","hanja":"口語","meaning":"입말로 쓰는 말투.","example":"대화에서는 구어의 특징이 잘 드러난다."},
+{"id":160,"word":"방언","hanja":"方言","meaning":"한 언어가 지역에 따라 갈라진 말.","example":"제주 방언을 조사해 발표했다."},
+{"id":161,"word":"표준어","hanja":"標準語","meaning":"한 언어에서 표준으로 삼는 말.","example":"교과서에는 표준어가 쓰인다."},
+{"id":162,"word":"은어","hanja":"隱語","meaning":"특정 집단만 알아듣는 말.","example":"학생들 사이에서 쓰이는 은어를 조사했다."},
+{"id":163,"word":"속어","hanja":"俗語","meaning":"통속적으로 쓰는 저속한 말.","example":"방송에서는 속어를 쓰지 않는 것이 좋다."},
+{"id":164,"word":"신조어","hanja":"新造語","meaning":"새로 만들어 낸 말.","example":"요즘 신조어를 모르면 대화를 따라가기 어렵다."},
+{"id":165,"word":"고유어","hanja":"固有語","meaning":"우리말에 본디 있던 말.","example":"'하늘'은 고유어이고 '천공'은 한자어이다."},
+{"id":166,"word":"한자어","hanja":"漢字語","meaning":"한자로 이루어진 말.","example":"'독서'는 한자어이다."},
+{"id":167,"word":"외래어","hanja":"外來語","meaning":"외국에서 들어와 우리말처럼 쓰는 말.","example":"'커피'는 외래어이다."},
+{"id":168,"word":"혼종어","hanja":"混種語","meaning":"성질이 다른 말이 섞여 이루어진 말.","example":"'빵집'은 외래어 '빵'과 고유어 '집'이 섞인 혼종어이다."},
+{"id":169,"word":"의성어","hanja":"擬聲語","meaning":"소리를 흉내 내어 만든 말.","example":"'졸졸'은 물소리를 나타내는 의성어이다."},
+{"id":170,"word":"의태어","hanja":"擬態語","meaning":"모양이나 움직임을 흉내 내어 만든 말.","example":"'반짝반짝'은 빛의 움직임을 나타내는 의태어이다."},
+{"id":171,"word":"반의어","hanja":"反義語","meaning":"뜻이 서로 반대되는 말.","example":"'높다'의 반의어는 '낮다'이다."},
+{"id":172,"word":"유의어","hanja":"類義語","meaning":"뜻이 서로 비슷한 말.","example":"'기쁨'과 '환희'는 유의어에 가깝다."},
+{"id":173,"word":"다의어","hanja":"多義語","meaning":"여러 가지 뜻을 지닌 말.","example":"'배'는 다의어로 쓰임이 다양하다."},
+{"id":174,"word":"동음이의어","hanja":"同音異義語","meaning":"소리는 같고 뜻이 다른 말.","example":"'차'는 자동차와 녹차를 모두 가리키는 동음이의어이다."},
+{"id":175,"word":"관용구","hanja":"慣用句","meaning":"둘 이상의 말이 굳어져 원래 뜻과 다른 특별한 뜻을 지닌 표현.","example":"'손을 놓다'는 '하던 일을 그만두다'라는 뜻의 관용구이다."},
+{"id":176,"word":"속담","hanja":"俗談","meaning":"옛사람의 지혜와 경험이 담긴 짧은 말.","example":"'티끌 모아 태산'이라는 속담을 배웠다."},
+{"id":177,"word":"고사성어","hanja":"故事成語","meaning":"옛이야기에서 나온 한자 성어.","example":"고사성어를 익히면 글의 뜻이 잘 풀린다."},
+{"id":178,"word":"새옹지마","hanja":"塞翁之馬","meaning":"화가 복이 되고 복이 화가 된다는 뜻.","example":"시험에 떨어졌지만 그것이 새옹지마가 될지 누가 알겠는가."},
+{"id":179,"word":"오리무중","hanja":"五里霧中","meaning":"짙은 안개 속처럼 방향을 잡기 어려운 상태.","example":"사건의 실마리가 없어 조사는 오리무중이다."},
+{"id":180,"word":"사면초가","hanja":"四面楚歌","meaning":"사방이 적에게 둘러싸여 꼼짝하지 못하는 상태.","example":"친구들이 모두 등을 돌리자 그는 사면초가에 빠졌다."},
+{"id":181,"word":"금상첨화","hanja":"錦上添花","meaning":"좋은 일에 좋은 일이 더해짐.","example":"합격 소식에 장학금까지 받으니 금상첨화다."},
+{"id":182,"word":"설상가상","hanja":"雪上加霜","meaning":"어려운 일에 또 어려운 일이 겹침.","example":"늦은 데다 비까지 와서 설상가상이었다."},
+{"id":183,"word":"자업자득","hanja":"自業自得","meaning":"자기가 저지른 일의 결과를 자기가 받음.","example":"약속을 어기고 화를 입은 것은 자업자득이다."},
+{"id":184,"word":"이심전심","hanja":"以心傳心","meaning":"마음과 마음이 말 없이 통함.","example":"둘은 말없이도 이심전심으로 뜻을 알았다."},
+{"id":185,"word":"우유부단","hanja":"優柔不斷","meaning":"어물어물 망설이기만 하고 결단하지 못함.","example":"우유부단한 태도 때문에 기회를 놓쳤다."},
+{"id":186,"word":"대기만성","hanja":"大器晩成","meaning":"큰 그릇은 늦게 이루어진다는 뜻.","example":"지금은 느려도 대기만성일 수 있으니 기다려 보자."},
+{"id":187,"word":"역지사지","hanja":"易地思之","meaning":"처지를 바꾸어 생각함.","example":"다투기 전에 역지사지의 마음을 가져 보자."},
+{"id":188,"word":"일석이조","hanja":"一石二鳥","meaning":"한 가지 일로 두 가지 이득을 봄.","example":"걸으면서 단어를 외우면 일석이조다."},
+{"id":189,"word":"와신상담","hanja":"臥薪嘗膽","meaning":"원수를 갚기 위해 괴로움을 참고 견딤.","example":"그는 와신상담의 마음으로 다시 도전했다."},
+{"id":190,"word":"결초보은","hanja":"結草報恩","meaning":"죽어서도 은혜를 잊지 않고 갚음.","example":"도움을 받은 그는 결초보은의 마음으로 보답했다."},
+{"id":191,"word":"문전성시","hanja":"門前成市","meaning":"찾아오는 사람이 많아 문 앞이 시장처럼 붐빔.","example":"새로 연 서점이 문전성시를 이루었다."},
+{"id":192,"word":"견물생심","hanja":"見物生心","meaning":"물건을 보면 가지고 싶은 마음이 생김.","example":"진열장의 장난감을 보니 견물생심이라 자꾸 사고 싶어졌다."},
+{"id":193,"word":"다다익선","hanja":"多多益善","meaning":"많으면 많을수록 좋음.","example":"책은 다다익선이라지만 읽을 시간이 문제다."},
+{"id":194,"word":"유비무환","hanja":"有備無患","meaning":"미리 준비하면 걱정이 없다는 뜻.","example":"우산을 미리 챙기는 것이 유비무환이다."},
+{"id":195,"word":"개과천선","hanja":"改過遷善","meaning":"잘못을 고치고 좋은 길로 나아감.","example":"그는 개과천선하여 모범 학생이 되었다."},
+{"id":196,"word":"마이동풍","hanja":"馬耳東風","meaning":"남의 말을 귀담아듣지 않고 흘려버림.","example":"아무리 타일러도 마이동풍이었다."},
+{"id":197,"word":"화룡점정","hanja":"畫龍點睛","meaning":"가장 중요한 부분을 마무리해 작품을 완성함.","example":"마지막 한 문장이 글의 화룡점정이 되었다."},
+{"id":198,"word":"조삼모사","hanja":"朝三暮四","meaning":"눈앞의 차이만 알고 결과가 같음을 모르는 어리석음. 또는 잔꾀로 남을 속임.","example":"조삼모사에 빠지지 말고 전체를 보자."},
+{"id":199,"word":"사필귀정","hanja":"事必歸正","meaning":"모든 일은 마침내 바른 데로 돌아감.","example":"억울한 일이 있어도 사필귀정이라고 믿었다."},
+{"id":200,"word":"유언비어","hanja":"流言蜚語","meaning":"근거 없이 떠도는 말.","example":"유언비어를 퍼뜨리지 않도록 조심해야 한다."}
+];
+
+// ── 고등 단어 (200개) ──
+const WORDS_4=[
+{"id":1,"word":"직유법","hanja":"直喩法","meaning":"'~처럼, ~같이, ~인 양' 등의 연결어를 사용하여 두 대상을 직접 빗대어 표현하는 수사법.","example":"'쟁반같이 둥근 달'은 달의 모양을 쟁반에 직접 빗댄 직유법이다.","similar":["은유법","활유법","의인법"]},
+{"id":2,"word":"은유법","hanja":"隱喩法","meaning":"'A는 B이다' 형식으로 원관념과 보조관념을 동일시하여 비유하는 수사법. 직유와 달리 비유의 연결어를 쓰지 않는다.","example":"'내 마음은 호수요'는 마음과 호수를 동일시한 은유법이다.","similar":["직유법","상징","활유법"]},
+{"id":3,"word":"의인법","hanja":"擬人法","meaning":"인간이 아닌 대상에 인간만의 감정·행동·특성을 부여하여 표현하는 수사법.","example":"'꽃이 활짝 웃는다'는 꽃에 인간의 감정을 부여한 의인법이다.","similar":["활유법","감정이입","의태법"]},
+{"id":4,"word":"활유법","hanja":"活喩法","meaning":"무생물이나 추상적 대상을 생물처럼 생명력 있게 표현하는 수사법. 의인법을 포함하는 더 넓은 개념이다.","example":"'성난 파도'는 무생물인 파도에 생명력을 부여한 활유법이다.","similar":["의인법","감정이입","대구법"]},
+{"id":5,"word":"대구법","hanja":"對句法","meaning":"비슷한 문장 구조나 어조를 짝지어 나란히 배치하여 리듬감과 강조 효과를 내는 수사법.","example":"'봄이 오면 꽃이 피고, 가을이 오면 잎이 진다'는 문장 구조가 짝을 이루는 대구법이다.","similar":["점층법","반복법","대조법"]},
+{"id":6,"word":"설의법","hanja":"設疑法","meaning":"누구나 아는 뻔한 사실을 의문문 형식으로 표현하여 의미를 강조하는 수사법.","example":"'이 얼마나 아름다운가?'는 아름다움을 강조하기 위한 설의법이다.","similar":["영탄법","반어법","도치법"]},
+{"id":7,"word":"반어법","hanja":"反語法","meaning":"실제 속마음이나 상황과 정반대로 표현하여 의미를 강조하거나 풍자하는 수사법.","example":"지각한 학생에게 '참 일찍도 온다'고 말하는 것은 반어법이다.","similar":["역설법","풍자","설의법"]},
+{"id":8,"word":"역설법","hanja":"逆說法","meaning":"겉으로는 모순처럼 보이지만 그 속에 깊은 진리나 의미를 담고 있는 수사법.","example":"'소리 없는 아우성'은 앞뒤가 모순처럼 보이나 진리를 담은 역설법이다.","similar":["반어법","설의법","영탄법"]},
+{"id":9,"word":"영탄법","hanja":"詠嘆法","meaning":"'아아', '오오' 등의 감탄사나 강한 어조를 통해 화자의 감정을 강렬하게 표출하는 수사법.","example":"'아아, 님은 갔지마는'은 이별의 슬픔을 감탄사로 강조한 영탄법이다.","similar":["설의법","도치법","반어법"]},
+{"id":10,"word":"도치법","hanja":"倒置法","meaning":"문장의 정상적인 어순을 바꾸어 특정 부분을 강조하거나 시적 효과를 높이는 수사법.","example":"'가자, 아름다운 고향으로!'는 어순을 바꾸어 '가자'를 강조한 도치법이다.","similar":["설의법","영탄법","대구법"]},
+{"id":11,"word":"돈호법","hanja":"頓呼法","meaning":"사람이나 사물의 이름을 불러 독자나 청중의 주의를 집중시키는 수사법.","example":"'해야 솟아라, 해야 솟아라!'는 해를 직접 부르는 돈호법이다.","similar":["의인법","영탄법","활유법"]},
+{"id":12,"word":"점층법","hanja":"漸層法","meaning":"표현하는 대상의 의미나 규모를 점점 크게 키워나가며 강조하는 수사법.","example":"'눈, 비, 폭풍우가 몰아친다'는 강도를 점점 높이는 점층법이다.","similar":["점강법","대구법","반복법"]},
+{"id":13,"word":"대조법","hanja":"對照法","meaning":"서로 반대되는 속성을 가진 두 대상을 나란히 배치하여 차이를 부각하는 수사법.","example":"'인생은 짧고 예술은 길다'는 두 대상의 차이를 부각한 대조법이다.","similar":["대구법","점층법","반어법"]},
+{"id":14,"word":"감정이입","hanja":"感情移入","meaning":"화자의 감정이나 정서를 자연물이나 사물에 옮겨 넣어 대상도 그렇게 느끼는 것처럼 표현하는 기법.","example":"'슬피 우는 저 뻐꾸기야'는 화자의 슬픔을 뻐꾸기에 이입한 감정이입이다.","similar":["의인법","객관적 상관물","활유법"]},
+{"id":15,"word":"객관적 상관물","hanja":"客觀的 相關物","meaning":"화자의 주관적 정서를 유발하거나 대신 나타내는 구체적인 사물이나 상황.","example":"외로운 화자와 대조되어 정서를 환기하는 시 속의 '꾀꼬리'가 객관적 상관물이다.","similar":["감정이입","상징","시적 화자"]},
+{"id":16,"word":"공감각적 심상","hanja":"共感覺的 心象","meaning":"하나의 감각이 다른 종류의 감각으로 전이되어 표현되는 심상. 반드시 감각의 '전이'가 있어야 한다.","example":"'푸른 종소리'는 청각(종소리)이 시각(푸른)으로 전이된 공감각적 심상이다.","similar":["복합 감각","시적 허용","심상"]},
+{"id":17,"word":"수미상관","hanja":"首尾相關","meaning":"시의 처음(수)과 끝(미)에 같거나 비슷한 시구를 배치하여 안정감과 주제를 강조하는 구성 방식.","example":"1연과 마지막 연의 내용이 동일하게 반복되는 것이 수미상관 구성이다.","similar":["내재율","외형률","음보"]},
+{"id":18,"word":"내재율","hanja":"內在律","meaning":"겉으로 드러나지 않고 시의 의미와 흐름 속에서 자연스럽게 느껴지는 리듬.","example":"형태가 자유로운 현대시에서 느껴지는 리듬감이 내재율이다.","similar":["외형률","음보","수미상관"]},
+{"id":19,"word":"외형률","hanja":"外形律","meaning":"글자 수나 음보가 규칙적으로 겉으로 명확히 드러나는 리듬.","example":"시조의 3·4조, 4음보처럼 눈에 보이는 규칙적인 리듬이 외형률이다.","similar":["내재율","음보","시어"]},
+{"id":20,"word":"음보","hanja":"音步","meaning":"시를 읽을 때 자연스럽게 끊어 읽는 호흡의 단위.","example":"'나 보기가 / 역겨워 / 가실 때에는'처럼 끊어 읽는 단위가 음보이다.","similar":["외형률","내재율","시상 전개"]},
+{"id":21,"word":"상징","hanja":"象徵","meaning":"눈에 보이지 않는 추상적 개념을 구체적인 사물로 나타내는 표현 방식. 비유와 달리 원관념이 직접 드러나지 않는다.","example":"'비둘기'가 평화를 상징하듯, 구체적 사물로 추상적 개념을 나타낸다.","similar":["은유법","객관적 상관물","우의적"]},
+{"id":22,"word":"우의적","hanja":"寓意的","meaning":"직접 말하지 않고 다른 사물이나 동물에 빗대어 교훈이나 풍자를 전달하는 방식.","example":"이솝 우화는 동물을 통해 인간의 삶을 우의적으로 표현한다.","similar":["상징","풍자","역설법"]},
+{"id":23,"word":"관조적 태도","hanja":"觀照的 態度","meaning":"대상과 거리를 두고 차분히 바라보며 이치를 깨닫는 시적 화자의 태도.","example":"떨어지는 낙엽을 보며 삶의 섭리를 생각하는 것이 관조적 태도이다.","similar":["체념적 태도","예찬적 태도","달관적 태도"]},
+{"id":24,"word":"예찬적 태도","hanja":"禮讚的 態度","meaning":"대상을 긍정적으로 높여 칭찬하고 우러러보는 시적 화자의 태도.","example":"'눈부시게 푸른 하늘의 위대함이여'처럼 대상을 높여 칭송하는 것이 예찬적 태도이다.","similar":["관조적 태도","체념적 태도","영탄법"]},
+{"id":25,"word":"체념적 태도","hanja":"諦念的 態度","meaning":"어쩔 수 없다고 단념하거나 현실을 받아들이는 시적 화자의 태도.","example":"'이 또한 내 운명이려니'처럼 현실을 수용하는 것이 체념적 태도이다.","similar":["관조적 태도","달관적 태도","예찬적 태도"]},
+{"id":26,"word":"시적 화자","hanja":"詩的話者","meaning":"시 속에서 말하는 사람. 작가 자신과 일치할 수도 있고 다를 수도 있다.","example":"시 속의 '나'는 작가 자신이 아닐 수 있는 시적 화자이다.","similar":["관조적 태도","서술자","시상 전개"]},
+{"id":27,"word":"시상 전개","hanja":"詩想展開","meaning":"시의 내용이나 화자의 감정이 흘러가는 흐름과 방식.","example":"시간의 흐름이나 공간의 이동에 따라 시상이 전개될 수 있다.","similar":["수미상관","내재율","시어"]},
+{"id":28,"word":"시어","hanja":"詩語","meaning":"시에 쓰인 언어로, 일상어와 달리 압축되고 함축적인 의미를 지닌다.","example":"윤동주 시의 '별'은 희망과 이상을 함축하는 시어이다.","similar":["상징","시상 전개","시적 화자"]},
+{"id":29,"word":"서술자","hanja":"敍述者","meaning":"소설 속에서 독자에게 이야기를 전달하는 가상의 존재. 작가와 구별된다.","example":"1인칭 소설의 '나'가 서술자로서 이야기를 직접 들려준다.","similar":["시적 화자","전지적 작가 시점","1인칭 관찰자 시점"]},
+{"id":30,"word":"전지적 작가 시점","hanja":"全知的作家視點","meaning":"작품 밖의 서술자가 신처럼 모든 인물의 속마음, 과거, 미래까지 알고 서술하는 시점.","example":"'철수는 속으로 몹시 당황하며 후회했다'처럼 인물 내면을 서술자가 아는 시점이 전지적 작가 시점이다.","similar":["1인칭 주인공 시점","3인칭 관찰자 시점","서술자"]},
+{"id":31,"word":"1인칭 주인공 시점","hanja":"一人稱主人公視點","meaning":"주인공인 '나'가 자신의 사건과 심리를 직접 이야기하는 시점.","example":"'나는 오늘 참 슬픈 일을 겪었다'처럼 주인공이 직접 서술하는 시점이다.","similar":["1인칭 관찰자 시점","전지적 작가 시점","서술자"]},
+{"id":32,"word":"1인칭 관찰자 시점","hanja":"一人稱觀察者視點","meaning":"작품 속 인물인 '나'가 주인공을 관찰하여 전달하는 시점. '나'는 주인공이 아니다.","example":"'내가 보기에 그(주인공)는 참 이상한 사람이었다'처럼 주변 인물이 주인공을 관찰하는 시점이다.","similar":["1인칭 주인공 시점","전지적 작가 시점","3인칭 관찰자 시점"]},
+{"id":33,"word":"3인칭 관찰자 시점","hanja":"三人稱觀察者視點","meaning":"작품 밖의 서술자가 인물의 내면을 모르고 외부의 행동과 대화만을 객관적으로 묘사하는 시점.","example":"'철수는 아무 말 없이 창밖만 바라보았다'처럼 외부만 서술하는 시점이다.","similar":["전지적 작가 시점","1인칭 관찰자 시점","요약적 제시"]},
+{"id":34,"word":"복선","hanja":"伏線","meaning":"앞으로 일어날 사건을 독자가 짐작할 수 있도록 미리 깔아두는 서사 장치.","example":"비가 올 것 같은 흐린 날씨 묘사가 불행한 결말을 암시하는 복선이다.","similar":["액자식 구성","역순행적 구성","서사"]},
+{"id":35,"word":"액자식 구성","hanja":"額子式構成","meaning":"바깥 이야기(외화) 속에 핵심 이야기(내화)가 들어있는 이중 구조.","example":"할머니가 손자에게 옛날이야기를 들려주는 형식이 액자식 구성이다.","similar":["역순행적 구성","순행적 구성","복선"]},
+{"id":36,"word":"역순행적 구성","hanja":"逆順行的構成","meaning":"시간의 흐름을 거슬러 현재에서 과거로 돌아가는 소설 구성 방식.","example":"어른이 된 주인공이 어린 시절을 회상하는 방식이 역순행적 구성이다.","similar":["순행적 구성","액자식 구성","복선"]},
+{"id":37,"word":"전형적 인물","hanja":"典型的人物","meaning":"특정 집단이나 계층을 대표하는 보편적인 성격을 가진 인물.","example":"고전 소설의 충신이나 악처는 특정 계층을 대표하는 전형적 인물이다.","similar":["개성적 인물","평면적 인물","입체적 인물"]},
+{"id":38,"word":"입체적 인물","hanja":"立體的人物","meaning":"사건을 겪으며 성격이나 가치관이 변화하는 인물.","example":"이기적이었다가 타인을 위해 희생하게 된 주인공이 입체적 인물이다.","similar":["평면적 인물","전형적 인물","개성적 인물"]},
+{"id":39,"word":"풍자","hanja":"諷刺","meaning":"사회의 부정적인 면이나 인간의 어리석음을 간접적으로 비웃으며 비판하는 표현 방식.","example":"양반의 무능함을 조롱하는 판소리나 탈춤이 풍자에 해당한다.","similar":["해학","반어법","우의적"]},
+{"id":40,"word":"해학","hanja":"諧謔","meaning":"대상을 우스꽝스럽게 표현하여 웃음을 유발하지만 그 속에 연민과 동정심을 담는 표현 방식.","example":"김유정 소설 속 어리숙한 인물을 통해 드러나는 웃음이 해학이다.","similar":["풍자","반어법","골계미"]},
+{"id":41,"word":"내적 갈등","hanja":"內的葛藤","meaning":"인물의 마음속에서 일어나는 심리적 고민이나 대립.","example":"진실을 말할지 침묵할지 양심의 가책을 느끼는 주인공의 고민이 내적 갈등이다.","similar":["외적 갈등","절정","위기"]},
+{"id":42,"word":"외적 갈등","hanja":"外的葛藤","meaning":"인물과 다른 인물, 사회, 자연, 운명 등 외부 환경 사이의 대립.","example":"독립운동가와 일제 경찰의 대립이 외적 갈등이다.","similar":["내적 갈등","절정","위기"]},
+{"id":43,"word":"요약적 제시","hanja":"要約的提示","meaning":"서술자가 긴 시간의 사건이나 정보를 짧게 간추려 직접 설명하는 서술 방식.","example":"'그 후로 10년의 세월이 무심히 흘렀다'처럼 서술자가 시간을 압축하는 방식이다.","similar":["묘사","서사","3인칭 관찰자 시점"]},
+{"id":44,"word":"모티프","hanja":"motif","meaning":"이야기의 뼈대가 되는 반복적이고 기본적인 동기나 소재.","example":"계모의 학대, 변신, 영웅의 성장 등이 이야기의 반복되는 모티프이다.","similar":["복선","액자식 구성","전형적 인물"]},
+{"id":45,"word":"논지","hanja":"論旨","meaning":"글쓴이가 글 전체를 통해 주장하고자 하는 핵심적인 생각.","example":"이 글의 논지는 '무분별한 개발을 멈춰야 한다'이다.","similar":["요지","전제","논거"]},
+{"id":46,"word":"요지","hanja":"要旨","meaning":"글이나 문단의 핵심 내용을 간략하게 요약한 것.","example":"1문단의 요지를 파악하며 글을 읽어야 한다.","similar":["논지","전제","개요"]},
+{"id":47,"word":"연역법","hanja":"演繹法","meaning":"일반적인 원리나 법칙에서 구체적이고 개별적인 사실을 이끌어내는 논리 방법.","example":"'사람은 죽는다 → 소크라테스는 사람이다 → 소크라테스는 죽는다'가 연역법이다.","similar":["귀납법","유추","변증법"]},
+{"id":48,"word":"귀납법","hanja":"歸納法","meaning":"구체적인 여러 사례를 모아 일반적인 원리나 결론을 이끌어내는 논리 방법.","example":"'참새, 까치, 비둘기가 난다 → 모든 새는 난다'가 귀납법이다.","similar":["연역법","유추","귀납적 도약"]},
+{"id":49,"word":"유추","hanja":"類推","meaning":"두 대상의 비슷한 속성을 바탕으로, 다른 속성도 비슷할 것이라 미루어 짐작하는 논리.","example":"정교한 시계에 설계자가 있듯이 정교한 우주도 창조자가 있다는 것이 유추이다.","similar":["귀납법","연역법","추론"]},
+{"id":50,"word":"분류","hanja":"分類","meaning":"일정한 기준에 따라 대상을 같은 종류끼리 묶거나 나누어 설명하는 방법.","example":"쓰레기를 종이류, 플라스틱류, 캔류로 나누는 것이 분류이다.","similar":["분석","정의","비교"]},
+{"id":51,"word":"분석","hanja":"分析","meaning":"하나의 대상을 구성하는 여러 요소로 쪼개어 부분별로 설명하는 방법.","example":"시계를 톱니바퀴, 태엽, 시곗바늘로 쪼개어 설명하는 것이 분석이다.","similar":["분류","정의","과정"]},
+{"id":52,"word":"비교","hanja":"比較","meaning":"두 개 이상의 대상에서 비슷한 점(공통점)을 중심으로 설명하는 방법.","example":"한국어와 일본어의 어순이 같다는 공통점을 밝히는 것이 비교이다.","similar":["대조","분류","인과"]},
+{"id":53,"word":"대조","hanja":"對照","meaning":"두 개 이상의 대상에서 다른 점(차이점)을 중심으로 설명하는 방법.","example":"북극은 바다이고 남극은 대륙이라는 차이를 밝히는 것이 대조이다.","similar":["비교","분류","대조법"]},
+{"id":54,"word":"인과","hanja":"因果","meaning":"원인과 그로 인해 발생한 결과의 관계로 사물을 설명하는 방법.","example":"온실가스 증가가 원인이 되어 지구 온난화가 심해졌다고 설명하는 것이 인과이다.","similar":["과정","귀납법","연역법"]},
+{"id":55,"word":"통시적 관점","hanja":"通時的觀點","meaning":"시간의 흐름에 따른 역사적 변화 과정을 살펴보는 관점.","example":"한글이 15세기 창제부터 현대까지 어떻게 변했는지 연구하는 것이 통시적 관점이다.","similar":["공시적 관점","거시적 관점","미시적 관점"]},
+{"id":56,"word":"공시적 관점","hanja":"共時的觀點","meaning":"시간의 흐름을 멈추고 특정 시점의 상태나 구조를 살펴보는 관점.","example":"2024년 현재 한국 10대들의 언어 습관을 분석하는 것이 공시적 관점이다.","similar":["통시적 관점","미시적 관점","거시적 관점"]},
+{"id":57,"word":"타당성","hanja":"妥當性","meaning":"글의 주장이나 근거가 이치에 맞고 합리적인지를 평가하는 기준.","example":"주장에 비해 근거가 빈약하면 타당성이 떨어진다.","similar":["신뢰성","논거","객관성"]},
+{"id":58,"word":"신뢰성","hanja":"信賴性","meaning":"글에 쓰인 정보나 출처가 믿을 만한지를 평가하는 기준.","example":"전문가의 의견을 인용하면 글의 신뢰성이 높아진다.","similar":["타당성","논거","객관성"]},
+{"id":59,"word":"통념","hanja":"通念","meaning":"사회 구성원들이 널리 인정하고 있는 일반적이고 습관적인 생각.","example":"'실패는 무조건 나쁜 것이다'라는 사회적 통념을 깨는 시각이 필요하다.","similar":["객관성","타당성","주관성"]},
+{"id":60,"word":"변증법","hanja":"辯證法","meaning":"정(기존 주장)과 반(반론)이 부딪혀 합(더 나은 결론)으로 나아가는 논리 방법.","example":"개발(정)과 보존(반)의 갈등 끝에 친환경 개발(합)을 도출하는 것이 변증법이다.","similar":["연역법","귀납법","유추"]},
+{"id":61,"word":"형태소","hanja":"形態素","meaning":"뜻을 가진 가장 작은 말의 단위. 더 쪼개면 의미가 사라진다.","example":"'풋사과'는 '풋-'과 '사과' 두 형태소로 나뉜다.","similar":["음운","어근","접사"]},
+{"id":62,"word":"실질 형태소","hanja":"實質形態素","meaning":"구체적인 대상이나 상태 등 실질적인 의미를 가진 형태소.","example":"'밥을 먹다'에서 '밥', '먹-'이 실질 형태소이다.","similar":["형식 형태소","자립 형태소","의존 형태소"]},
+{"id":63,"word":"형식 형태소","hanja":"形式形態素","meaning":"문법적인 기능만 하고 실질적 의미가 없는 형태소. 조사, 어미, 접사가 해당된다.","example":"'밥을 먹다'에서 '-을', '-다'가 형식 형태소이다.","similar":["실질 형태소","자립 형태소","의존 형태소"]},
+{"id":64,"word":"자립 형태소","hanja":"自立形態素","meaning":"다른 말의 도움 없이 혼자 단독으로 단어가 될 수 있는 형태소.","example":"'바다', '하늘', '책'이 자립 형태소이다.","similar":["의존 형태소","실질 형태소","형식 형태소"]},
+{"id":65,"word":"의존 형태소","hanja":"依存形態素","meaning":"반드시 다른 말에 붙어서만 쓰일 수 있는 형태소.","example":"'먹었다'의 '먹-', '-었-', '-다'는 모두 의존 형태소이다.","similar":["자립 형태소","형식 형태소","실질 형태소"]},
+{"id":66,"word":"수식언","hanja":"修飾言","meaning":"뒤에 오는 다른 말을 꾸며 주는 역할을 하는 단어. 관형사와 부사가 이에 해당한다.","example":"'새 신발'의 '새'(관형사), '매우 빠르다'의 '매우'(부사)가 수식언이다.","similar":["체언","용언","관계언"]},
+{"id":67,"word":"관계언","hanja":"關係言","meaning":"체언 뒤에 붙어 문장 성분 사이의 문법적 관계를 나타내는 단어. 조사가 이에 해당한다.","example":"'철수가 학교에 간다'에서 '가', '에'가 관계언(조사)이다.","similar":["체언","용언","수식언"]},
+{"id":68,"word":"독립언","hanja":"獨立言","meaning":"다른 문장 성분과 독립적으로 쓰이는 단어. 감탄사가 이에 해당한다.","example":"'앗, 차가워!'에서 '앗'이 독립언(감탄사)이다.","similar":["관계언","수식언","체언"]},
+{"id":69,"word":"어간","hanja":"語幹","meaning":"용언이 활용할 때 변하지 않는 앞부분.","example":"'먹고, 먹으니, 먹어서'에서 '먹-'이 어간이다.","similar":["어미","용언","접사"]},
+{"id":70,"word":"어미","hanja":"語尾","meaning":"용언이 활용될 때 문법적 역할에 따라 다양하게 변하는 뒷부분.","example":"'먹고, 먹으니'에서 '-고', '-으니'가 어미이다.","similar":["어간","용언","형식 형태소"]},
+{"id":71,"word":"주동 표현","hanja":"主動表現","meaning":"주어가 자기 힘으로 동작을 직접 하는 표현.","example":"'아이가 밥을 먹는다'는 주어가 직접 행동하는 주동 표현이다.","similar":["사동 표현","능동 표현","피동 표현"]},
+{"id":72,"word":"사동 표현","hanja":"使動表現","meaning":"주어가 다른 대상에게 어떤 동작을 하도록 시키는 표현.","example":"'엄마가 아이에게 밥을 먹인다'처럼 남에게 동작을 시키는 것이 사동 표현이다.","similar":["주동 표현","피동 표현","능동 표현"]},
+{"id":73,"word":"능동 표현","hanja":"能動表現","meaning":"주어가 제 힘으로 행동하는 표현.","example":"'고양이가 쥐를 잡았다'는 주어가 스스로 행동하는 능동 표현이다.","similar":["피동 표현","주동 표현","사동 표현"]},
+{"id":74,"word":"피동 표현","hanja":"被動表現","meaning":"주어가 다른 대상의 행동을 당하는 표현.","example":"'쥐가 고양이에게 잡혔다'는 주어가 행동을 당하는 피동 표현이다.","similar":["능동 표현","사동 표현","주동 표현"]},
+{"id":75,"word":"음운의 교체","hanja":"音韻의交替","meaning":"한 음운이 주변 환경에 따라 다른 음운으로 바뀌는 현상.","example":"'국물'이 [궁물]로 발음되는 비음화가 음운의 교체이다.","similar":["음운의 탈락","음운의 축약","음운의 첨가"]},
+{"id":76,"word":"음운의 탈락","hanja":"音韻의脫落","meaning":"원래 있던 두 음운 중 하나가 없어지는 현상.","example":"'솔+나무'가 '소나무'가 되는 것처럼 ㄹ이 없어지는 것이 음운의 탈락이다.","similar":["음운의 교체","음운의 축약","음운의 첨가"]},
+{"id":77,"word":"음운의 축약","hanja":"音韻의縮約","meaning":"두 음운이 합쳐져 제3의 새로운 하나의 음운으로 줄어드는 현상.","example":"'좋+다'가 [조타]로 발음될 때 ㅎ과 ㄷ이 ㅌ으로 합쳐지는 것이 음운의 축약이다.","similar":["음운의 교체","음운의 탈락","음운의 첨가"]},
+{"id":78,"word":"음운의 첨가","hanja":"音韻의添加","meaning":"두 형태소가 만날 때 원래 없던 음운이 새로 끼어드는 현상.","example":"'솜+이불'이 [솜니불]로 발음될 때 ㄴ이 새로 생기는 것이 음운의 첨가이다.","similar":["음운의 교체","음운의 탈락","음운의 축약"]},
+{"id":79,"word":"주체 높임법","hanja":"主體높임법","meaning":"문장의 주어(서술어의 주체)를 높이는 방법. 주로 '-시-'나 '께서'를 사용한다.","example":"'할아버지께서 집에 오신다'는 주어인 할아버지를 높이는 주체 높임법이다.","similar":["객체 높임법","상대 높임법","시제"]},
+{"id":80,"word":"객체 높임법","hanja":"客體높임법","meaning":"문장의 목적어나 부사어(동작의 대상)를 높이는 방법. '드리다', '모시다' 같은 특수 어휘를 사용한다.","example":"'나는 선물을 할아버지께 드렸다'는 목적어를 높이는 객체 높임법이다.","similar":["주체 높임법","상대 높임법","어미"]},
+{"id":81,"word":"상대 높임법","hanja":"相對높임법","meaning":"말을 듣는 상대방(청자)을 높이거나 낮추어 말하는 방법. 종결 어미로 조절한다.","example":"'식사하십시오'(하십시오체)와 '밥 먹어라'(해라체)는 상대 높임법의 차이이다.","similar":["주체 높임법","객체 높임법","어미"]},
+{"id":82,"word":"병렬적 구조","hanja":"並列的構造","meaning":"중요도가 비슷한 여러 내용들을 나란히 나열하는 글의 전개 방식.","example":"'첫째~, 둘째~, 셋째~'처럼 내용을 나란히 나열하는 것이 병렬적 구조이다.","similar":["대구법","분류","과정"]},
+{"id":83,"word":"상술","hanja":"詳述","meaning":"앞에서 말한 내용을 더 자세하게 풀어서 설명하는 방법.","example":"'즉, 다시 말해서'로 이어지는 문장이 상술에 해당한다.","similar":["부연","예시","정의"]},
+{"id":84,"word":"부연","hanja":"敷衍","meaning":"본론에 덧붙여 이해를 돕기 위해 보충하여 설명하는 방법.","example":"'(단, 이 수치는 작년 기준임)'처럼 덧붙이는 설명이 부연이다.","similar":["상술","예시","정의"]},
+{"id":85,"word":"거시적 관점","hanja":"巨視的觀點","meaning":"숲을 보듯 대상을 넓고 크게 전체적인 맥락에서 파악하는 관점.","example":"국가 경제 전체의 흐름을 분석하는 것이 거시적 관점이다.","similar":["미시적 관점","통시적 관점","공시적 관점"]},
+{"id":86,"word":"미시적 관점","hanja":"微視的觀點","meaning":"나무를 보듯 대상을 작고 세밀하게 파악하는 관점.","example":"개별 기업이나 특정 소비자의 행동 패턴을 분석하는 것이 미시적 관점이다.","similar":["거시적 관점","공시적 관점","통시적 관점"]},
+{"id":87,"word":"순행적 구성","hanja":"順行的構成","meaning":"시간의 흐름(과거→현재→미래)에 따라 자연스럽게 사건을 전개하는 소설 구성 방식.","example":"인물의 일대기를 다룬 영웅 소설이 순행적 구성을 따른다.","similar":["역순행적 구성","액자식 구성","발단"]},
+{"id":88,"word":"평면적 인물","hanja":"平面的人物","meaning":"처음부터 끝까지 성격이나 태도가 변하지 않는 인물.","example":"처음부터 끝까지 착한 성격을 유지하는 콩쥐가 평면적 인물이다.","similar":["입체적 인물","전형적 인물","개성적 인물"]},
+{"id":89,"word":"개성적 인물","hanja":"個性的人物","meaning":"특정 계층에 얽매이지 않고 자신만의 독특한 개성을 가진 인물.","example":"기존의 틀을 깨는 엉뚱한 현대 소설의 주인공이 개성적 인물이다.","similar":["전형적 인물","입체적 인물","평면적 인물"]},
+{"id":90,"word":"공간적 배경","hanja":"空間的背景","meaning":"소설 속 사건이 일어나는 구체적인 장소.","example":"1930년대 서울 종로가 소설의 공간적 배경이다.","similar":["시간적 배경","서술자","전지적 작가 시점"]},
+{"id":91,"word":"발단","hanja":"發端","meaning":"소설의 도입부로, 인물과 배경이 소개되고 사건의 실마리가 나타나는 단계.","example":"흥부와 놀부가 한 마을에 살았다는 설명이 발단이다.","similar":["전개","위기","절정"]},
+{"id":92,"word":"절정","hanja":"絶頂","meaning":"소설에서 갈등이 최고조에 달하고 문제 해결의 전환점이 되는 단계.","example":"주인공과 악당의 대립이 마침내 정면으로 부딪치는 장면이 절정이다.","similar":["위기","발단","결말"]},
+{"id":93,"word":"점강법","hanja":"漸降法","meaning":"표현하는 대상의 의미나 규모를 점점 작게 줄여나가는 수사법.","example":"'태산이 평지가 되고, 평지가 흙덩이가 된다'는 점강법이다.","similar":["점층법","대구법","대조법"]},
+{"id":94,"word":"서사","hanja":"敍事","meaning":"시간의 흐름에 따라 사건이 진행되는 과정을 서술하는 방법.","example":"'문을 열고 나가서 지나가는 택시를 잡아탔다'처럼 행동의 순서를 서술하는 것이다.","similar":["묘사","요약적 제시","복선"]},
+{"id":95,"word":"묘사","hanja":"描寫","meaning":"대상을 눈으로 보는 것처럼 구체적이고 생생하게 그림 그리듯 표현하는 서술 방식.","example":"'낡은 외투에 구멍 난 양말을 신은 앙상한 노인'처럼 구체적으로 표현하는 것이 묘사이다.","similar":["요약적 제시","서사","3인칭 관찰자 시점"]},
+{"id":96,"word":"음운","hanja":"音韻","meaning":"말의 뜻을 구별해 주는 소리의 가장 작은 단위. 자음, 모음, 소리의 길이 등이 해당한다.","example":"'물'과 '불'은 ㅁ과 ㅂ이라는 음운 차이 때문에 뜻이 달라진다.","similar":["형태소","음운의 교체","분절"]},
+{"id":97,"word":"정의","hanja":"定義","meaning":"어떤 개념이나 대상의 뜻을 명확하게 밝혀 규정하는 설명 방법.","example":"'인간은 이성을 가진 동물이다'처럼 개념을 규정하는 것이 정의이다.","similar":["예시","분석","분류"]},
+{"id":98,"word":"예시","hanja":"例示","meaning":"구체적이고 친숙한 예를 들어 독자의 이해를 돕는 설명 방법.","example":"'포유류에는 개, 고양이, 고래 등이 있다'처럼 구체적 예를 드는 것이 예시이다.","similar":["정의","분석","부연"]},
+{"id":99,"word":"논거","hanja":"論據","meaning":"주장을 뒷받침하기 위해 제시하는 사실적·논리적 근거.","example":"통계청의 2023년 인구 데이터를 논거로 제시하면 주장의 신뢰성이 높아진다.","similar":["전제","타당성","신뢰성"]},
+{"id":100,"word":"전제","hanja":"前提","meaning":"어떤 주장을 하기 위해 밑바탕에 미리 깔아 두는 조건이나 사실.","example":"'모든 생명은 존귀하다'는 전제하에 사형제 폐지를 주장할 수 있다.","similar":["논거","논지","타당성"]},
+{"id":101,"word":"복합 감각","hanja":"複合感覺","meaning":"두 개 이상의 감각이 전이 없이 단순히 나열되어 표현되는 방식. 공감각과 구별해야 한다.","example":"'붉은 꽃과 향기로운 냄새'처럼 시각과 후각이 단순 나열된 것이 복합 감각이다.","similar":["공감각적 심상","심상","시어"]},
+{"id":102,"word":"달관적 태도","hanja":"達觀的態度","meaning":"세속적인 욕심에서 벗어나 초연하게 인생을 바라보는 태도.","example":"명예나 돈에 얽매이지 않고 자연 속에 사는 것을 즐기는 것이 달관적 태도이다.","similar":["관조적 태도","체념적 태도","예찬적 태도"]},
+{"id":103,"word":"회고적 어조","hanja":"回顧的語調","meaning":"과거의 일을 돌이켜 생각하며 말하는 말투.","example":"어른이 된 화자가 어린 시절을 떠올리며 서술하는 것이 회고적 어조이다.","similar":["역순행적 구성","관조적 태도","달관적 태도"]},
+{"id":104,"word":"이면적 의미","hanja":"裏面的意味","meaning":"겉으로 드러난 표면적 의미 뒤에 숨겨진 작가의 진짜 의도나 상징.","example":"단순한 자연 묘사 뒤에 숨겨진 작가의 저항 정신이 이면적 의미이다.","similar":["상징","우의적","감정이입"]},
+{"id":105,"word":"주관성","hanja":"主觀性","meaning":"개인의 생각, 감정, 가치관이 개입되는 성질.","example":"'오늘 날씨가 너무 더워서 짜증이 난다'는 주관적인 표현이다.","similar":["객관성","타당성","통념"]},
+{"id":106,"word":"객관성","hanja":"客觀性","meaning":"개인의 감정이나 선입견을 배제하고 누구나 인정할 수 있는 사실에만 근거하는 성질.","example":"'온도계가 30도를 가리키고 있다'는 객관적인 표현이다.","similar":["주관성","타당성","신뢰성"]},
+{"id":107,"word":"과정","hanja":"過程","meaning":"어떤 일이 일어나는 시간적 순서나 절차에 따라 단계적으로 설명하는 방법.","example":"라면을 끓이는 순서를 단계별로 설명하는 것이 과정 방법이다.","similar":["인과","서사","분석"]},
+{"id":108,"word":"위기","hanja":"危機","meaning":"소설 구성에서 갈등이 심화되고 긴장감이 높아지는 단계.","example":"주인공이 극도로 어려운 상황에 몰리는 장면이 위기 단계이다.","similar":["발단","절정","결말"]},
+{"id":109,"word":"결말","hanja":"結末","meaning":"소설 구성에서 모든 갈등이 해소되고 사건이 마무리되는 단계.","example":"흥부는 부자가 되고 놀부는 개과천선하는 장면이 결말이다.","similar":["발단","위기","절정"]},
+{"id":110,"word":"역설적","hanja":"逆說的","meaning":"일반적인 상식이나 통념에 어긋나 반대되는 양상을 띠는 것.","example":"약점이 오히려 가장 큰 무기가 되는 상황이 역설적이다.","similar":["통념","반어법","역설법"]},
+{"id":111,"word":"서사적 시간","hanja":"敍事的時間","meaning":"이야기 속 사건이 실제로 진행된 시간의 길이.","example":"요약적 제시를 쓰면 서사적 시간이 담화적 시간보다 길다.","similar":["역순행적 구성","요약적 제시","담화적 시간"]},
+{"id":112,"word":"담화적 시간","hanja":"談話的時間","meaning":"소설에서 이야기를 들려주는 데 실제로 쓰인 서술의 분량이나 길이.","example":"한 문장으로 10년의 세월을 설명하면 담화적 시간이 서사적 시간보다 훨씬 짧다.","similar":["서사적 시간","요약적 제시","역순행적 구성"]},
+{"id":113,"word":"음성 상징어","hanja":"音聲象徵語","meaning":"소리를 흉내 낸 의성어와 모양을 흉내 낸 의태어를 통틀어 이르는 말. 생동감을 더한다.","example":"'쨍그랑'(의성어)이나 '아장아장'(의태어)이 음성 상징어이다.","similar":["시어","심상","내재율"]},
+{"id":114,"word":"시적 허용","hanja":"詩的許容","meaning":"문법에는 어긋나지만 시적인 효과를 위해 허용되는 표현.","example":"표준어 '하얀'을 '하이얀'으로 쓰는 것이 시적 허용이다.","similar":["시어","시상 전개","역설법"]},
+{"id":115,"word":"언어유희","hanja":"言語遊戱","meaning":"동음이의어나 비슷한 발음을 이용해 재치 있는 표현을 구성하여 해학성을 높이는 기법.","example":"말뚝이가 '양반'을 '개잘량'의 '양'과 '개다리소반'의 '반'으로 풀이하는 말장난이 언어유희이다.","similar":["해학","풍자","반어법"]},
+{"id":116,"word":"환몽 구조","hanja":"幻夢構造","meaning":"현실에서 꿈(입몽)으로 들어갔다가 다시 현실(각성)로 돌아오는 소설 구조.","example":"구운몽은 현실-꿈-현실로 이어지는 환몽 구조를 취한다.","similar":["액자식 구성","역순행적 구성","적강 모티프"]},
+{"id":117,"word":"편집자적 논평","hanja":"編輯者的論評","meaning":"전지적 작가 시점에서 서술자가 인물이나 사건에 대해 직접 자신의 평가를 개입하는 서술 기법.","example":"'어찌 가련하지 아니하리오!'처럼 서술자가 직접 감정을 드러내는 것이 편집자적 논평이다.","similar":["전지적 작가 시점","서술자","주관성"]},
+{"id":118,"word":"미적 범주","hanja":"美的範疇","meaning":"예술 작품에서 느낄 수 있는 아름다움의 종류. 숭고미, 우아미, 비장미, 골계미 등이 있다.","example":"영웅의 비극적 죽음에서 느끼는 슬픈 아름다움이 비장미라는 미적 범주이다.","similar":["풍자","해학","역설법"]},
+{"id":119,"word":"추상적 대상의 구체화","hanja":"抽象的對象의具體化","meaning":"시간이나 감정처럼 눈에 보이지 않는 관념을 만질 수 있는 사물처럼 표현하는 기법.","example":"'동짓달 기나긴 밤을 한 허리 베어 내어'처럼 시간을 물건처럼 표현하는 것이다.","similar":["은유법","상징","형상화"]},
+{"id":120,"word":"심상","hanja":"心象","meaning":"시에서 언어를 통해 마음속에 떠오르는 구체적인 그림이나 감각적 인상.","example":"이 시의 심상은 눈 내린 마을의 고요함을 잘 살린다.","similar":["직유법","은유법","공감각적 심상"]},
+{"id":121,"word":"의태법","hanja":"擬態法","meaning":"사물의 모양이나 움직임을 흉내 낸 말(의태어)을 써서 생생하게 표현하는 수사법.","example":"'아기가 아장아장 걸어온다'는 걸음걸이 모양을 흉내 낸 의태법이다.","similar":["의인법","활유법","음성 상징어"]},
+{"id":122,"word":"반복법","hanja":"反復法","meaning":"같은 말이나 문장 구조를 되풀이하여 강조하는 수사법.","example":"'산에는 꽃 피네 꽃이 피네'처럼 같은 말을 되풀이하는 것이 반복법이다.","similar":["대구법","점층법","수미상관"]},
+{"id":123,"word":"시간적 배경","hanja":"時間的背景","meaning":"사건이 일어나는 때와 시대적 상황.","example":"이 소설은 일제 강점기를 시간적 배경으로 삼고 있다.","similar":["공간적 배경","배경","서사적 시간"]},
+{"id":124,"word":"전개","hanja":"展開","meaning":"이야기나 시상이 펼쳐져 나가는 과정.","example":"갈등이 깊어지면서 이야기의 전개가 빨라진다.","similar":["발단","절정","결말"]},
+{"id":125,"word":"서정시","hanja":"抒情詩","meaning":"화자의 감정과 정서를 주로 표현한 시.","example":"윤동주의 시는 대표적인 서정시로 읽힌다.","similar":["서사시","극시","산문시"]},
+{"id":126,"word":"서사시","hanja":"敍事詩","meaning":"이야기를 담아 사건을 서술하는 시.","example":"이 작품은 영웅의 모험을 노래한 서사시이다.","similar":["서정시","극시","자유시"]},
+{"id":127,"word":"극시","hanja":"劇詩","meaning":"연극의 형식으로 이야기를 전개하는 시.","example":"대사와 지문을 갖춘 극시를 낭송했다.","similar":["서정시","서사시","정형시"]},
+{"id":128,"word":"자유시","hanja":"自由詩","meaning":"정해진 형식이나 운율에 얽매이지 않고 쓴 시.","example":"현대시의 대부분은 자유시의 형식을 띤다.","similar":["정형시","산문시","서정시"]},
+{"id":129,"word":"정형시","hanja":"定型詩","meaning":"일정한 형식과 운율을 갖춘 시.","example":"시조는 대표적인 정형시이다.","similar":["자유시","산문시","음수율"]},
+{"id":130,"word":"산문시","hanja":"散文詩","meaning":"산문의 형식을 빌려 쓴 시.","example":"이 산문시는 줄글처럼 보이지만 운율이 살아 있다.","similar":["자유시","정형시","서사시"]},
+{"id":131,"word":"매개","hanja":"媒介","meaning":"둘 사이를 이어 주는 작용이나 수단.","example":"언어는 생각을 전달하는 매개 역할을 한다.","similar":["연계","상호 작용","융합"]},
+{"id":132,"word":"담론","hanja":"談論","meaning":"특정 문제에 대한 여러 사람의 말과 논의의 흐름.","example":"인공 지능을 둘러싼 담론이 빠르게 늘고 있다.","similar":["담화","논의","이데올로기"]},
+{"id":133,"word":"규정","hanja":"規定","meaning":"규칙이나 기준으로 정하여 밝힘.","example":"법이 국민의 권리와 의무를 규정한다.","similar":["정의","규칙","기준"]},
+{"id":134,"word":"상정","hanja":"想定","meaning":"가정하여 생각함.","example":"모두가 참여한다고 상정하고 계획을 짰다.","similar":["가설","전제","추정"]},
+{"id":135,"word":"변별","hanja":"辨別","meaning":"서로 다른 것을 가려 구별함.","example":"두 낱말의 뜻을 변별하는 문제가 어려웠다.","similar":["식별","구별","구분"]},
+{"id":136,"word":"식별","hanja":"識別","meaning":"알아보아 가려냄.","example":"화면의 글자를 자동으로 식별하는 기술이 발달했다.","similar":["변별","구별","분류"]},
+{"id":137,"word":"구별","hanja":"區別","meaning":"성질이나 종류에 따라 갈라놓음.","example":"사실과 의견을 구별하는 연습을 했다.","similar":["구분","변별","식별"]},
+{"id":138,"word":"대응","hanja":"對應","meaning":"어떤 일이나 사태에 맞추어 태도나 행동을 취함. 또는 둘이 서로 짝을 이룸.","example":"기후 변화에 대응하는 정책이 필요하다.","similar":["상응","조응","대비"]},
+{"id":139,"word":"상응","hanja":"相應","meaning":"서로 알맞게 대응함.","example":"노력한 만큼 상응하는 보상이 따랐다.","similar":["대응","조응","균형"]},
+{"id":140,"word":"조응","hanja":"照應","meaning":"앞뒤가 서로 비추어 어울리고 맞음.","example":"글에서 지시어와 앞말이 조응을 이루어야 한다.","similar":["대응","상응","연계"]},
+{"id":141,"word":"연동","hanja":"連動","meaning":"서로 이어져 함께 움직임.","example":"성적과 상금이 연동되는 대회는 논란이 있다.","similar":["연계","대응","융합"]},
+{"id":142,"word":"상쇄","hanja":"相殺","meaning":"서로 반대되는 것이 맞서서 효과가 없어짐.","example":"두 규제가 서로 상쇄되어 성과가 없었다.","similar":["증폭","희석","균형"]},
+{"id":143,"word":"증폭","hanja":"增幅","meaning":"세기나 폭이 커짐. 또는 커지게 함.","example":"소문이 온라인에서 빠르게 증폭되었다.","similar":["상쇄","희석","확산"]},
+{"id":144,"word":"희석","hanja":"稀釋","meaning":"농도를 낮추어 묽게 함. 또는 세력을 약화함.","example":"예산이 나뉘면서 사업의 효과가 희석되었다.","similar":["상쇄","증폭","용해"]},
+{"id":145,"word":"잠식","hanja":"蠶食","meaning":"조금씩 먹어 들어가 줄어들게 함.","example":"시장이 해외 제품에 잠식되고 있다.","similar":["도태","축소","상쇄"]},
+{"id":146,"word":"도태","hanja":"淘汰","meaning":"여럿 가운데 살아남지 못하고 빠짐.","example":"경쟁에서 도태되지 않으려면 실력을 키워야 한다.","similar":["잠식","선별","축소"]},
+{"id":147,"word":"편재","hanja":"偏在","meaning":"고루 있지 않고 한쪽에 치우쳐 있음.","example":"인구가 수도권에 편재되어 있다.","similar":["편향","확산","균형"]},
+{"id":148,"word":"수렴","hanja":"收斂","meaning":"여러 방향으로 흩어지던 것이 한곳으로 모임.","example":"여러 의견이 한 가지로 수렴되었다.","similar":["확산","융합","균형"]},
+{"id":149,"word":"긴장","hanja":"緊張","meaning":"마음이나 관계가 팽팽해진 상태.","example":"두 나라 사이의 긴장이 높아졌다.","similar":["갈등","균형","대립"]},
+{"id":150,"word":"균형","hanja":"均衡","meaning":"양쪽이 어느 한쪽으로도 기울지 않음.","example":"일과 휴식의 균형을 맞추려고 노력한다.","similar":["긴장","상쇄","수렴"]},
+{"id":151,"word":"통제","hanja":"統制","meaning":"일정한 범위 안에서 움직이도록 조절하고 관리함.","example":"방송 내용을 통제하는 것은 표현의 자유를 침해할 수 있다.","similar":["규제","조정","한계"]},
+{"id":152,"word":"무작위","hanja":"無作爲","meaning":"아무렇게나 하는 것. 특별히 정한 기준이 없음.","example":"참가자를 무작위로 뽑아 실험을 진행했다.","similar":["표본","오차","편차"]},
+{"id":153,"word":"표본","hanja":"標本","meaning":"전체를 대표하도록 뽑아 낸 일부.","example":"전체 학생 가운데 표본을 골라 설문했다.","similar":["무작위","오차","편차"]},
+{"id":154,"word":"오차","hanja":"誤差","meaning":"이론값이나 참값과 실제로 잰 값의 차이.","example":"기구를 바꾸자 측정값의 오차가 줄었다.","similar":["편차","표본","무작위"]},
+{"id":155,"word":"편차","hanja":"偏差","meaning":"한 값이 기준이나 평균에서 벗어난 정도.","example":"학생별 점수 편차가 크지 않았다.","similar":["오차","표본","무작위"]},
+{"id":156,"word":"정량적","hanja":"定量的","meaning":"수나 양으로 나타낼 수 있는.","example":"기사를 쓰기 위해 정량적 자료를 모았다.","similar":["정성적","이론적","분석적"]},
+{"id":157,"word":"정성적","hanja":"定性的","meaning":"수치보다 내용이나 성질로 파악하는.","example":"설문의 정성적 결과를 인터뷰로 보완했다.","similar":["정량적","이론적","종합적"]},
+{"id":158,"word":"이론적","hanja":"理論的","meaning":"원리나 이치를 따져 생각한.","example":"이론적 배경을 정리한 뒤 실험에 들어갔다.","similar":["실증적","경험적","정량적"]},
+{"id":159,"word":"분석적","hanja":"分析的","meaning":"복잡한 것을 낱낱이 나누어 따지는.","example":"분석적 사고로 문제의 원인을 찾았다.","similar":["종합적","정량적","이론적"]},
+{"id":160,"word":"종합적","hanja":"綜合的","meaning":"여러 가지를 한데 모아 전체로 판단하는.","example":"종합적 견해를 담은 보고서를 냈다.","similar":["분석적","정성적","총체적"]},
+{"id":161,"word":"연역적","hanja":"演繹的","meaning":"일반 원리에서 구체적 사실을 끌어내는.","example":"연역적 방식으로 결론을 이끌어 냈다.","similar":["귀납적","연역법","귀납법"]},
+{"id":162,"word":"귀납적","hanja":"歸納的","meaning":"구체적 사실에서 일반 원리를 끌어내는.","example":"여러 사례를 모아 귀납적 결론을 얻었다.","similar":["연역적","귀납법","연역법"]},
+{"id":163,"word":"담화","hanja":"談話","meaning":"여러 사람이 주고받는 말이나 문장의 묶음.","example":"이 담화에는 배려의 표현이 자주 나온다.","similar":["담론","맥락","해석"]},
+{"id":164,"word":"관측","hanja":"觀測","meaning":"기구나 방법으로 자연 현상을 살펴 확인함.","example":"밤하늘을 관측하여 별의 위치를 기록했다.","similar":["측정","실험","관찰"]},
+{"id":165,"word":"촉매","hanja":"觸媒","meaning":"자신은 변하지 않으면서 다른 물질의 화학 반응 속도를 변화시키는 물질.","example":"이 물질은 화학 반응의 촉매로 쓰인다.","similar":["매질","반응","용해"]},
+{"id":166,"word":"매질","hanja":"媒質","meaning":"파동이 전달되는 물질.","example":"소리는 공기라는 매질을 통해 전달된다.","similar":["파동","촉매","진동"]},
+{"id":167,"word":"파동","hanja":"波動","meaning":"한 점의 진동이 주변으로 퍼져 나가는 현상.","example":"물결은 대표적인 파동의 예이다.","similar":["진동","공명","매질"]},
+{"id":168,"word":"진동","hanja":"振動","meaning":"일정한 위치를 기준으로 되풀이하여 흔들림.","example":"지진으로 건물이 가볍게 진동했다.","similar":["파동","공명","반사"]},
+{"id":169,"word":"공명","hanja":"共鳴","meaning":"물체가 다른 물체의 진동에 맞추어 크게 울림.","example":"유리잔이 특정 소리에 공명하여 소리를 냈다.","similar":["진동","파동","반사"]},
+{"id":170,"word":"반사","hanja":"反射","meaning":"빛이나 소리가 표면에 부딪혀 되돌아옴.","example":"거울에 비친 빛의 반사가 눈부셨다.","similar":["굴절","분산","공명"]},
+{"id":171,"word":"굴절","hanja":"屈折","meaning":"빛이나 파동이 다른 매질로 들어가며 방향이 꺾임.","example":"물속에 담긴 젓가락이 굴절되어 보인다.","similar":["반사","분산","파동"]},
+{"id":172,"word":"분산","hanja":"分散","meaning":"빛이나 열이 여러 방향으로 흩어짐.","example":"프리즘에서 빛의 분산이 일어난다.","similar":["굴절","반사","확산"]},
+{"id":173,"word":"응축","hanja":"凝縮","meaning":"기체가 액체로 바뀌어 모임.","example":"공기가 차가워지며 수증기가 응축되었다.","similar":["기화","용해","산화"]},
+{"id":174,"word":"기화","hanja":"氣化","meaning":"액체가 기체로 바뀜.","example":"물은 높은 열을 받으면 기화한다.","similar":["응축","용해","산화"]},
+{"id":175,"word":"용해","hanja":"溶解","meaning":"물질이 액체에 풀려 사라지는 듯이 섞임.","example":"설탕이 물에 용해되는 속도를 재었다.","similar":["기화","응축","산화"]},
+{"id":176,"word":"산화","hanja":"酸化","meaning":"물질이 산소와 결합하는 변화.","example":"철이 오래되면 산화되어 붉게 변한다.","similar":["환원","용해","기화"]},
+{"id":177,"word":"환원","hanja":"還元","meaning":"산소를 잃거나 수소를 얻는 화학 변화.","example":"산화된 금속이 환원되어 원래 빛을 되찾았다.","similar":["산화","융합","기화"]},
+{"id":178,"word":"항상성","hanja":"恒常性","meaning":"생물이 몸의 상태를 일정하게 유지하려는 성질.","example":"체온을 지키는 것도 항상성의 예이다.","similar":["균형","적응","면역"]},
+{"id":179,"word":"면역","hanja":"免疫","meaning":"병원균이나 이물질에 저항하는 몸의 힘.","example":"잠을 충분히 자면 면역이 높아진다.","similar":["항상성","적응","유전"]},
+{"id":180,"word":"유전","hanja":"遺傳","meaning":"부모의 성질이 자손에게 이어짐.","example":"형질이 유전된다는 사실을 실험으로 확인했다.","similar":["변이","진화","적응"]},
+{"id":181,"word":"변이","hanja":"變異","meaning":"같은 종 안에서 성질이 달라지는 현상.","example":"개체마다 나타나는 색깔의 변이가 흥미로웠다.","similar":["유전","진화","적응"]},
+{"id":182,"word":"진화","hanja":"進化","meaning":"생물이 오랜 세월에 걸쳐 변하여 나아감.","example":"다윈은 생물의 진화를 자연 선택으로 설명했다.","similar":["변이","적응","유전"]},
+{"id":183,"word":"적응","hanja":"適應","meaning":"환경에 알맞게 몸이나 행동을 바꿈.","example":"사막 식물의 적응 방식이 흥미롭다.","similar":["진화","변이","항상성"]},
+{"id":184,"word":"공공성","hanja":"公共性","meaning":"사회 모두에게 이로워야 한다는 성질.","example":"공원은 공공성을 지켜야 한다.","similar":["공동체","연대","공론"]},
+{"id":185,"word":"시민","hanja":"市民","meaning":"도시나 국가의 구성원으로서 권리와 의무를 지닌 사람.","example":"시민이 정책에 의견을 내는 통로가 열렸다.","similar":["공동체","공론","권리"]},
+{"id":186,"word":"공론","hanja":"公論","meaning":"여러 사람이 함께 논의하여 모은 의견.","example":"대책을 두고 공론을 모으는 자리가 마련되었다.","similar":["여론","시민","공공성"]},
+{"id":187,"word":"여론","hanja":"輿論","meaning":"사회 대다수 사람들의 생각.","example":"여론이 바뀌자 정책도 수정되었다.","similar":["공론","시민","확산"]},
+{"id":188,"word":"권한","hanja":"權限","meaning":"직무를 해낼 수 있는 권리와 그 범위.","example":"교장에게는 학교를 운영할 권한이 있다.","similar":["권리","의무","권위"]},
+{"id":189,"word":"자율","hanja":"自律","meaning":"스스로의 규칙에 따라 행동을 결정함.","example":"학생회는 자율을 바탕으로 계획을 세웠다.","similar":["타율","권한","규범"]},
+{"id":190,"word":"타율","hanja":"他律","meaning":"자신이 아닌 다른 힘의 규칙에 따름.","example":"감시가 없으면 타율에만 익숙해지기 쉽다.","similar":["자율","규범","권위"]},
+{"id":191,"word":"관행","hanja":"慣行","meaning":"예로부터 해 오는 대로 습관처럼 되풀이하는 일.","example":"오래된 관행을 바꾸는 데 반발이 컸다.","similar":["관례","관습","전통"]},
+{"id":192,"word":"관례","hanja":"慣例","meaning":"전부터 해 내려오던 전례가 관습으로 굳어진 것.","example":"새 학급에서도 인사를 나누는 관례를 지켰다.","similar":["관행","관습","전통"]},
+{"id":193,"word":"전통","hanja":"傳統","meaning":"오랜 세월 이어져 내려온 문화나 방식.","example":"마을의 전통을 다음 세대에 알리는 행사가 열렸다.","similar":["관행","관례","고전"]},
+{"id":194,"word":"혁신","hanja":"革新","meaning":"묵은 것을 고쳐 새롭게 함.","example":"작은 혁신이 수업 방식을 바꾸었다.","similar":["개혁","진보","개선"]},
+{"id":195,"word":"개혁","hanja":"改革","meaning":"잘못된 것을 바로잡아 새롭게 함.","example":"교육 제도 개혁을 두고 논의가 이어졌다.","similar":["혁신","진보","개선"]},
+{"id":196,"word":"보수","hanja":"保守","meaning":"기존의 방식을 지키려는 태도.","example":"그 모임은 전통을 중시하는 보수 성향이 강하다.","similar":["진보","온건","혁신"]},
+{"id":197,"word":"진보","hanja":"進步","meaning":"앞으로 나아감. 또는 새로운 방향을 지향함.","example":"사회는 기술과 함께 진보해 왔다.","similar":["보수","혁신","개혁"]},
+{"id":198,"word":"온건","hanja":"穩健","meaning":"태도나 주장이 지나치지 않고 부드러움.","example":"온건한 방식으로 문제를 풀자는 의견이 많았다.","similar":["보수","진보","급진적"]},
+{"id":199,"word":"형평","hanja":"衡平","meaning":"어느 쪽으로도 치우치지 않고 고르게 함.","example":"일의 양에 따라 부담을 나누는 형평이 필요하다.","similar":["평등","공정성","권리"]},
+{"id":200,"word":"포섭","hanja":"包攝","meaning":"한 개념이 다른 개념을 그 범위 안에 포함함.","example":"동물은 개를 포섭하는 상위 개념이다.","similar":["외연","내포","범주"]}
+];
+
+// ── 마스터 단어 (200개) ──
+const WORDS_5=[
+{"id":1,"word":"주객전도","hanja":"主客顚倒","meaning":"표현에서 주체와 객체의 위치가 뒤바뀐 것. 자신이 즐기는데 대상이 나를 즐기는 것처럼 표현하는 기법.","example":"내가 자연을 즐기는 상황인데 '무심한 갈매기가 나를 좇는다'처럼 쓰면 주객전도이다.","similar":["역설법","감정이입","이면적 의미"]},
+{"id":2,"word":"숭고미","hanja":"崇高美","meaning":"자연이나 초월적 대상의 위대함을 우러러보며 느끼는 아름다움.","example":"거대한 폭포 앞에서 인간의 미약함을 느끼며 감동받는 것이 숭고미이다.","similar":["우아미","비장미","골계미"]},
+{"id":3,"word":"비장미","hanja":"悲壯美","meaning":"숭고한 이상을 추구하지만 현실의 벽에 부딪혀 좌절할 때 느끼는 슬픈 아름다움.","example":"독립운동가가 처형 앞에서도 굴하지 않는 모습에서 느끼는 것이 비장미이다.","similar":["숭고미","골계미","우아미"]},
+{"id":4,"word":"골계미","hanja":"滑稽美","meaning":"권위나 엄숙함을 풍자하거나 해학적으로 표현하여 웃음을 유발하는 아름다움.","example":"탈춤에서 양반을 우스꽝스럽게 묘사하여 관객에게 웃음을 주는 것이 골계미이다.","similar":["비장미","해학","풍자"]},
+{"id":5,"word":"우아미","hanja":"優雅美","meaning":"대상을 있는 그대로의 조화로운 모습으로 아름답게 여기는 아름다움.","example":"고요한 호수 위에 달빛이 내려앉은 풍경에서 느끼는 것이 우아미이다.","similar":["숭고미","비장미","골계미"]},
+{"id":6,"word":"전기적 요소","hanja":"傳奇的要素","meaning":"소설이나 이야기에서 기이하고 비현실적인 기적 같은 요소.","example":"용궁에 가거나 죽은 사람과 사랑에 빠지는 이야기가 전기적 요소이다.","similar":["적강 모티프","환몽 구조","초월적 세계"]},
+{"id":7,"word":"적강 모티프","hanja":"謫降모티프","meaning":"천상계의 인물이 죄를 짓고 인간 세계로 쫓겨나 태어나는 이야기 구조.","example":"고전 소설 속 주인공이 하늘에서 죄를 짓고 인간으로 태어나는 것이 적강 모티프이다.","similar":["전기적 요소","환몽 구조","초월적 세계"]},
+{"id":8,"word":"초월적 세계","hanja":"超越的世界","meaning":"현실 세계를 넘어선 신선, 옥황상제, 용왕 등이 있는 천상이나 사후 세계.","example":"주인공이 용왕을 만나러 용궁에 가는 장면이 초월적 세계를 배경으로 한다.","similar":["전기적 요소","적강 모티프","환몽 구조"]},
+{"id":9,"word":"공간의 대비","hanja":"空間의對比","meaning":"두 공간의 성격(이상적 자연 vs 세속적 속세 등)을 대립시켜 주제를 강조하는 기법.","example":"조용한 전원과 시끄러운 도시를 대비하여 자연 귀의 주제를 강조하는 것이 공간의 대비이다.","similar":["대조법","이면적 의미","유기적 관계"]},
+{"id":10,"word":"시선의 이동","hanja":"視線의移動","meaning":"화자의 눈길이 닿는 방향(원경→근경, 위→아래 등)에 따라 시상이 전개되는 기법.","example":"멀리 있는 산을 바라보다가 점차 눈앞의 꽃에 시선이 옮겨가며 시상이 전개되는 것이 시선의 이동이다.","similar":["시상 전개","관조적 태도","공간의 대비"]},
+{"id":11,"word":"유기적 관계","hanja":"有機的關係","meaning":"작품 속 인물, 사건, 배경 등의 요소들이 서로 밀접하게 연결되어 통일된 의미를 만드는 것.","example":"소설 속 배경의 어두운 날씨가 인물의 심리와 유기적 관계를 맺으며 주제를 강화한다.","similar":["유기적","이면적 의미","공간의 대비"]},
+{"id":12,"word":"대상의 객관화","hanja":"對象의客觀化","meaning":"자신의 주관적 감정을 제삼자의 것이나 사물인 것처럼 거리를 두고 표현하는 기법.","example":"화자 자신의 슬픔을 '저 뻐꾸기'의 울음으로 표현하는 것이 대상의 객관화이다.","similar":["객관적 상관물","감정이입","관조적 태도"]},
+{"id":13,"word":"소외 효과","hanja":"疏外效果","meaning":"독자나 관객이 극에 지나치게 몰입하지 못하게 방해하여 비판적으로 생각하게 만드는 극작 기법.","example":"배우가 갑자기 관객에게 직접 말을 건네는 것이 소외 효과를 노린 기법이다.","similar":["풍자","편집자적 논평","반어법"]},
+{"id":14,"word":"패러디","hanja":"parody","meaning":"원작을 모방하되 원작의 권위를 비틀거나 풍자적으로 새로운 의미를 부여하는 기법.","example":"고전 소설의 구조를 빌려와 현대적으로 풍자하는 작품이 패러디이다.","similar":["풍자","해학","언어유희"]},
+{"id":15,"word":"모더니즘","hanja":"modernism","meaning":"감정 과잉을 배제하고 지성, 이성, 이미지, 문명 비판을 중시하는 현대 문학 사조.","example":"도시 문명의 소외와 불안을 이미지 중심으로 표현하는 것이 모더니즘 문학이다.","similar":["리얼리즘","의식의 흐름 기법","패러디"]},
+{"id":16,"word":"리얼리즘","hanja":"realism","meaning":"현실의 모순과 사회 문제를 있는 그대로 사실적이고 비판적으로 그려내는 문학 사조.","example":"노동자의 삶을 실제처럼 사실적으로 묘사한 소설이 리얼리즘 문학이다.","similar":["모더니즘","풍자","의식의 흐름 기법"]},
+{"id":17,"word":"의식의 흐름 기법","hanja":"意識의흐름技法","meaning":"인물의 머릿속에 떠오르는 생각과 감정을 논리적 인과관계 없이 그대로 서술하는 소설 기법.","example":"주인공의 단편적인 기억과 감각이 뒤섞여 서술되는 것이 의식의 흐름 기법이다.","similar":["모더니즘","역순행적 구성","편집자적 논평"]},
+{"id":18,"word":"이원론적 세계관","hanja":"二元論的世界觀","meaning":"세계를 천상과 지상, 선과 악 등 서로 대립하는 두 영역으로 나누어 보는 관점.","example":"천상계와 지상계가 뚜렷이 구분되는 고전 소설의 세계관이 이원론적 세계관이다.","similar":["일원론적 세계관","초월적 세계","공간의 대비"]},
+{"id":19,"word":"일원론적 세계관","hanja":"一元論的世界觀","meaning":"세계를 하나로 연결된 통일체로 보는 관점.","example":"인간과 자연, 신과 인간이 하나로 이어진다고 보는 것이 일원론적 세계관이다.","similar":["이원론적 세계관","초월적 세계","달관적 태도"]},
+{"id":20,"word":"특정 인물의 시각","hanja":"特定人物의視角","meaning":"전지적 작가 시점이지만 서술자가 특정 인물의 내면과 시선에만 밀착하여 사건을 서술하는 기법.","example":"소설 전체가 한 인물의 눈과 생각을 통해서만 서술되는 것이 특정 인물의 시각이다.","similar":["전지적 작가 시점","편집자적 논평","의식의 흐름 기법"]},
+{"id":21,"word":"필요조건","hanja":"必要條件","meaning":"어떤 일이 일어나기 위해 반드시 있어야 하지만, 그것만으로는 부족한 조건. 'A가 아니면 B도 아니다'의 관계.","example":"생물이 살기 위해 물은 필요조건이지만, 물만 있다고 살 수 있는 것은 아니다.","similar":["충분조건","전제","연역법"]},
+{"id":22,"word":"충분조건","hanja":"充分條件","meaning":"그것만으로도 어떤 일이 일어나기에 충분한 조건. 'A이면 반드시 B이다'의 관계.","example":"불이 붙으면 빛이 생기므로 불은 빛의 충분조건이다.","similar":["필요조건","전제","연역법"]},
+{"id":23,"word":"귀납적 도약","hanja":"歸納的跳躍","meaning":"귀납법에서 구체적 전제들이 결론을 100% 보장하지 못하고 개연성만 가지는 한계.","example":"수천 마리의 백조가 희다는 관찰만으로 '모든 백조는 희다'는 결론은 귀납적 도약이다.","similar":["귀납법","반증 가능성","연역적 추론"]},
+{"id":24,"word":"반증 가능성","hanja":"反證可能性","meaning":"어떤 가설이 실험이나 관찰을 통해 거짓임을 증명할 수 있는 가능성. 포퍼의 과학 철학 핵심 개념.","example":"검은 백조 한 마리를 찾으면 '모든 백조는 희다'는 가설이 반증되므로 반증 가능성이 있다.","similar":["귀납적 도약","연역적 추론","실증적"]},
+{"id":25,"word":"선험적","hanja":"先驗的","meaning":"경험하기 전에 이미 이성적으로 알 수 있는 것. 경험과 무관하게 참인 지식.","example":"'1+1=2'와 같은 수학적 진리는 경험 없이도 알 수 있는 선험적 지식이다.","similar":["경험적","인식론","존재론"]},
+{"id":26,"word":"경험적","hanja":"經驗的","meaning":"감각적 경험과 관찰을 통해서만 알 수 있는 것.","example":"'물은 100도에서 끓는다'는 실험과 관찰로 확인한 경험적 지식이다.","similar":["선험적","실증적","귀납법"]},
+{"id":27,"word":"존재론","hanja":"存在論","meaning":"사물이나 우주가 무엇으로 이루어져 있고 어떻게 존재하는가를 탐구하는 철학적 분야.","example":"'세상은 무엇으로 이루어져 있는가?'를 묻는 것이 존재론의 질문이다.","similar":["인식론","형이상학","이데올로기"]},
+{"id":28,"word":"인식론","hanja":"認識論","meaning":"인간이 지식을 어떻게 얻고 그 지식이 참인지를 어떻게 알 수 있는가를 탐구하는 철학적 분야.","example":"'인간이 세상을 어떻게 알 수 있는가?'를 묻는 것이 인식론의 질문이다.","similar":["존재론","형이상학","선험적"]},
+{"id":29,"word":"당위적","hanja":"當爲的","meaning":"'마땅히 그래야 한다'는 윤리적, 규범적 성격을 지닌 것.","example":"'거짓말을 하면 안 된다'처럼 마땅히 지켜야 할 규범이 당위적 진술이다.","similar":["실증적","객관성","타당성"]},
+{"id":30,"word":"실증적","hanja":"實證的","meaning":"관찰이나 실험을 통해 객관적 사실로 증명할 수 있는 성격.","example":"실험 결과로 확인된 사실이 실증적 근거이다.","similar":["당위적","경험적","반증 가능성"]},
+{"id":31,"word":"양립 불가능성","hanja":"兩立不可能性","meaning":"두 가지 명제나 상태가 동시에 참이거나 동시에 존재할 수 없는 관계. 논리적 모순.","example":"'이 도형은 원이다'와 '이 도형은 삼각형이다'는 동시에 참일 수 없는 양립 불가능성을 지닌다.","similar":["역설법","귀납적 도약","충분조건"]},
+{"id":32,"word":"상호 보완적","hanja":"相互補完的","meaning":"서로 부족한 점을 채워주며 온전하게 만드는 관계.","example":"이성과 감성이 서로 상호 보완적으로 작용할 때 온전한 판단이 가능하다.","similar":["유기적 관계","배타적","포괄적"]},
+{"id":33,"word":"메커니즘","hanja":"mechanism","meaning":"어떤 사물이나 현상이 작동하는 원리나 구조.","example":"시장에서 가격이 결정되는 수요·공급의 메커니즘을 이해해야 한다.","similar":["패러다임","이데올로기","환원주의"]},
+{"id":34,"word":"환원주의","hanja":"還元主義","meaning":"복잡한 현상을 더 단순하고 기본적인 요소들의 합으로 설명하려는 태도.","example":"인간의 감정을 뇌의 화학 반응으로만 설명하려는 것이 환원주의적 접근이다.","similar":["메커니즘","총체적","이원론적 세계관"]},
+{"id":35,"word":"총체적","hanja":"總體的","meaning":"부분의 합 이상의 유기적 전체를 중시하는 관점.","example":"사회 현상을 부분적으로만 보지 않고 전체적·유기적으로 파악하는 것이 총체적 관점이다.","similar":["환원주의","유기적 관계","거시적 관점"]},
+{"id":36,"word":"정합성","hanja":"整合性","meaning":"어떤 체계 내의 명제들이 서로 모순 없이 논리적으로 일치하는 성질.","example":"이론 안의 주장들이 서로 모순 없이 논리적으로 연결될 때 정합성이 있다.","similar":["타당성","양립 불가능성","논리"]},
+{"id":37,"word":"정당화","hanja":"正當化","meaning":"어떤 믿음이나 주장이 참이라고 뒷받침할 수 있는 합리적 근거를 제시하는 과정.","example":"자신의 행동이 옳다고 합리적 이유를 들어 설명하는 것이 정당화이다.","similar":["논거","타당성","전제"]},
+{"id":38,"word":"형이상학","hanja":"形而上學","meaning":"눈에 보이지 않는 초월적·근원적 존재나 세계의 원리를 탐구하는 학문.","example":"'신은 존재하는가?' '의식은 무엇인가?'를 묻는 것이 형이상학의 영역이다.","similar":["존재론","인식론","선험적"]},
+{"id":39,"word":"이데올로기","hanja":"ideology","meaning":"특정 사회 집단이 공유하는 근본적인 신념이나 사상 체계.","example":"계급 지배를 정당화하는 데 활용되는 지배 집단의 사상 체계가 이데올로기이다.","similar":["패러다임","존재론","메커니즘"]},
+{"id":40,"word":"패러다임","hanja":"paradigm","meaning":"특정 시대의 과학자나 학자들이 공통적으로 받아들이는 가치관, 방법론, 지배적 틀.","example":"지구가 우주의 중심이라는 천동설에서 지동설로 바뀌는 것이 패러다임 전환이다.","similar":["이데올로기","메커니즘","통념"]},
+{"id":41,"word":"가설 연역법","hanja":"假說演繹法","meaning":"문제 해결을 위해 가설을 세우고 거기서 연역된 결과를 실험으로 검증하는 과학적 방법.","example":"약이 효과가 있다는 가설을 세우고 임상 실험으로 검증하는 것이 가설 연역법이다.","similar":["반증 가능성","귀납법","연역법"]},
+{"id":42,"word":"독립변인","hanja":"獨立變因","meaning":"실험에서 연구자가 의도적으로 조작하는 원인이 되는 변수.","example":"비료의 양을 다르게 주었을 때, 비료의 양이 독립변인이다.","similar":["종속변인","상관관계","인과관계"]},
+{"id":43,"word":"종속변인","hanja":"從屬變因","meaning":"실험에서 독립변인의 변화에 따라 결과적으로 변하는 변수.","example":"비료의 양에 따라 달라지는 식물의 성장 높이가 종속변인이다.","similar":["독립변인","상관관계","인과관계"]},
+{"id":44,"word":"상관관계","hanja":"相關關係","meaning":"두 변수 A와 B가 함께 변하는 경향이 있는 관계. 인과관계와 다르다.","example":"아이스크림 판매량과 익사 사고 건수가 함께 늘어나는 것은 인과가 아닌 상관관계이다.","similar":["인과관계","독립변인","귀납법"]},
+{"id":45,"word":"인과관계","hanja":"因果關係","meaning":"A가 B를 일으키는 원인이라는 사실. 단순한 상관관계와는 다르다.","example":"흡연이 폐암의 원인이라는 것이 입증된 인과관계이다.","similar":["상관관계","인과","종속변인"]},
+{"id":46,"word":"포괄적","hanja":"包括的","meaning":"어떤 대상이나 현상을 넓은 범위에서 모두 아우르는 성질.","example":"모든 구성원을 아우르는 포괄적인 복지 정책이 필요하다.","similar":["배타적","상호 보완적","총체적"]},
+{"id":47,"word":"배타적","hanja":"排他的","meaning":"남을 배제하고 자기의 것만 내세우거나 독점하려는 성질.","example":"특정 집단만을 위하는 배타적 정책은 사회 갈등을 심화시킨다.","similar":["포괄적","양립 불가능성","이데올로기"]},
+{"id":48,"word":"외부 효과","hanja":"外部效果","meaning":"경제 활동이 거래 당사자가 아닌 제삼자에게 의도치 않게 이익이나 손해를 주는 현상.","example":"공장의 매연이 인근 주민의 건강을 해치는 것이 부정적 외부 효과이다.","similar":["기회비용","한계 효용","메커니즘"]},
+{"id":49,"word":"기회비용","hanja":"機會費用","meaning":"어떤 선택을 함으로써 포기해야 하는 대안들 중 가장 가치가 큰 것.","example":"대학 진학 대신 취업을 선택했을 때 포기한 대학 교육의 가치가 기회비용이다.","similar":["외부 효과","한계 효용","충분조건"]},
+{"id":50,"word":"한계 효용","hanja":"限界效用","meaning":"재화를 한 단위 더 소비할 때 추가로 얻는 만족감. 일반적으로 소비가 늘수록 체감한다.","example":"배가 고플 때 밥 한 그릇의 만족감(한계 효용)이 두 그릇째보다 훨씬 크다.","similar":["기회비용","외부 효과","귀납적 도약"]},
+{"id":51,"word":"안긴문장","hanja":"안긴文章","meaning":"다른 문장 속에 들어가 하나의 문장 성분처럼 쓰이는 절.","example":"'나는 그가 왔음을 알았다'에서 '그가 왔음'이 안긴문장(명사절)이다.","similar":["안은문장","관형사절","명사절"]},
+{"id":52,"word":"안은문장","hanja":"안은文章","meaning":"안긴문장을 포함하고 있는 전체 문장.","example":"'나는 그가 왔음을 알았다'에서 전체 문장이 안은문장이다.","similar":["안긴문장","명사절","부사절"]},
+{"id":53,"word":"관형사절","hanja":"冠形詞節","meaning":"체언을 수식하는 절. 수식받는 체언이 절 내부의 성분이었으면 관계 관형사절, 내용을 보충하면 동격 관형사절이다.","example":"'내가 읽은 책'에서 '내가 읽은'이 관형사절이다.","similar":["명사절","부사절","서술절"]},
+{"id":54,"word":"명사절","hanja":"名詞節","meaning":"문장에서 명사처럼 쓰여 주어나 목적어 역할을 하는 절. 명사형 어미 '-기', '-(으)ㅁ'이 붙는다.","example":"'그가 범인임이 밝혀졌다'에서 '그가 범인임'이 명사절이다.","similar":["관형사절","부사절","안긴문장"]},
+{"id":55,"word":"부사절","hanja":"副詞節","meaning":"서술어를 꾸며주는 절. '-이', '-게', '-도록' 등이 붙는다.","example":"'그는 소리도 없이 왔다'에서 '소리도 없이'가 부사절이다.","similar":["명사절","관형사절","서술절"]},
+{"id":56,"word":"서술절","hanja":"敍述節","meaning":"전체 문장의 서술어 역할을 통째로 하는 절. '주어+(주어+서술어)' 형태.","example":"'토끼가 귀가 길다'에서 '귀가 길다'가 서술절이다.","similar":["명사절","부사절","관형사절"]},
+{"id":57,"word":"품사 통용","hanja":"品詞通用","meaning":"하나의 단어가 형태 변화 없이 두 가지 이상의 품사로 쓰이는 현상.","example":"'오늘'이 '오늘 날씨가 좋다'(명사)와 '오늘 만난 사람'(부사)으로 쓰이는 것이 품사 통용이다.","similar":["수식언","체언","형식 형태소"]},
+{"id":58,"word":"파생적 피동","hanja":"派生的被動","meaning":"피동 접미사(-이/히/리/기-)를 어근에 붙여 만드는 피동 표현.","example":"'잡히다', '보이다'처럼 접미사로 피동을 만드는 것이 파생적 피동이다.","similar":["통사적 피동","피동 표현","사동 접미사"]},
+{"id":59,"word":"통사적 피동","hanja":"統辭的被動","meaning":"'-아/어지다', '-게 되다'를 활용하여 만드는 피동 표현.","example":"'종이가 찢어지다', '알게 되다'처럼 문법 구성으로 피동을 만드는 것이 통사적 피동이다.","similar":["파생적 피동","피동 표현","어미"]},
+{"id":60,"word":"사동 접미사","hanja":"使動接尾辭","meaning":"주동사를 사동사로 바꿀 때 어근에 붙이는 접미사. '-이/히/리/기/우/구/추-'가 있다.","example":"'먹다'에 '-이-'를 붙여 '먹이다'(사동)로 만드는 '-이-'가 사동 접미사이다.","similar":["파생적 피동","사동 표현","접사"]},
+{"id":61,"word":"본용언","hanja":"本用言","meaning":"실질적 의미를 가지고 문장의 핵심 서술 역할을 하는 용언.","example":"'먹어 보다'에서 '먹어'가 본용언이다.","similar":["보조용언","용언","어간"]},
+{"id":62,"word":"보조용언","hanja":"補助用言","meaning":"본용언 뒤에서 의미를 보조하며 문법적 기능을 더하는 용언.","example":"'먹어 보다'에서 '보다'가 보조용언이다.","similar":["본용언","용언","어미"]},
+{"id":63,"word":"연철","hanja":"連綴","meaning":"중세 국어에서 앞 형태소의 받침을 뒤에 오는 모음 앞에 이어서 적는 표기법.","example":"'밥+이'를 '바비'로 쓰는 것이 연철 표기이다.","similar":["분철","혼철","모음 조화"]},
+{"id":64,"word":"분철","hanja":"分綴","meaning":"형태소의 경계를 밝혀 받침과 모음을 끊어서 적는 표기법. 현대 국어의 기본 원칙이다.","example":"'밥+이'를 '밥이'로 쓰는 것이 분철 표기이다.","similar":["연철","혼철","8종성법"]},
+{"id":65,"word":"혼철","hanja":"混綴","meaning":"연철과 분철을 혼합하여 사용하는 표기법. 근대 국어 시기에 나타난 과도기적 표기이다.","example":"'님+을'을 '님믈'처럼 받침을 앞뒤에 겹쳐 적는 것이 혼철이다.","similar":["연철","분철","7종성법"]},
+{"id":66,"word":"모음 조화","hanja":"母音調和","meaning":"양성 모음(ㅏ, ㅗ)은 양성끼리, 음성 모음(ㅓ, ㅜ, ㅡ)은 음성끼리 어울리려는 현상. 중세 국어에서 엄격히 지켜졌다.","example":"중세 국어에서 양성 모음 어간 뒤에는 '아', 음성 모음 뒤에는 '어'가 붙는 것이 모음 조화이다.","similar":["연철","어두 자음군","구개음화의 변천"]},
+{"id":67,"word":"어두 자음군","hanja":"語頭子音群","meaning":"중세 국어 단어 첫머리에 두 개 이상의 자음이 함께 발음되었던 현상. 현대에는 된소리로 바뀌었다.","example":"중세 국어에서 '쌀'의 첫소리를 'ㅄ'으로 적어 [ㅂ]과 [ㅅ]을 함께 발음했던 것이 어두 자음군이다.","similar":["8종성법","모음 조화","연철"]},
+{"id":68,"word":"성조와 방점","hanja":"聲調와傍點","meaning":"중세 국어에서 소리의 높낮이(성조)를 표시하기 위해 글자 왼쪽에 찍은 점. 평성(점 없음), 거성(점 1개), 상성(점 2개)이 있었다.","example":"중세 국어 문헌에서 글자 왼쪽에 찍힌 점이 성조를 나타내는 방점이다.","similar":["어두 자음군","8종성법","모음 조화"]},
+{"id":69,"word":"8종성법","hanja":"八終聲法","meaning":"중세 국어에서 받침에 'ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅅ, ㆁ' 8개의 자음만 사용하면 충분하다는 표기 원칙.","example":"훈민정음 반포 당시 받침에 8개의 자음만 쓰도록 한 규정이 8종성법이다.","similar":["7종성법","연철","어두 자음군"]},
+{"id":70,"word":"7종성법","hanja":"七終聲法","meaning":"근대 국어 시기에 'ㄷ'과 'ㅅ' 받침이 혼용되다가 'ㄷ'이 사라진 7개 자음만 받침에 쓰이게 된 현상.","example":"중세의 8종성에서 'ㄷ'이 빠져 7종성이 된 것이 근대 국어의 7종성법이다.","similar":["8종성법","혼철","구개음화의 변천"]},
+{"id":71,"word":"구개음화의 변천","hanja":"口蓋音化의變遷","meaning":"'ㄷ, ㅌ'이 'ㅣ' 모음 앞에서 'ㅈ, ㅊ'으로 바뀌는 현상. 중세에는 없었으나 근대 국어에서 발생했다.","example":"'디다'가 '지다'로 변하는 현상이 근대 국어의 구개음화의 변천이다.","similar":["모음 조화","원순 모음화","어두 자음군"]},
+{"id":72,"word":"원순 모음화","hanja":"圓脣母音化","meaning":"입술소리(ㅁ, ㅂ, ㅍ) 아래의 'ㅡ'가 'ㅜ'로 바뀌는 현상. 근대 국어의 특징이다.","example":"'믈'이 '물'로 변하는 현상이 원순 모음화이다.","similar":["구개음화의 변천","모음 조화","전설 모음화"]},
+{"id":73,"word":"전설 모음화","hanja":"前舌母音化","meaning":"'ㅅ, ㅈ, ㅊ' 아래의 'ㅡ'가 'ㅣ'로 바뀌는 현상. 근대 국어에서 나타났다.","example":"'즛'이 '짓'으로, '츩'이 '칡'으로 바뀐 것이 전설 모음화이다.","similar":["원순 모음화","구개음화의 변천","모음 조화"]},
+{"id":74,"word":"주격 조사 변천","hanja":"主格助詞變遷","meaning":"중세 국어에서 주격 조사 '가'는 없었고, 앞 글자의 끝소리에 따라 '이', 'ㅣ', 또는 생략되는 형태를 취했다.","example":"중세 국어에서 '나'에 주격 조사 'ㅣ'가 붙으면 '내'가 되었고, '불휘(뿌리)'처럼 'ㅣ'로 끝나는 말 뒤에서는 조사가 생략되었다.","similar":["관형격 조사 변천","모음 조화","연철"]},
+{"id":75,"word":"관형격 조사 변천","hanja":"冠形格助詞變遷","meaning":"중세 국어에서 관형격 조사는 사람·동물에게 '의/에', 사물이나 높임 대상에는 'ㅅ'을 쓰는 구별이 있었다.","example":"중세 국어에서 '부텻 뜻'(부처의 뜻)처럼 높임 대상에는 'ㅅ'을 쓰는 것이 관형격 조사 변천의 특징이다.","similar":["주격 조사 변천","8종성법","객체 높임 선어말 어미"]},
+{"id":76,"word":"객체 높임 선어말 어미","hanja":"客體높임先語末語尾","meaning":"중세 국어에서 목적어나 부사어가 가리키는 대상을 높일 때 어간 뒤에 붙던 선어말 어미. 오늘날 '-옵-', '-잡-' 같은 말에 흔적이 남아 있다.","example":"중세 국어에서 '부처를 돕다'라고 할 때 동사에 객체 높임 선어말 어미를 붙여 '부처'를 높였다.","similar":["주체 높임법","객체 높임법","관형격 조사 변천"]},
+{"id":77,"word":"소실된 문자","hanja":"消失된文字","meaning":"훈민정음 창제 이후 점차 쓰이지 않게 된 문자들. ㆆ→ㅿ→ㆁ→ㆍ의 순서로 소실됐다.","example":"ㆍ(아래아)는 1933년 한글 맞춤법 통일안에서 표기에서 사라진 대표적인 소실된 문자이다.","similar":["8종성법","어두 자음군","모음 조화"]},
+{"id":78,"word":"동국정운식 표기","hanja":"東國正韻式表記","meaning":"중국 원음에 최대한 가깝게 한자음을 표기하려 했던 세종 대의 이상적인 한자음 표기 방식.","example":"현실 발음과 달리 형식적인 종성 'ㆁ'을 붙여 쓰는 것이 동국정운식 표기의 특징이다.","similar":["8종성법","연철","소실된 문자"]},
+{"id":79,"word":"선어말 어미","hanja":"先語末語尾","meaning":"어간과 어말 어미 사이에 끼어 문법적 의미(시제, 높임, 공손)를 더하는 어미.","example":"'드셨습니다'에서 '-시-'(높임), '-었-'(과거)이 선어말 어미이다.","similar":["어미","어간","객체 높임 선어말 어미"]},
+{"id":80,"word":"문법 요소의 결합 순서","hanja":"文法要素의結合順序","meaning":"어간+높임(-시-)+시제(-었/겠-)+종결 어미(-다)의 순서로 문법 형태소가 결합하는 원리.","example":"'가시었다'는 어간 '가-'+높임 '-시-'+과거 '-었-'+종결 '-다'의 결합 순서를 따른다.","similar":["선어말 어미","어미","어간"]},
+{"id":81,"word":"거시건전성","hanja":"巨視健全性","meaning":"경제 전체의 금융 시스템이 위기에 빠지지 않도록 규제하고 관리하는 정책 방향.","example":"금융 위기를 예방하기 위한 거시건전성 정책이 강화되었다.","similar":["미시적 관점","외부 효과","통화 정책"]},
+{"id":82,"word":"통화 정책","hanja":"通貨政策","meaning":"중앙은행이 이자율이나 통화량을 조절하여 경제를 안정시키는 정책.","example":"경기 침체 시 중앙은행이 기준금리를 낮추는 것이 통화 정책이다.","similar":["재정 정책","거시건전성","외부 효과"]},
+{"id":83,"word":"재정 정책","hanja":"財政政策","meaning":"정부가 세금 징수나 지출 규모를 조절하여 경제에 개입하는 정책.","example":"불황 시 정부가 공공사업에 지출을 늘리는 것이 재정 정책이다.","similar":["통화 정책","거시건전성","기회비용"]},
+{"id":84,"word":"엔트로피","hanja":"entropy","meaning":"열역학에서 무질서도를 나타내는 개념. 자연계의 모든 현상은 엔트로피가 증가(무질서해지는) 방향으로 진행된다.","example":"얼음이 물이 되고 물이 수증기가 되는 것은 엔트로피가 증가하는 방향이다.","similar":["메커니즘","임계점","실증적"]},
+{"id":85,"word":"임계점","hanja":"臨界點","meaning":"어떤 물리적 상태나 현상이 다른 상태로 급격히 바뀌는 경계의 지점이나 수치.","example":"물이 100도에 도달하면 끓기 시작하는 것처럼 상태가 급변하는 지점이 임계점이다.","similar":["엔트로피","메커니즘","귀납적 도약"]},
+{"id":86,"word":"알고리즘","hanja":"algorithm","meaning":"컴퓨터가 어떤 문제를 해결하기 위해 단계적으로 정해 놓은 규칙이나 절차.","example":"검색 엔진이 결과를 순위별로 보여주는 규칙이 알고리즘이다.","similar":["메커니즘","패러다임","가설 연역법"]},
+{"id":87,"word":"아우라","hanja":"Aura","meaning":"예술 작품 원본만이 가지는 복제할 수 없는 고유한 분위기나 신비로움. 벤야민이 제시한 개념.","example":"루브르 박물관에서 직접 보는 모나리자가 주는 독특한 느낌이 아우라이다.","similar":["미학적 자율성","숭고미","패러다임"]},
+{"id":88,"word":"미학적 자율성","hanja":"美學的自律性","meaning":"예술이 사회적·도덕적 목적에 얽매이지 않고 그 자체로 독립적인 가치를 지닌다는 예술 철학.","example":"예술은 도덕 교육의 수단이 아니라 그 자체로 가치를 가져야 한다는 것이 미학적 자율성이다.","similar":["아우라","리얼리즘","모더니즘"]},
+{"id":89,"word":"기판력","hanja":"旣判力","meaning":"판결이 확정되면 같은 사건에 대해 다시 재판할 수 없고 모순되는 주장도 할 수 없는 효력.","example":"민사 재판에서 판결이 확정되면 기판력 때문에 같은 내용으로 다시 소송을 내도 다른 판단을 받을 수 없다.","similar":["소급 적용","비례의 원칙","무과실 책임"]},
+{"id":90,"word":"소급 적용","hanja":"遡及適用","meaning":"법의 효력을 과거의 시점이나 사건으로 거슬러 올라가 적용하는 것. 원칙적으로 금지된다.","example":"새로 만들어진 법을 그 이전에 일어난 범죄에 적용하는 것이 소급 적용이다.","similar":["기판력","비례의 원칙","무과실 책임"]},
+{"id":91,"word":"비례의 원칙","hanja":"比例의原則","meaning":"국가가 국민의 기본권을 제한할 때 목적과 수단 사이에 합리적인 비례 관계가 있어야 한다는 원칙.","example":"교통 위반에 사형을 선고하는 것은 비례의 원칙에 어긋난다.","similar":["소급 적용","기판력","당위적"]},
+{"id":92,"word":"무과실 책임","hanja":"無過失責任","meaning":"고의나 과실이 없더라도 손해가 발생한 결과 자체에 대해 법적 책임을 지는 원칙.","example":"제조물 결함으로 피해를 입었을 때 제조사의 고의 여부와 관계없이 배상하는 것이 무과실 책임이다.","similar":["기판력","비례의 원칙","소급 적용"]},
+{"id":93,"word":"유류분","hanja":"遺留分","meaning":"상속 재산 중 가족을 위해 법적으로 반드시 남겨두어야 하는 최소한의 몫.","example":"유언장에 전 재산을 타인에게 준다고 해도 법정 상속인의 유류분은 보장된다.","similar":["무과실 책임","비례의 원칙","채권"]},
+{"id":94,"word":"채권","hanja":"債權","meaning":"특정인에게 어떤 행위를 요구할 수 있는 권리.","example":"돈을 빌려준 사람은 빌린 사람에게 갚을 것을 요구할 수 있는 채권을 가진다.","similar":["채무","유류분","기판력"]},
+{"id":95,"word":"채무","hanja":"債務","meaning":"특정인에게 어떤 행위를 해야 할 의무.","example":"돈을 빌린 사람은 빌려준 사람에게 갚아야 할 채무를 진다.","similar":["채권","무과실 책임","비례의 원칙"]},
+{"id":96,"word":"점성","hanja":"粘性","meaning":"유체(액체, 기체)가 끈끈하게 흐름에 저항하는 성질.","example":"꿀은 물보다 점성이 높아 천천히 흐른다.","similar":["항력","양력","임계점"]},
+{"id":97,"word":"항력","hanja":"抗力","meaning":"유체 속을 운동하는 물체에 진행 방향의 반대로 작용하는 저항력.","example":"비행기가 날아갈 때 앞으로 나아가는 것을 방해하는 힘이 항력이다.","similar":["양력","점성","임계점"]},
+{"id":98,"word":"양력","hanja":"揚力","meaning":"유체 속의 물체를 위로 떠오르게 하는 힘.","example":"비행기 날개의 모양이 양력을 만들어 비행기가 하늘을 날 수 있게 한다.","similar":["항력","점성","엔트로피"]},
+{"id":99,"word":"지대 추구","hanja":"地代追求","meaning":"새로운 가치를 창출하지 않고 기존의 부를 자기 몫으로 돌리려고 로비 등에 자원을 낭비하는 행위.","example":"법 개정을 위해 로비 비용을 쓰는 것이 경제학적으로 지대 추구 행위이다.","similar":["기회비용","외부 효과","한계 효용"]},
+{"id":100,"word":"파생상품","hanja":"派生商品","meaning":"환율, 금리, 주식 등의 가치 변동에 따라 가격이 결정되는 금융 상품.","example":"주가가 일정 수준 이상 오를 때만 이익이 발생하는 옵션이 파생상품이다.","similar":["통화 정책","재정 정책","거시건전성"]},
+{"id":101,"word":"변증법적 유물론","hanja":"辯證法的唯物論","meaning":"물질이 근원이며 모순과 대립을 통해 사회와 역사가 발전한다고 보는 마르크스주의 철학.","example":"노동자와 자본가의 대립이 새로운 사회 체제로 이어진다는 것이 변증법적 유물론의 핵심이다.","similar":["변증법","이데올로기","이원론적 세계관"]},
+{"id":102,"word":"절대적","hanja":"絕對的","meaning":"조건에 상관없이 항상 변하지 않는 것.","example":"물리 법칙은 어디서나 통하는 절대적 진리로 여겨진다.","similar":["상대적","선험적","당위적"]},
+{"id":103,"word":"상대적","hanja":"相對的","meaning":"조건이나 기준에 따라 달라지는 것.","example":"미의 기준은 시대와 문화에 따라 달라지는 상대적인 개념이다.","similar":["절대적","주관성","이데올로기"]},
+{"id":104,"word":"공개키와 개인키","hanja":"公開key와個人key","meaning":"암호화할 때 누구나 아는 공개키를 쓰고 해독할 때 자신만 아는 개인키를 쓰는 비대칭 암호 구조.","example":"이메일을 암호화할 때 수신자의 공개키로 잠그고 수신자만 개인키로 열 수 있다.","similar":["알고리즘","메커니즘","정합성"]},
+{"id":105,"word":"반도체","hanja":"半導體","meaning":"전기가 통하는 도체와 통하지 않는 부도체의 중간 성질을 가진 물질. p형과 n형의 접합으로 소자를 만든다.","example":"스마트폰의 두뇌 역할을 하는 칩이 반도체로 만들어진다.","similar":["점성","임계점","메커니즘"]},
+{"id":106,"word":"귀속과 귀결","hanja":"歸屬과歸結","meaning":"어떤 속성이나 책임이 특정 주체에 속하게 됨(귀속) / 어떤 일의 결과가 최종적으로 도달하는 것(귀결).","example":"사고의 책임이 운전자에게 귀속되며, 그 귀결로 배상 의무가 발생한다.","similar":["채권","채무","인과관계"]},
+{"id":107,"word":"불확정 개념","hanja":"不確定槪念","meaning":"'정당한 사유', '선량한 풍속'처럼 법 조문 자체의 의미가 추상적이어서 법관의 해석이 필요한 개념.","example":"계약서에 '정당한 사유'라는 불확정 개념이 들어가면 분쟁 시 법원이 해석한다.","similar":["비례의 원칙","당위적","형이상학"]},
+{"id":108,"word":"명목 금리","hanja":"名目金利","meaning":"겉으로 드러난 이자율. 물가 상승률을 반영하지 않은 이자율.","example":"은행이 5%의 금리를 제공한다고 할 때, 이것이 명목 금리이다.","similar":["실질 금리","통화 정책","재정 정책"]},
+{"id":109,"word":"실질 금리","hanja":"實質金利","meaning":"명목 금리에서 물가 상승률을 뺀 실제 구매력의 변화를 나타내는 금리.","example":"명목 금리가 5%이고 물가 상승률이 3%이면 실질 금리는 2%이다.","similar":["명목 금리","통화 정책","한계 효용"]},
+{"id":110,"word":"위약금","hanja":"違約金","meaning":"계약을 어겼을 때 물어주는 손해배상의 성격을 가진 금액.","example":"계약을 파기했을 때 상대방에게 지불하기로 미리 정한 금액이 위약금이다.","similar":["위약벌","채권","채무"]},
+{"id":111,"word":"위약벌","hanja":"違約罰","meaning":"계약 위반 시 손해배상과는 별도로 부과되는 벌칙금.","example":"손해배상금을 내고도 추가로 내야 하는 벌금 성격의 금액이 위약벌이다.","similar":["위약금","채권","무과실 책임"]},
+{"id":112,"word":"형태소 단위 음운 변동","hanja":"形態素單位音韻變動","meaning":"음운 교체, 탈락, 축약, 첨가가 일어나는 환경을 형태소 경계에 따라 정확히 구분하고 원리를 도출하는 고난도 문법 분석 방법.","example":"'먹히다'에서 형태소 경계 'ㄱ+ㅎ'가 만나 'ㅋ'으로 축약되는 것이 형태소 단위 음운 변동이다.","similar":["음운의 축약","음운의 교체","선어말 어미"]},
+{"id":113,"word":"동기화","hanja":"同期化","meaning":"시스템이나 기기 간에 데이터나 작동 시간을 정확하게 일치시키는 과정.","example":"스마트폰과 컴퓨터의 일정을 일치시키는 것이 동기화이다.","similar":["알고리즘","메커니즘","공개키와 개인키"]},
+{"id":114,"word":"해시 함수","hanja":"hash函數","meaning":"임의의 길이를 가진 데이터를 고정된 길이의 데이터로 변환하는 암호화 기술.","example":"비밀번호를 저장할 때 원래 값 대신 해시 함수를 적용한 값을 저장한다.","similar":["공개키와 개인키","알고리즘","메커니즘"]},
+{"id":115,"word":"담보와 저당","hanja":"擔保와抵當","meaning":"채무를 갚지 못할 경우를 대비해 미리 맡겨두는 경제적 가치나 권리.","example":"집을 담보로 대출을 받으면 갚지 못했을 때 집이 저당에 잡힌다.","similar":["채권","채무","유류분"]},
+{"id":116,"word":"후험적","hanja":"後驗的","meaning":"경험을 통해서만 알 수 있는 것. 선험적과 반대되는 개념.","example":"'까마귀는 검다'는 직접 관찰해야 알 수 있는 후험적 지식이다.","similar":["선험적","귀납법","실증적"]},
+{"id":117,"word":"연역적 추론","hanja":"演繹的推論","meaning":"대전제와 소전제가 참이면 결론이 100% 참이 되는 논리적 필연성을 가진 삼단논법.","example":"'모든 포유류는 폐로 호흡한다. 고래는 포유류이다. 고래는 폐로 호흡한다'가 연역적 추론이다.","similar":["귀납적 도약","필요조건","충분조건"]},
+{"id":118,"word":"존재론적 질문","hanja":"存在論的質問","meaning":"'무엇이 실재하는가?', '존재란 무엇인가?'처럼 사물의 본질과 존재 방식을 묻는 철학적 질문.","example":"'신은 존재하는가?'라는 물음은 대표적인 존재론적 질문이다.","similar":["존재론","형이상학","인식론"]},
+{"id":119,"word":"정합성과 대응성","hanja":"整合性과對應性","meaning":"진리를 판단하는 두 기준. 체계 내 명제들이 논리적으로 맞으면 정합성, 현실과 일치하면 대응성이다.","example":"수학 이론은 정합성, 과학 이론은 대응성(실험 일치 여부)으로 평가한다.","similar":["정합성","실증적","연역적 추론"]},
+{"id":120,"word":"변증법적 지양","hanja":"辯證法的止揚","meaning":"정(正)과 반(反)이 대립하다가 둘의 장점을 취하고 단점을 극복하여 더 높은 차원의 합(合)으로 발전하는 것.","example":"자유(정)와 평등(반)이 대립하다가 '자유로운 평등 사회(합)'로 나아가는 것이 변증법적 지양이다.","similar":["변증법","변증법적 유물론","패러다임"]},
+{"id":121,"word":"실존","hanja":"實存","meaning":"다른 것에 기대지 않고 스스로 있는 실제의 삶.","example":"그는 실존의 문제를 소설로 풀어냈다.","similar":["존재론","인식론","형이상학"]},
+{"id":122,"word":"허무주의","hanja":"虛無主義","meaning":"모든 가치와 의미를 인정하지 않는 사상.","example":"전쟁 뒤에 허무주의가 문학에 퍼졌다.","similar":["관념론","유물론","실용주의"]},
+{"id":123,"word":"실용주의","hanja":"實用主義","meaning":"생활에 쓸모 있는 결과를 기준으로 진리를 판단하는 사상.","example":"미국의 교육은 실용주의의 영향을 크게 받았다.","similar":["합리주의","경험주의","관념론"]},
+{"id":124,"word":"합리주의","hanja":"合理主義","meaning":"이성으로 진리를 파악할 수 있다고 보는 사상.","example":"데카르트는 합리주의의 대표적 철학자이다.","similar":["경험주의","관념론","실용주의"]},
+{"id":125,"word":"경험주의","hanja":"經驗主義","meaning":"모든 지식은 경험에서 나온다고 보는 사상.","example":"영국 철학은 경험주의 전통이 강하다.","similar":["합리주의","실증적","실용주의"]},
+{"id":126,"word":"관념론","hanja":"觀念論","meaning":"정신이나 관념이 세계의 근원이라고 보는 사상.","example":"플라톤의 관념론은 이데아를 중시했다.","similar":["유물론","합리주의","형이상학"]},
+{"id":127,"word":"유물론","hanja":"唯物論","meaning":"물질이 정신보다 근원적이라고 보는 사상.","example":"유물론은 의식을 물질의 작용으로 설명한다.","similar":["관념론","실증적","결정론"]},
+{"id":128,"word":"결정론","hanja":"決定論","meaning":"모든 일이 원인에 따라 정해져 있다고 보는 입장.","example":"결정론에 따르면 선택의 자유는 제한된다.","similar":["자유의지","목적론","유물론"]},
+{"id":129,"word":"자유의지","hanja":"自由意志","meaning":"스스로 선택하고 결정할 수 있는 힘.","example":"인간에게 자유의지가 있는지는 오래된 논쟁거리이다.","similar":["결정론","주체성","실존"]},
+{"id":130,"word":"목적론","hanja":"目的論","meaning":"세계가 어떤 목적을 향해 움직인다고 보는 입장.","example":"목적론은 자연 현상을 목적에 따라 설명한다.","similar":["결정론","인과","변증법"]},
+{"id":131,"word":"아포리아","hanja":"aporia","meaning":"풀리지 않는 난제나 막다른 길.","example":"그 질문은 오랫동안 아포리아로 남아 있다.","similar":["이율배반","역설법","모순"]},
+{"id":132,"word":"이율배반","hanja":"二律背反","meaning":"두 명제가 모두 타당해 보이면서 서로 모순되는 상태.","example":"자유와 필연의 이율배반을 다룬 철학이 있다.","similar":["아포리아","모순","역설법"]},
+{"id":133,"word":"소외","hanja":"疏外","meaning":"자신이 만든 것에서 멀어져 스스로를 잃는 상태.","example":"노동의 소외를 다룬 사회 이론을 읽었다.","similar":["주체성","객체화","유물론"]},
+{"id":134,"word":"주체성","hanja":"主體性","meaning":"스스로 생각하고 행동하는 자기의 성질.","example":"그는 주체성 있는 판단을 강조했다.","similar":["객체화","자유의지","소외"]},
+{"id":135,"word":"객체화","hanja":"客體化","meaning":"주체가 아닌 대상으로 만듦.","example":"사람을 객체화하는 표현을 삼가야 한다.","similar":["주체성","소외","대상"]},
+{"id":136,"word":"초월","hanja":"超越","meaning":"경험이나 현실의 한계를 넘어섬.","example":"그의 작품은 현실을 초월한 세계를 그린다.","similar":["내재적","형이상학","환원주의"]},
+{"id":137,"word":"정언명령","hanja":"定言命令","meaning":"조건 없이 반드시 지켜야 하는 도덕적 명령.","example":"칸트의 정언명령은 보편화 가능성을 기준으로 삼는다.","similar":["당위적","실천이성","윤리"]},
+{"id":138,"word":"실천이성","hanja":"實踐理性","meaning":"도덕적 행동의 원리를 정하는 이성.","example":"칸트는 실천이성을 도덕의 근거로 보았다.","similar":["정언명령","당위적","이론적"]},
+{"id":139,"word":"사회계약","hanja":"社會契約","meaning":"사람들이 함께 살기 위해 맺었다고 보는 약속.","example":"홉스는 사회계약으로 국가의 근거를 설명했다.","similar":["공론","시민","권리"]},
+{"id":140,"word":"현상학","hanja":"現象學","meaning":"경험에 나타나는 그대로의 현상을 밝히려는 철학.","example":"현상학은 사물 자체로 돌아가자는 태도를 취한다.","similar":["인식론","존재론","실존"]},
+{"id":141,"word":"탄력성","hanja":"彈力性","meaning":"가격이나 소득이 변할 때 수요나 공급이 반응하는 정도.","example":"생필품은 가격 탄력성이 낮다.","similar":["한계 효용","기회비용","외부 효과"]},
+{"id":142,"word":"인플레이션","hanja":"inflation","meaning":"물가가 계속 올라 돈의 가치가 떨어지는 현상.","example":"인플레이션으로 장바구니 부담이 커졌다.","similar":["디플레이션","스태그플레이션","명목 금리"]},
+{"id":143,"word":"디플레이션","hanja":"deflation","meaning":"물가가 계속 내려가는 현상.","example":"디플레이션은 소비를 미루게 만든다.","similar":["인플레이션","스태그플레이션","실질 금리"]},
+{"id":144,"word":"스태그플레이션","hanja":"stagflation","meaning":"경기 침체와 물가 상승이 함께 일어나는 현상.","example":"석유 파동 때 스태그플레이션이 나타났다.","similar":["인플레이션","디플레이션","재정 정책"]},
+{"id":145,"word":"비교우위","hanja":"比較優位","meaning":"다른 나라에 비해 더 적은 기회비용으로 생산할 수 있는 상태.","example":"두 나라가 비교우위에 따라 생산을 나누었다.","similar":["절대우위","기회비용","규모의 경제"]},
+{"id":146,"word":"절대우위","hanja":"絕對優位","meaning":"다른 나라보다 더 적은 생산비로 상품을 만들 수 있는 상태.","example":"절대우위만으로 무역의 이익을 다 설명하기는 어렵다.","similar":["비교우위","기회비용","무역수지"]},
+{"id":147,"word":"규모의 경제","hanja":"規模의 經濟","meaning":"생산량이 늘수록 단위당 비용이 줄어드는 현상.","example":"대량 생산으로 규모의 경제를 누렸다.","similar":["한계 효용","비교우위","외부 효과"]},
+{"id":148,"word":"무역수지","hanja":"貿易收支","meaning":"수출액과 수입액의 차이.","example":"무역수지가 흑자로 돌아섰다.","similar":["환율","국채","재정 정책"]},
+{"id":149,"word":"환율","hanja":"換率","meaning":"서로 다른 나라 돈의 교환 비율.","example":"환율이 오르면 수입 물가가 뛴다.","similar":["무역수지","명목 금리","실질 금리"]},
+{"id":150,"word":"유동성","hanja":"流動性","meaning":"자산을 현금으로 바꿀 수 있는 정도.","example":"주식은 예금보다 유동성이 낮다.","similar":["국채","지급준비율","통화 정책"]},
+{"id":151,"word":"지급준비율","hanja":"支給準備率","meaning":"은행이 예금의 일정 비율을 남겨 두어야 하는 비율.","example":"중앙은행이 지급준비율을 조정했다.","similar":["통화 정책","유동성","재정 정책"]},
+{"id":152,"word":"국채","hanja":"國債","meaning":"정부가 돈을 빌리며 발행하는 증서.","example":"국채 금리가 오르자 시장이 흔들렸다.","similar":["유동성","채권","재정 정책"]},
+{"id":153,"word":"모럴 해저드","hanja":"moral hazard","meaning":"보호받는다는 믿음 때문에 행동이 부주의해지는 현상.","example":"보험에 든 뒤 관리를 소홀히 하는 것은 모럴 해저드이다.","similar":["역선택","정보 비대칭","외부 효과"]},
+{"id":154,"word":"역선택","hanja":"逆選擇","meaning":"정보가 부족한 쪽이 불리한 상대와 거래하게 되는 현상.","example":"중고차 시장의 역선택 문제를 설명했다.","similar":["모럴 해저드","정보 비대칭","시장 실패"]},
+{"id":155,"word":"정보 비대칭","hanja":"情報非對稱","meaning":"거래하는 두 쪽이 아는 정보의 양이 다른 것.","example":"정보 비대칭이 소비자 피해를 키운다.","similar":["역선택","모럴 해저드","시장 실패"]},
+{"id":156,"word":"공유지의 비극","hanja":"共有地의 悲劇","meaning":"모두의 것이라 아무도 책임지지 않아 공유 자원이 고갈되는 일.","example":"바다 남획은 공유지의 비극을 보여 주는 사례이다.","similar":["시장 실패","외부 효과","공공재"]},
+{"id":157,"word":"공공재","hanja":"公共財","meaning":"모두가 함께 쓸 수 있고 대가를 받기 어려운 재화.","example":"가로등은 대표적인 공공재이다.","similar":["공유지의 비극","외부 효과","시장 실패"]},
+{"id":158,"word":"시장 실패","hanja":"市場失敗","meaning":"시장만으로 자원이 효율적으로 배분되지 못하는 상태.","example":"환경 오염은 시장 실패의 예로 꼽힌다.","similar":["외부 효과","공공재","정보 비대칭"]},
+{"id":159,"word":"누진세","hanja":"累進稅","meaning":"소득이 많을수록 더 높은 세율을 매기는 세금.","example":"소득세는 대표적인 누진세이다.","similar":["역진세","재정 정책","형평"]},
+{"id":160,"word":"역진세","hanja":"逆進稅","meaning":"소득이 적은 사람일수록 소득에 비해 세금 부담 비율이 커지는 세금.","example":"부가가치세는 역진세라는 비판을 받는다.","similar":["누진세","형평","재정 정책"]},
+{"id":161,"word":"법리","hanja":"法理","meaning":"법을 해석하고 적용하는 원리.","example":"판결문에서 법리를 자세히 설명했다.","similar":["판례","법인","죄형법정주의"]},
+{"id":162,"word":"판례","hanja":"判例","meaning":"법원이 실제 사건에서 내린 판단으로 뒤에 기준이 되는 것.","example":"대법원 판례가 새로운 기준이 되었다.","similar":["법리","위헌","적법"]},
+{"id":163,"word":"위헌","hanja":"違憲","meaning":"헌법에 어긋남.","example":"그 조항은 위헌이라는 결정이 내려졌다.","similar":["적법","무효","죄형법정주의"]},
+{"id":164,"word":"적법","hanja":"適法","meaning":"법에 맞음.","example":"절차가 적법했는지 따져야 한다.","similar":["위헌","무효","법리"]},
+{"id":165,"word":"무효","hanja":"無效","meaning":"법률상 효력이 없음.","example":"동의 없이 맺은 계약은 무효가 될 수 있다.","similar":["적법","위헌","소멸시효"]},
+{"id":166,"word":"소멸시효","hanja":"消滅時效","meaning":"권리를 일정 기간 행사하지 않으면 사라지는 제도.","example":"채권에도 소멸시효가 적용된다.","similar":["무효","유치권","보증"]},
+{"id":167,"word":"유치권","hanja":"留置權","meaning":"남의 물건을 맡고 있는 사람이 그 물건에 관해 생긴 돈을 받을 때까지 물건을 돌려주지 않을 수 있는 권리.","example":"수리비를 받지 못한 업자는 유치권을 주장했다.","similar":["보증","담보와 저당","채권"]},
+{"id":168,"word":"보증","hanja":"保證","meaning":"다른 사람의 빚을 대신 갚겠다고 약속함.","example":"아버지가 보증을 서 준 덕분에 대출을 받았다.","similar":["유치권","담보와 저당","채무"]},
+{"id":169,"word":"고의","hanja":"故意","meaning":"일부러 하려는 마음.","example":"사고가 고의였는지 조사했다.","similar":["과실","책임능력","위약금"]},
+{"id":170,"word":"과실","hanja":"過失","meaning":"조심하지 못한 데서 생긴 잘못.","example":"운전자의 과실이 사고의 원인이 되었다.","similar":["고의","무과실 책임","책임능력"]},
+{"id":171,"word":"책임능력","hanja":"責任能力","meaning":"자신의 행동에 책임을 질 수 있는 능력.","example":"나이가 어리면 책임능력이 인정되지 않을 수 있다.","similar":["권리능력","고의","과실"]},
+{"id":172,"word":"권리능력","hanja":"權利能力","meaning":"권리와 의무의 주체가 될 수 있는 자격.","example":"사람은 태어나면서 권리능력을 가진다.","similar":["책임능력","법인","권한"]},
+{"id":173,"word":"법인","hanja":"法人","meaning":"법에 따라 권리와 의무의 주체가 되는 단체.","example":"회사는 법인으로서 계약을 맺는다.","similar":["법리","권리능력","채권"]},
+{"id":174,"word":"신의 성실","hanja":"信義誠實","meaning":"서로 믿고 성실하게 행동해야 한다는 법의 원칙.","example":"계약은 신의 성실의 원칙에 따라 이행되어야 한다.","similar":["법리","적법","형평"]},
+{"id":175,"word":"죄형법정주의","hanja":"罪刑法定主義","meaning":"범죄와 형벌은 법으로 정한 것만 인정한다는 원칙.","example":"죄형법정주의는 함부로 처벌하지 못하게 한다.","similar":["법리","위헌","적법"]},
+{"id":176,"word":"명제","hanja":"命題","meaning":"참과 거짓을 분명히 말할 수 있는 문장.","example":"'오늘은 화요일이다'는 명제이다.","similar":["전칭","특칭","동어반복"]},
+{"id":177,"word":"전칭","hanja":"全稱","meaning":"모든 것을 가리키는 것.","example":"전칭 명제는 '모든'이라는 말로 표현된다.","similar":["특칭","명제","삼단논법"]},
+{"id":178,"word":"특칭","hanja":"特稱","meaning":"일부를 가리키는 것.","example":"특칭 명제는 '어떤'이라는 말로 시작한다.","similar":["전칭","명제","반례"]},
+{"id":179,"word":"삼단논법","hanja":"三段論法","meaning":"두 전제에서 결론을 이끌어 내는 추론.","example":"삼단논법의 형식이 타당한지 살펴보았다.","similar":["대전제","소전제","연역법"]},
+{"id":180,"word":"대전제","hanja":"大前提","meaning":"삼단논법에서 일반 원리를 담은 첫 전제.","example":"대전제가 틀리면 결론도 틀릴 수 있다.","similar":["소전제","삼단논법","전제"]},
+{"id":181,"word":"소전제","hanja":"小前提","meaning":"삼단논법에서 구체적 사실을 담은 둘째 전제.","example":"소전제에서 사례를 대입했다.","similar":["대전제","삼단논법","반례"]},
+{"id":182,"word":"건전성","hanja":"健全性","meaning":"논증의 형식이 타당하고 전제가 모두 참인 성질.","example":"형식이 타당해도 전제가 거짓이면 건전성은 없다.","similar":["타당성","정합성","반증"]},
+{"id":183,"word":"동어반복","hanja":"同語反復","meaning":"같은 말을 되풀이하여 새로운 정보를 주지 못하는 것.","example":"'자유는 자유다'는 동어반복이다.","similar":["순환 논법","모순","이율배반"]},
+{"id":184,"word":"배중률","hanja":"排中律","meaning":"어떤 명제는 참이거나 거짓, 둘 중 하나라는 원리.","example":"배중률에 따르면 중간 상태는 없다.","similar":["모순","동어반복","명제"]},
+{"id":185,"word":"귀류법","hanja":"歸謬法","meaning":"결론을 부정하면 모순이 생김을 보여 참임을 밝히는 방법.","example":"귀류법으로 그 명제가 참임을 증명했다.","similar":["반증","모순","삼단논법"]},
+{"id":186,"word":"반례","hanja":"反例","meaning":"일반 주장이 틀렸음을 보여 주는 사례.","example":"한 가지 반례만 있어도 주장은 흔들린다.","similar":["반증","예시","귀납적 도약"]},
+{"id":187,"word":"필요충분조건","hanja":"必要充分條件","meaning":"그 조건이 있어야 하고 그것으로 충분하기도 한 조건.","example":"두 조건이 필요충분조건인지 따져 보았다.","similar":["필요조건","충분조건","전제"]},
+{"id":188,"word":"명시적","hanja":"明示的","meaning":"뜻이 분명하게 드러나 있는.","example":"규칙에 명시적 기준이 없어 혼란이 생겼다.","similar":["암묵적","내재적","구체적"]},
+{"id":189,"word":"암묵적","hanja":"暗默的","meaning":"겉으로 드러내지 않았지만 은연중에 있는.","example":"암묵적 합의가 있었기에 문제가 없었다.","similar":["명시적","내재적","함축"]},
+{"id":190,"word":"내재적","hanja":"內在的","meaning":"겉으로 드러나지 않고 속에 들어 있는.","example":"이 이론에는 내재적 한계가 있다.","similar":["외재적","암묵적","명시적"]},
+{"id":191,"word":"외재적","hanja":"外在的","meaning":"사물이나 사람의 바깥에서 오는.","example":"동기는 외재적 보상보다 안에서 우러나야 오래간다.","similar":["내재적","명시적","잠재적"]},
+{"id":192,"word":"잠재적","hanja":"潛在的","meaning":"겉으로 드러나지 않았지만 가능성으로 지닌.","example":"이 정책에는 잠재적 위험이 있다.","similar":["외재적","내재적","암묵적"]},
+{"id":193,"word":"항구적","hanja":"恒久的","meaning":"변하지 않고 오래가는.","example":"항구적 평화를 이루려면 신뢰가 필요하다.","similar":["일시적","내재적","보편성"]},
+{"id":194,"word":"일시적","hanja":"一時的","meaning":"잠깐 동안의.","example":"그 혼란은 일시적일 뿐이다.","similar":["항구적","잠재적","내재적"]},
+{"id":195,"word":"규범적","hanja":"規範的","meaning":"마땅히 그러해야 한다고 정한.","example":"규범적 판단과 사실 판단은 다르다.","similar":["기술적","당위적","보편성"]},
+{"id":196,"word":"기술적","hanja":"記述的","meaning":"사실을 있는 그대로 서술하는.","example":"기술적 설명에는 가치 판단이 들어가지 않는다.","similar":["규범적","실증적","객관성"]},
+{"id":197,"word":"수동적","hanja":"受動的","meaning":"스스로 움직이지 않고 다른 것에 의해 움직이는.","example":"수동적 태도로는 변화를 만들기 어렵다.","similar":["능동적","적극적","소극적"]},
+{"id":198,"word":"적극적","hanja":"積極的","meaning":"앞장서서 힘있게 하는.","example":"적극적 참여가 토론을 살렸다.","similar":["소극적","수동적","능동적"]},
+{"id":199,"word":"소극적","hanja":"消極的","meaning":"나서지 않고 피하는.","example":"소극적 태도가 기회를 놓치게 했다.","similar":["적극적","수동적","능동적"]},
+{"id":200,"word":"중립적","hanja":"中立的","meaning":"어느 편에도 서지 않는.","example":"중립적 입장에서 양쪽 의견을 들었다.","similar":["객관성","규범적","포괄적"]}
+];
+
+
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwRSq4-LpNo8tVuRLLGLodvXJ1HyDYhJV6Dm4V3T0XF_d3CmT_ZDLpV-mRXDlqO9Egv1g/exec';
+const GRADE_LABELS=['','중1','중2','중3','고등','마스터'];
+
+// 칭호 시스템
+function getTitle(pct){
+  if(pct>=95) return{emoji:'🏆',title:'류봉두의 수제자',sub:'완벽해요! 선생님도 놀랐을걸요?',color:'gold',bar:'#F5A623'};
+  if(pct>=90) return{emoji:'⚔️',title:'류봉두의 오른팔',sub:'거의 다 왔어요! 한 끗 차이!',color:'silver',bar:'#8EAABB'};
+  if(pct>=80) return{emoji:'🎓',title:'류봉두의 우등생',sub:'꽤 하는데요? 조금만 더!',color:'bronze',bar:'#C08553'};
+  if(pct>=70) return{emoji:'🌿',title:'류봉두의 새싹',sub:'절반은 훌쩍 넘었어요. 분발해요!',color:'green',bar:'#43A047'};
+  if(pct>=50) return{emoji:'🌱',title:'류봉두의 떡잎',sub:'가능성은 있어요. 복습이 필요해요!',color:'sprout',bar:'#7CB342'};
+  return{emoji:'😭',title:'류봉두의 걱정거리',sub:'선생님이 울고 있어요… 다시 도전!',color:'red',bar:'#E53935'};
+}
+
+// 레벨별 단어풀 + 전체 단어 목록(유사 개념 찾기용)
+const WORD_POOLS={1:WORDS_1,2:WORDS_2,3:WORDS_3,4:WORDS_4,5:WORDS_5};
+const ALL_WORDS=[...WORDS_1,...WORDS_2,...WORDS_3,...WORDS_4,...WORDS_5];
+
+// STATE
+let playerName='',selectedGrade=1;
+const QUIZ_SIZE=100; // 레벨별 200단어 중 무작위 100문제 고정
+let questions=[],currentIdx=0,correctCount=0;
+let wrongWords=[],results=[],answered=false;
+let isReview=false;          // 틀린 것만 다시 풀기 모드
+let streak=0;                // 연속 정답 수
+const LABELS=['①','②','③','④'];
+const STORAGE_KEY='rbd_quiz_v6';           // 기록 (기존 기록 유지)
+const PROGRESS_KEY='rbd_quiz_progress_v7'; // 풀던 퀴즈 저장
+
+// ── 공통 도우미 ──
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function maskName(n){n=String(n||'');if(n.length<=1)return n;if(n.length===2)return n[0]+'*';return n[0]+'*'.repeat(n.length-2)+n[n.length-1];}
+function pctOf(c,t){return t?Math.round(c/t*100):0;}
+// 품사 갈래: 용언(~다) / ~적 / 그 밖(명사 등)
+function posOf(w){if(/다$/.test(w.word))return'v';if(/적$/.test(w.word))return'j';return'n';}
+function lsGet(k,fb){try{const v=JSON.parse(localStorage.getItem(k));return v??fb;}catch{return fb;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+function lsDel(k){try{localStorage.removeItem(k);}catch{}}
+
+// ── 기록 ──
+function getScores(){const a=lsGet(STORAGE_KEY,[]);return Array.isArray(a)?a:[];}
+function sortScores(a){return a.sort((x,y)=>(y.pct-x.pct)||((y.total||0)-(x.total||0)));}
+function saveScore(name,grade,correct,total){
+  const arr=getScores();
+  const pct=pctOf(correct,total);
+  arr.push({name,grade,score:pct,correct,total,pct,date:new Date().toLocaleDateString('ko-KR')});
+  lsSet(STORAGE_KEY,sortScores(arr).slice(0,100));
+}
+function clearScores(){
+  if(!confirm('이 기기에 저장된 기록을 모두 지울까요?'))return;
+  lsDel(STORAGE_KEY);
+  renderScoreboard('score-list-start');renderScoreboard('score-list-result');
+  document.getElementById('scoreboard-card').style.display='none';
+}
+
+function init(){
+  document.getElementById('name-input').addEventListener('input',e=>{
+    document.getElementById('start-btn').disabled=e.target.value.trim().length===0;
+  });
+  refreshStartScreen();
+}
+
+function refreshStartScreen(){
+  renderScoreboard('score-list-start');
+  document.getElementById('scoreboard-card').style.display=getScores().length?'block':'none';
+  const p=lsGet(PROGRESS_KEY,null);
+  const rc=document.getElementById('resume-card');
+  if(p&&p.questions&&p.currentIdx<p.questions.length){
+    document.getElementById('resume-info').textContent=
+      `${p.playerName}님 · ${GRADE_LABELS[p.selectedGrade]}${p.isReview?' 복습':''} · ${p.questions.length}문제 중 ${p.currentIdx}문제 풀이 (정답 ${p.correctCount}개)`;
+    rc.style.display='block';
+  }else rc.style.display='none';
+}
+
+function selectGrade(el,grade){
+  document.querySelectorAll('[data-grade]').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  selectedGrade=grade;
+  renderScoreboard('score-list-start');
+}
+
+// ── 문제 만들기 ──
+function makeQuestions(words,grade){
+  const pool=WORD_POOLS[grade];
+  const isHard=grade>=4;
+  const types=isHard?['meaning','word','example','similar_meaning','similar_word']:['meaning','word','example'];
+  // 유형이 고르게 섞이도록 유형 목록을 먼저 만들고 섞음
+  let typeList=[];
+  while(typeList.length<words.length) typeList=typeList.concat(shuffle(types));
+  return words.map((w,i)=>buildQ(w,typeList[i],pool,grade));
+}
+
+function startQuiz(){
+  playerName=document.getElementById('name-input').value.trim()||playerName;
+  if(!playerName) return;
+  showUser();
+  const pool=WORD_POOLS[selectedGrade];
+  questions=makeQuestions(shuffle(pool).slice(0,Math.min(QUIZ_SIZE,pool.length)),selectedGrade);
+  isReview=false;
+  beginRun();
+}
+
+// 틀린 것만 다시 풀기
+function startReview(){
+  const seen=new Set();
+  const words=wrongWords.map(w=>w.word).filter(w=>{if(seen.has(w.word))return false;seen.add(w.word);return true;});
+  if(!words.length) return;
+  questions=makeQuestions(shuffle(words),selectedGrade);
+  isReview=true;
+  beginRun();
+}
+
+function beginRun(){
+  currentIdx=0;correctCount=0;
+  wrongWords=[];results=[];answered=false;streak=0;updateStreak(false);
+  saveProgress();
+  showScreen('screen-quiz');
+  updateLiveLevel();
+  renderQ();
+}
+
+function showUser(){
+  const u=document.getElementById('topbar-user');
+  u.textContent=playerName+'님';u.style.display='block';
+}
+
+// ── 진행 상황 저장 / 이어 풀기 ──
+function saveProgress(nextIdx){
+  lsSet(PROGRESS_KEY,{playerName,selectedGrade,isReview,questions,
+    currentIdx:nextIdx??currentIdx,correctCount,wrongWords,results,savedAt:Date.now()});
+}
+function clearProgress(){lsDel(PROGRESS_KEY);}
+function resumeQuiz(){
+  const p=lsGet(PROGRESS_KEY,null);
+  if(!p){refreshStartScreen();return;}
+  ({playerName,selectedGrade,isReview,questions,currentIdx,correctCount,wrongWords,results}=p);
+  answered=false;
+  streak=0;for(let i=results.length-1;i>=0&&results[i].correct;i--)streak++;
+  updateStreak(false);
+  showUser();
+  // 처음 화면으로 돌아갔을 때 이름을 다시 쓰지 않아도 되게
+  document.getElementById('name-input').value=playerName;
+  document.getElementById('start-btn').disabled=!playerName;
+  // 시작 화면의 레벨 버튼도 맞춰 둠
+  const gb=document.querySelector(`[data-grade="${selectedGrade}"]`);if(gb)selectGrade(gb,selectedGrade);
+  if(currentIdx>=questions.length){endQuiz();return;}
+  showScreen('screen-quiz');
+  updateLiveLevel();
+  renderQ();
+}
+function discardResume(){clearProgress();refreshStartScreen();}
+
+// ── 오답 보기 고르기: 같은 품사 갈래를 먼저, 보기 글자가 겹치지 않게 ──
+function pickDistractors(word,pool,field,n,exclude){
+  const used=new Set([word[field]]);
+  const cand=shuffle(pool.filter(w=>w.word!==word.word&&w[field]&&(!exclude||!exclude(w))));
+  const p=posOf(word);
+  const ordered=[...cand.filter(w=>posOf(w)===p),...cand.filter(w=>posOf(w)!==p)];
+  const out=[];
+  for(const w of ordered){if(out.length>=n)break;if(used.has(w[field]))continue;used.add(w[field]);out.push(w[field]);}
+  return out;
+}
+
+// 예문에서 정답 자리 가리기 (활용형 '요긴하게'도 처리)
+function maskExample(word){
+  const ex=word.example||'';
+  const re=s=>new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');
+  if(ex.includes(word.word)) return{text:ex.replace(re(word.word),'『　　　　』'),conj:false};
+  if(/다$/.test(word.word)){
+    const stem=word.word.slice(0,-1);
+    if(stem.length>=2&&ex.includes(stem)) return{text:ex.replace(re(stem),'『　　　　』'),conj:true};
+  }
+  return null;
+}
+
+function findWord(name,pool){return pool.find(w=>w.word===name)||ALL_WORDS.find(w=>w.word===name);}
+
+function buildQ(word,type,pool,grade){
+  let masked=null;
+  if(type==='example'){masked=maskExample(word);if(!masked)type='meaning';}
+  let simWords=[];
+  if(type==='similar_meaning'||type==='similar_word'){
+    simWords=(word.similar||[]).map(s=>findWord(s,pool)).filter(w=>w&&w.word!==word.word);
+    if(simWords.length<2) type='meaning';
+  }
+
+  let typeTag,qText,hint,correctText,options,diffClass='diff-normal';
+
+  if(type==='similar_meaning'){
+    typeTag='🔍 정밀 구분';diffClass='diff-hard';
+    qText=`"${word.word}"의 뜻으로 가장 정확한 것은?`;
+    hint=`관련 개념: ${word.similar.join(', ')}`;
+    correctText=word.meaning;
+    const wrong=[...new Set(simWords.map(w=>w.meaning).filter(m=>m!==word.meaning))].slice(0,3);
+    wrong.push(...pickDistractors(word,pool,'meaning',3-wrong.length,w=>wrong.includes(w.meaning)));
+    options=shuffle([word.meaning,...wrong]);
+
+  }else if(type==='similar_word'){
+    typeTag='🎯 유사 개념 구별';diffClass='diff-expert';
+    qText='다음 뜻에 해당하는 단어를 유사 개념 중에서 고르시오.';
+    hint=word.meaning;
+    correctText=word.word;
+    const wrong=[...new Set(simWords.map(w=>w.word))].slice(0,3);
+    wrong.push(...pickDistractors(word,pool,'word',3-wrong.length,w=>wrong.includes(w.word)));
+    options=shuffle([word.word,...wrong]);
+
+  }else if(type==='meaning'){
+    typeTag='📖 뜻 찾기';
+    qText=`"${word.word}"의 뜻은?`;
+    hint=word.hanja?`한자: ${word.hanja}`:'';
+    correctText=word.meaning;
+    options=shuffle([word.meaning,...pickDistractors(word,pool,'meaning',3)]);
+
+  }else if(type==='word'){
+    typeTag='🔤 단어 찾기';
+    qText='다음 뜻에 해당하는 단어는?';
+    hint=word.meaning;
+    correctText=word.word;
+    options=shuffle([word.word,...pickDistractors(word,pool,'word',3)]);
+
+  }else{ // example
+    typeTag='💬 예문 추론';
+    qText=masked.conj?'빈칸에 알맞은 단어를 고르시오. (빈칸 뒤에는 활용 어미가 붙어 있어요)':'빈칸에 알맞은 단어를 고르시오.';
+    hint=masked.text;
+    correctText=word.word;
+    // 예문 안에 이미 들어 있는 단어는 오답 보기로 쓰지 않음
+    options=shuffle([word.word,...pickDistractors(word,pool,'word',3,w=>word.example.includes(w.word))]);
+  }
+
+  if(grade<=3) diffClass='diff-normal';
+  return{word,type,typeTag,qText,hint,correctText,options,diffClass};
+}
+
+// ── LIVE LEVEL ──
+function updateLiveLevel(){
+  const el={emoji:document.getElementById('live-emoji'),title:document.getElementById('live-title'),sub:document.getElementById('live-sub'),pct:document.getElementById('live-pct'),bar:document.getElementById('live-bar')};
+  const done=results.length;
+  if(done===0){
+    el.emoji.textContent=isReview?'🔁':'🌱';el.title.textContent=isReview?'틀린 단어 복습 중':'류봉두의 떡잎';
+    el.sub.textContent=isReview?'이번엔 꼭 맞혀 봐요!':'문제를 풀수록 레벨이 올라가요!';
+    el.pct.textContent='-';el.bar.style.width='0%';el.bar.style.backgroundColor='#7CB342';return;
+  }
+  const pct=pctOf(correctCount,done),t=getTitle(pct);
+  el.emoji.textContent=isReview?'🔁':t.emoji;el.title.textContent=isReview?'틀린 단어 복습 중':t.title;
+  el.sub.textContent=`${done}문제 중 ${correctCount}개 정답`;
+  el.pct.textContent=pct+'%';el.bar.style.width=pct+'%';el.bar.style.backgroundColor=t.bar;
+}
+
+// ── RENDER QUESTION ──
+function renderQ(){
+  answered=false;
+  const q=questions[currentIdx],total=questions.length;
+  document.getElementById('progress-fill').style.width=((currentIdx/total)*100)+'%';
+  document.getElementById('quiz-progress').textContent=`${isReview?'복습 ':''}${currentIdx+1} / ${total}`;
+  document.getElementById('quiz-score-badge').textContent=`정답 ${correctCount}개`;
+  document.getElementById('q-type-tag').textContent=q.typeTag;
+
+  const db=document.getElementById('diff-badge');
+  if(q.diffClass==='diff-hard'){db.className='difficulty-badge diff-hard';db.textContent='⚡ 고난도';}
+  else if(q.diffClass==='diff-expert'){db.className='difficulty-badge diff-expert';db.textContent='🔥 최고난도';}
+  else{db.className='';db.textContent='';}
+
+  document.getElementById('q-text').textContent=q.qText;
+  const hintEl=document.getElementById('q-hint');
+  hintEl.textContent=q.hint;
+  hintEl.className=q.hint?'q-hint':'q-hint no-hint';
+
+  const ol=document.getElementById('options-list');
+  ol.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.dataset.value=opt;
+    const lb=document.createElement('span');lb.className='opt-label';lb.textContent=LABELS[i];
+    const tx=document.createElement('span');tx.textContent=opt;
+    btn.append(lb,tx);
+    btn.onclick=()=>selectAnswer(btn,opt,q);
+    ol.appendChild(btn);
+  });
+
+  document.getElementById('feedback-box').className='feedback-box';
+  document.getElementById('next-btn').style.display='none';
+
+  const card=document.getElementById('quiz-card');
+  card.style.opacity='0';card.style.transform='translateY(8px)';
+  requestAnimationFrame(()=>{card.style.transition='opacity .22s,transform .22s';card.style.opacity='1';card.style.transform='none';});
+}
+
+// ── SELECT ANSWER ──
+function selectAnswer(btn,chosen,q){
+  if(answered) return;
+  answered=true;
+  const isCorrect=chosen===q.correctText;
+  document.querySelectorAll('.option-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.value===q.correctText) b.classList.add('reveal');
+  });
+  if(isCorrect){btn.classList.remove('reveal');btn.classList.add('correct');correctCount++;streak++;}
+  else{btn.classList.add('wrong');wrongWords.push({word:q.word,myAnswer:chosen});streak=0;}
+  updateStreak(isCorrect);
+  if(isCorrect&&(streak===3||streak===5||streak%10===0)) showToast(streak>=10?`🔥 ${streak}연속! 멈출 수 없어!`:streak===5?'⚡ 5연속 정답!':'✨ 3연속 정답!');
+  results.push({word:q.word.word,type:q.type,correct:isCorrect,myAnswer:chosen,correctAnswer:q.correctText});
+  const fb=document.getElementById('feedback-box');
+  fb.className='feedback-box show '+(isCorrect?'ok':'ng');
+  document.getElementById('fb-title').textContent=isCorrect?'🎉 정답입니다!':'❌ 틀렸어요';
+  document.getElementById('fb-meaning').textContent=`${q.word.word}: ${q.word.meaning}`;
+  document.getElementById('fb-example').textContent=`예문: ${q.word.example}`;
+  const badge=document.getElementById('quiz-score-badge');
+  badge.textContent=`정답 ${correctCount}개`;
+  if(isCorrect){badge.classList.remove('pop');void badge.offsetWidth;badge.classList.add('pop');}
+  updateLiveLevel();
+  saveProgress(currentIdx+1); // 새로고침해도 다음 문제부터 이어짐
+  const nb=document.getElementById('next-btn');
+  nb.textContent=currentIdx+1>=questions.length?'결과 보기 →':'다음 문제 →';
+  nb.style.display='block';
+}
+
+// ── 연속 정답·효과 ──
+function updateStreak(justHit){
+  const c=document.getElementById('streak-chip');
+  if(streak>=2){c.textContent=`🔥 ${streak}연속`;c.classList.add('show');}
+  else c.classList.remove('show');
+  c.classList.toggle('hot',streak>=5);
+  if(justHit&&streak>=5){c.style.animation='none';void c.offsetWidth;c.style.animation='';}
+}
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1400);
+}
+
+// ── 키보드 (크롬북): 1~4 답 고르기, Enter 다음 문제 ──
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('screen-quiz').classList.contains('active'))return;
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(!answered&&/^[1-4]$/.test(e.key)){
+    const b=document.querySelectorAll('.option-btn')[+e.key-1];
+    if(b){b.click();e.preventDefault();}
+  }else if(answered&&(e.key==='Enter'||e.key===' ')){
+    e.preventDefault();nextQuestion();
+  }
+});
+
+function nextQuestion(){if(!answered)return;answered=false;currentIdx++;if(currentIdx>=questions.length)endQuiz();else renderQ();}
+
+// ── END ──
+function endQuiz(){
+  clearProgress();
+  const total=questions.length,pct=pctOf(correctCount,total);
+  const t=getTitle(pct);
+  const banner=document.getElementById('title-banner');
+  if(isReview){
+    const allOk=correctCount===total;
+    banner.className='title-banner '+(allOk?'gold':'green');
+    document.getElementById('banner-emoji').textContent=allOk?'🎯':'🔁';
+    document.getElementById('banner-title').textContent=allOk?'복습 완료!':'조금만 더!';
+    document.getElementById('banner-sub').textContent=`${playerName}님 · 틀렸던 ${total}개 중 ${correctCount}개를 맞혔어요\n${allOk?'틀린 단어를 모두 잡았어요!':'아직 남은 단어를 한 번 더 풀어 봐요.'}`;
+  }else{
+    saveScore(playerName,GRADE_LABELS[selectedGrade],correctCount,total);
+    banner.className='title-banner '+t.color;
+    document.getElementById('banner-emoji').textContent=t.emoji;
+    document.getElementById('banner-title').textContent=t.title;
+    document.getElementById('banner-sub').textContent=`${playerName}님 · ${pct}점 · ${correctCount}/${total}문제\n${t.sub}`;
+  }
+  document.getElementById('res-correct').textContent=correctCount;
+  document.getElementById('res-wrong').textContent=total-correctCount;
+  document.getElementById('res-score').textContent=pct;
+  document.getElementById('res-score-label').textContent=isReview?'정답률(%)':'점수(100점)';
+
+  const st=document.getElementById('send-status');
+  st.style.display='none';st.className='send-status';
+  const sb=document.getElementById('btn-send');
+  sb.style.display=isReview?'none':'block';
+  sb.disabled=false;sb.textContent='📤 결과 전송하기';
+
+  const rb=document.getElementById('btn-review');
+  if(wrongWords.length){rb.style.display='block';rb.textContent=`🔁 틀린 ${wrongWords.length}개만 다시 풀기`;}
+  else rb.style.display='none';
+
+  const ws=document.getElementById('wrong-section');
+  if(wrongWords.length>0){
+    ws.style.display='block';
+    document.getElementById('wrong-count-badge').textContent=wrongWords.length+'개';
+    document.getElementById('wrong-list').innerHTML=wrongWords.map(w=>
+      `<div class="wrong-item"><div class="wrong-word">${esc(w.word.word)}${w.word.hanja?` (${esc(w.word.hanja)})`:''}</div><div class="wrong-meaning">${esc(w.word.meaning)}</div><div class="wrong-mine">내가 고른 답: ${esc(w.myAnswer)}</div><div class="wrong-example">예문: ${esc(w.word.example)}</div></div>`
+    ).join('');
+  }else ws.style.display='none';
+  renderScoreboard('score-list-result');
+  showScreen('screen-result');
+  window.scrollTo(0,0);
+}
+
+// ── SEND TO SHEET (전송 형식은 기존과 같음. score만 100점 만점으로 바뀜) ──
+async function sendToSheet(){
+  if(isReview) return;
+  const btn=document.getElementById('btn-send'),st=document.getElementById('send-status');
+  btn.disabled=true;
+  st.className='send-status sending';st.textContent='⏳ 전송 중...';
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('ko-KR')+' '+now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  const pct=pctOf(correctCount,questions.length);
+  const payload={name:playerName,grade:GRADE_LABELS[selectedGrade],date:dateStr,score:pct,correct:correctCount,total:questions.length,pct,titleStr:getTitle(pct).title,details:results.map(r=>`${r.word}:${r.correct?'O':'X'}`).join('|'),wrongWords:wrongWords.map(w=>w.word.word).join(', ')};
+  try{
+    const res=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)});
+    const json=await res.json();
+    if(json.status==='ok'){
+      st.className='send-status sent';st.textContent='✅ 구글 시트에 전송되었습니다!';
+      btn.textContent='✅ 전송 완료';
+    }else throw new Error(json.message||'서버 오류');
+  }catch(e){
+    st.className='send-status failed';st.textContent='❌ 전송 실패. 인터넷 연결을 확인해 주세요.';
+    btn.disabled=false;
+  }
+}
+
+// ── SCOREBOARD (이 기기 기록, 선택한 레벨만, 이름 가림) ──
+function renderScoreboard(id){
+  const el=document.getElementById(id);if(!el)return;
+  const label=GRADE_LABELS[selectedGrade];
+  const scores=sortScores(getScores().filter(s=>s.grade===label));
+  const titleEl=document.getElementById(id+'-title');
+  if(titleEl) titleEl.textContent=`🏆 ${label} 기록 (이 기기)`;
+  if(!scores.length){el.innerHTML=`<div style="text-align:center;color:var(--text3);font-size:13px;padding:16px 0">${esc(label)} 기록이 아직 없어요</div>`;return;}
+  el.innerHTML=scores.slice(0,10).map((s,i)=>{
+    const rc=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}`;
+    return `<div class="score-item"><span class="score-rank ${rc}">${medal}</span><span class="score-name">${esc(maskName(s.name))}</span><span class="grade-badge">${esc(s.total||'')}문제</span><span style="font-size:11px;color:var(--text3)">${esc(s.date)}</span><span class="score-val">${esc(s.pct)}점</span></div>`;
+  }).join('');
+}
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function retryQuiz(){startQuiz();}
+function goHome(){
+  showScreen('screen-start');
+  document.getElementById('topbar-user').style.display='none';
+  refreshStartScreen();
+}
+
+init();
+</script>
+</body>
+</html>

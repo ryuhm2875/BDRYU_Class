@@ -70,6 +70,17 @@ h2{font-size:21px;font-weight:900;letter-spacing:-.6px;line-height:1.4}
 .word-card .m{font-size:17px;font-weight:700;margin-top:2px}
 .word-card .e{font-size:15px;color:var(--ink2);margin-top:6px}
 
+/* 오늘의 규칙 */
+.rule{border:var(--bw) solid var(--line);border-radius:var(--rs);background:var(--yellow-light);padding:14px;margin-top:12px}
+.rule .rt{font-size:17px;font-weight:900;margin-bottom:6px}
+.rule ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.rule li{font-size:16px;font-weight:600;line-height:1.55;padding-left:14px;position:relative}
+.rule li::before{content:'•';position:absolute;left:0;color:#B98A00}
+.rule b{color:var(--primary);font-weight:900}
+.sec{font-size:15px;font-weight:900;margin-top:18px}
+.summary{background:var(--yellow-light);border:2px solid var(--line);border-radius:var(--rs);padding:12px 14px;margin-top:14px;text-align:left;font-size:16px;font-weight:700}
+.summary b{display:block;font-size:13px;color:#8A6700;margin-bottom:2px}
+
 /* 문제 */
 .qhead{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;font-weight:900;color:var(--ink2)}
 .qhead .grow{flex:1}
@@ -77,7 +88,8 @@ h2{font-size:21px;font-weight:900;letter-spacing:-.6px;line-height:1.4}
 .tag.sp{background:#DCEEFF}.tag.word{background:var(--yellow-light)}.tag.read{background:#D9F7E8}
 .passage{background:var(--surface2);border:2px dashed #C9C2EE;border-radius:var(--rs);padding:14px 14px;margin-bottom:14px}
 .passage .t{font-size:14px;font-weight:900;color:var(--primary);margin-bottom:6px}
-.passage p{font-size:17px;font-weight:600;line-height:1.75}
+.passage p{font-size:17px;font-weight:600;line-height:1.75;border-radius:6px;transition:background .3s}
+.passage p.hl{background:var(--yellow);box-shadow:0 0 0 3px var(--yellow)}
 .qtext{font-size:21px;font-weight:900;line-height:1.5;letter-spacing:-.4px;margin-bottom:16px}
 .qtext .blank{display:inline-block;min-width:56px;border-bottom:3px solid var(--primary);text-align:center;color:var(--primary)}
 .opts{display:flex;flex-direction:column;gap:12px}
@@ -268,10 +280,14 @@ function wordDistractors(item){
 function buildQ(id){
   const it=WINTER_ITEMS[id];
   if(it.kind==='sp')return{id,kind:'sp',tag:'맞춤법',q:it.q,a:it.a,opts:shuffle(it.opts),why:it.why};
+  if(it.kind==='word'&&it.blank)return{id,kind:'word',tag:'낱말 쓰기',q:`빈칸에 알맞은 낱말은?\n${it.blank}`,a:it.word,opts:shuffle(WINTER_DAYS[it.day].words),why:`${it.word}: ${it.meaning}\n예) ${it.ex}`};
   if(it.kind==='word')return{id,kind:'word',tag:'낱말 뜻',q:`'${it.word}'의 뜻으로 알맞은 것은?`,a:it.meaning,opts:shuffle([it.meaning,...wordDistractors(it)]),why:`${it.word}: ${it.meaning}\n예) ${it.ex}`};
   const D=WINTER_DAYS[it.day];
-  return{id,kind:'read',tag:'짧은 글',q:it.q,a:it.a,opts:shuffle(it.opts),why:it.why,passage:D.reading};
+  return{id,kind:'read',tag:'짧은 글',q:it.q,a:it.a,opts:shuffle(it.opts),why:it.why,passage:D.reading,ev:it.ev||[]};
 }
+/* **굵게** 표시를 살려서 보여 줌 */
+function rich(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
+function ruleCard(r){return`<div class="rule"><div class="rt">📌 ${esc(r.title)}</div><ul>${r.lines.map(l=>`<li>${rich(l)}</li>`).join('')}</ul></div>`;}
 function reviewIds(day){
   const from=WINTER_DAYS[day].from;
   const wrong=[...new Set(S.records.filter(r=>from.includes(r.day)).flatMap(r=>r.wrong||[]))].filter(id=>WINTER_ITEMS[id]);
@@ -283,51 +299,57 @@ function reviewIds(day){
   return ids.sort((a,b)=>order[WINTER_ITEMS[a].kind]-order[WINTER_ITEMS[b].kind]||WINTER_ITEMS[a].day-WINTER_ITEMS[b].day);
 }
 
-/* ═════════ 하루 학습 ═════════ */
+/* ═════════ 하루 학습 ═════════
+   1) 오늘 배울 것(규칙 카드 + 낱말) → 2) 10문제 → 3) 틀린 문제를 다 맞힐 때까지 고쳐 풀기 → 4) 도장 + 기록 보내기
+   선생님께는 '처음 푼 점수'가 갑니다. 고쳐 풀기 도중에 나가면 그날은 처음부터 다시 풉니다. */
 function startDay(day){
   const D=WINTER_DAYS[day];
   const ids=D.review?reviewIds(day):D.items;
-  S.run={day,practice:false,qs:ids.map(buildQ),i:0,answers:[],started:Date.now()};
+  S.run={day,phase:'first',round:0,qs:ids.map(buildQ),i:0,answers:[],first:null,started:Date.now(),seconds:0};
   renderIntro();
 }
 function renderIntro(){
   const {day}=S.run,D=WINTER_DAYS[day];
   if(D.review){
     const wrongN=S.records.filter(r=>D.from.includes(r.day)).flatMap(r=>r.wrong||[]).length;
+    const rules=D.from.map(d=>WINTER_DAYS[d].rule).filter(Boolean);
     $app.innerHTML=`<div class="card">
       <span class="chip">🔁 ${day}일차 · 복습하는 날</span>
       <h2 style="margin-top:10px">${esc(D.title)}</h2>
-      <p class="sub" style="margin-top:8px">${wrongN?`지난 4일 동안 틀린 문제 ${wrongN}개를 중심으로 다시 풀어요.`:'지난 4일 동안 다 맞혔어요! 그 주에 배운 문제를 다시 섞어서 풀어요.'}<br>틀렸던 문제가 이번엔 맞을까요?</p>
-      <button class="btn" onclick="renderQ()">문제 풀기 ▶</button>
+      <p class="sub" style="margin-top:8px">${wrongN?`지난 4일 동안 틀린 문제 ${wrongN}개를 중심으로 다시 풀어요.`:'지난 4일 동안 다 맞혔어요! 그 주에 배운 문제를 다시 섞어서 풀어요.'}<br>먼저 그동안 배운 규칙을 한 번 훑어봐요.</p>
+      ${rules.map(ruleCard).join('')}
+      <button class="btn" onclick="renderQ()">다 봤어요, 문제 풀기 ▶</button>
     </div>`;return;
   }
   const words=D.items.filter(id=>WINTER_ITEMS[id].kind==='word').map(id=>WINTER_ITEMS[id]);
   $app.innerHTML=`<div class="card">
-    <span class="chip">${day}일차</span>
-    <h2 style="margin-top:10px">오늘 배울 낱말 3개</h2>
-    <p class="sub">천천히 읽고 나서 문제를 풀어요.</p>
+    <span class="chip">${day}일차 · 오늘 배울 것</span>
+    <div class="sec">✏️ 오늘의 맞춤법</div>
+    ${ruleCard(D.rule)}
+    <div class="sec">📘 오늘의 낱말</div>
     ${words.map(w=>`<div class="word-card"><div class="w">${esc(w.word)}</div><div class="m">${esc(w.meaning)}</div><div class="e">예) ${esc(w.ex)}</div></div>`).join('')}
-    <p class="sub" style="margin-top:14px;font-size:14px">오늘의 맞춤법: <b>${esc(D.topic)}</b> · 짧은 글: <b>${esc(D.reading.title)}</b></p>
+    <p class="sub" style="margin-top:14px;font-size:14px">천천히 읽고 나서 문제를 풀어요. 짧은 글은 <b>「${esc(D.reading.title)}」</b>예요.</p>
     <button class="btn" onclick="renderQ()">다 읽었어요, 문제 풀기 ▶</button>
   </div>`;
 }
 function renderQ(){
   const R=S.run,q=R.qs[R.i],total=R.qs.length;
-  const qtext=esc(q.q).replace(/_{2,}/,'<span class="blank">?</span>');
-  const passage=q.passage?`<div class="passage"><div class="t">📖 ${esc(q.passage.title)}</div>${q.passage.text.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:'';
+  const qtext=esc(q.q).replace(/_{2,}/,'<span class="blank">?</span>').replace(/\n/g,'<br>');
+  const passage=q.passage?`<div class="passage"><div class="t">📖 ${esc(q.passage.title)}</div>${q.passage.text.map((t,k)=>`<p data-s="${k}">${esc(t)}</p>`).join('')}</div>`:'';
+  const head=R.phase==='fix'?`🔧 고쳐 풀기 ${R.i+1} / ${total}`:`${R.i+1} / ${total}`;
   $app.innerHTML=`
-    <div class="qhead"><span>${R.practice?'다시 풀기 ':''}${R.i+1} / ${total}</span><span class="grow"></span><span class="tag ${q.kind}">${q.tag}</span></div>
-    <div class="bar" style="margin-top:6px"><div style="width:${R.i/total*100}%;background:var(--primary)"></div></div>
+    <div class="qhead"><span>${head}</span><span class="grow"></span><span class="tag ${q.kind}">${q.tag}</span></div>
+    <div class="bar" style="margin-top:6px"><div style="width:${R.i/total*100}%;background:${R.phase==='fix'?'var(--danger)':'var(--primary)'}"></div></div>
     <div class="card">
       ${passage}
       <div class="qtext">${qtext}</div>
       <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="no">${NUM[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
       <div class="fb" id="fb"><div class="h" id="fbh"></div><div class="why" id="fbw"></div></div>
-      <button class="btn" id="next" style="display:none">${R.i+1>=total?'결과 보기 ▶':'다음 문제 ▶'}</button>
+      <button class="btn" id="next" style="display:none">${R.i+1>=total?'다 풀었어요 ▶':'다음 문제 ▶'}</button>
     </div>`;
   window.scrollTo(0,0);
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
-  document.getElementById('next').onclick=()=>{R.i++;R.i>=total?finish():renderQ();};
+  document.getElementById('next').onclick=()=>{R.i++;R.i>=total?endRound():renderQ();};
 }
 function answer(i){
   const R=S.run,q=R.qs[R.i];
@@ -336,39 +358,56 @@ function answer(i){
   R.answers.push({id:q.id,pick,ok});
   document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.a)b.classList.add(ok&&j===i?'ok':'show');});
   if(!ok)document.querySelector(`.opt[data-i="${i}"]`).classList.add('ng');
+  let why=q.why;
+  if(!ok&&q.ev&&q.ev.length){
+    q.ev.forEach(k=>{const p=document.querySelector(`.passage p[data-s="${k}"]`);if(p)p.classList.add('hl');});
+    why='👆 글에서 노랗게 칠한 문장을 다시 읽어 보세요.\n'+why;
+  }
   const fb=document.getElementById('fb');fb.className='fb show '+(ok?'ok':'ng');
   document.getElementById('fbh').textContent=ok?'⭕ 맞았어요!':`❌ 정답은 "${q.a}"`;
-  document.getElementById('fbw').textContent=q.why;
+  document.getElementById('fbw').textContent=why;
   document.getElementById('next').style.display='block';
-  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const target=(!ok&&q.ev&&q.ev.length)?document.querySelector('.passage p.hl'):fb;
+  (target||fb).scrollIntoView({behavior:'smooth',block:target===fb?'nearest':'center'});
 }
 
-/* ═════════ 결과 ═════════ */
-async function finish(){
-  const R=S.run,correct=R.answers.filter(a=>a.ok).length,total=R.qs.length;
-  const wrongIds=R.answers.filter(a=>!a.ok).map(a=>a.id);
-  const wrongList=wrongIds.length?`<div class="label">❌ 틀린 문제 ${wrongIds.length}개</div><div class="wlist">${R.answers.filter(a=>!a.ok).map(a=>{const q=R.qs.find(x=>x.id===a.id);return`<div class="witem"><b>${esc(q.q)}</b>정답: ${esc(q.a)}<br><span style="color:var(--danger)">내 답: ${esc(a.pick)}</span></div>`}).join('')}</div>`:'';
-  if(R.practice){
-    $app.innerHTML=`<div class="card center"><span class="stamp">💪</span><h2>다시 풀기 끝!</h2><div class="score">${correct}<small> / ${total}</small></div>
-      <p class="sub">다시 풀기는 기록에 남지 않아요.</p>${wrongList.replace('class="label"','class="label" style="text-align:left"')}
-      ${wrongIds.length?`<button class="btn red" onclick="retryWrong()">한 번 더 다시 풀기</button>`:''}
-      <button class="btn white" onclick="renderHome()">도장판으로</button></div>`;
-    S.lastWrong=wrongIds;return;
-  }
+/* ═════════ 한 바퀴가 끝났을 때 ═════════ */
+function endRound(){
+  const R=S.run;
+  if(R.phase==='first'){R.first=R.answers.slice();R.seconds=Math.round((Date.now()-R.started)/1000);}
+  const left=R.answers.filter(a=>!a.ok).map(a=>a.id);
+  if(!left.length){done();return;}
+  const firstWrong=R.first.filter(a=>!a.ok).length;
+  const msg=R.phase==='first'
+    ?`<h2>${R.first.length-firstWrong}개 맞혔어요!</h2><p class="sub" style="margin-top:6px">틀린 <b>${left.length}문제</b>를 고쳐 풀면 도장을 받아요.<br>방금 본 설명을 떠올리며 다시 풀어 봐요.</p>`
+    :`<h2>조금만 더!</h2><p class="sub" style="margin-top:6px">아직 <b>${left.length}문제</b>가 남았어요.<br>이번엔 맞힐 수 있어요.</p>`;
+  $app.innerHTML=`<div class="card center"><span class="stamp" style="font-size:56px">🔧</span>${msg}
+    <button class="btn red" id="fix">고쳐 풀기 시작 ▶</button></div>`;
+  window.scrollTo(0,0);
+  document.getElementById('fix').onclick=()=>{
+    R.phase='fix';R.round++;R.qs=shuffle(left).map(buildQ);R.i=0;R.answers=[];renderQ();
+  };
+}
+
+/* ═════════ 도장 ═════════ */
+async function done(){
+  const R=S.run,F=R.first,correct=F.filter(a=>a.ok).length,total=F.length;
+  const wrongIds=F.filter(a=>!a.ok).map(a=>a.id);
+  const D=WINTER_DAYS[R.day];
+  const sum=D.review?'틀렸던 문제를 다시 풀었어요. 헷갈리는 건 그때마다 규칙 카드를 떠올려요.':D.rule.sum;
   const payload={action:'save',sid:S.user.sid,name:S.user.name,day:R.day,correct,total,
-    seconds:Math.round((Date.now()-R.started)/1000),wrong:wrongIds,answers:R.answers};
-  S.lastWrong=wrongIds;
-  const msg=correct===total?'다 맞혔어요! 최고예요!':correct>=8?'아주 잘했어요!':correct>=5?'잘했어요! 틀린 문제를 다시 풀어 봐요.':'괜찮아요. 틀린 문제를 다시 풀면 기억에 남아요.';
+    seconds:R.seconds,wrong:wrongIds,answers:F};
+  const msg=correct===total?'한 번에 다 맞혔어요! 최고예요!':wrongIds.length?`처음엔 ${wrongIds.length}개 틀렸지만, 끝까지 고쳐 풀었어요!`:'';
   $app.innerHTML=`<div class="card center">
     <span class="stamp">${correct>=8?'🌟':correct>=5?'⭐':'✅'}</span>
     <h2>${R.day}일차 도장 쾅!</h2>
     <div class="score">${correct}<small> / ${total}</small></div>
     <p class="sub">${msg}</p>
+    <div class="summary"><b>오늘 배운 것</b>${esc(sum)}</div>
     <div class="save wait" id="save">⏳ 선생님께 기록을 보내는 중...</div>
-    <div style="text-align:left">${wrongList}</div>
-    ${wrongIds.length?`<button class="btn red" onclick="retryWrong()">🔁 틀린 ${wrongIds.length}문제 다시 풀기</button>`:''}
     <button class="btn white" onclick="renderHome()">도장판으로</button>
   </div>`;
+  window.scrollTo(0,0);
   await sendResult(payload);
 }
 async function sendResult(payload){
@@ -384,11 +423,6 @@ async function sendResult(payload){
   try{await refresh();}catch{}
 }
 async function resend(){const p=ls('winter_pending');if(p)await sendResult(p);}
-function retryWrong(){
-  const ids=S.lastWrong||[];if(!ids.length)return;
-  S.run={day:S.run.day,practice:true,qs:ids.map(buildQ),i:0,answers:[],started:Date.now()};
-  renderQ();
-}
 
 /* ═════════ 시작 ═════════ */
 (async function(){

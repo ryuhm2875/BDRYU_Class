@@ -6,7 +6,7 @@
    2) 원래 있던 코드를 다 지우고 이 파일 내용을 통째로 붙여 넣습니다.
    3) 위쪽 함수 목록에서 '처음설정'을 고르고 [실행]을 누릅니다.
       → 시트에 '명단', '기록' 탭이 생깁니다.
-      → '명단' 탭: A 학번, B 이름, C 과정(기초/심화). C가 비어 있으면 기초반입니다.
+      → '명단' 탭: A 학번, B 이름, C 과정(기초/심화/고1). C가 비어 있으면 기초반입니다.
    4) [프로젝트 설정(톱니바퀴)] → [스크립트 속성]에
       속성 이름 TEACHER_PW, 값에 교사용 현황판 비밀번호를 넣습니다.
    5) [배포] → [새 배포] → 유형 '웹 앱'
@@ -56,7 +56,7 @@ function 명단읽기() {
   const sh = 시트(명단탭);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues()
-    .map(function (r) { return { sid: 다듬기(r[0]), name: 다듬기(r[1]), level: 다듬기(r[2]).indexOf('심화') >= 0 ? '심화' : '기초' }; })
+    .map(function (r) { return { sid: 다듬기(r[0]), name: 다듬기(r[1]), level: 다듬기(r[2]) || '기초' }; })
     .filter(function (s) { return s.sid && s.name; });
 }
 function 명단찾기(sid, name) {

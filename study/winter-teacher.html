@@ -57,12 +57,17 @@ th.name{background:var(--primary-light);z-index:2}
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('show')"><div class="sheet" id="sheet"></div></div>
 
 <script src="winter-data.js"></script>
+<script src="winter-data-plus.js"></script>
 <script>
 const URL_=typeof WINTER_SCRIPT_URL!=='undefined'?WINTER_SCRIPT_URL:'';
 const DEMO=!URL_||new URLSearchParams(location.search).has('demo');
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let DATA=null;
+/* 기초·심화 문항을 함께 찾아볼 수 있게 합침 (심화 id는 P로 시작) */
+const ALL_ITEMS=Object.assign({},WINTER_ITEMS,typeof WINTER_ITEMS_PLUS!=='undefined'?WINTER_ITEMS_PLUS:{});
+let LV='전체';
+function setLV(v){LV=v;render();}
 
 function dayDiff(a,b){return Math.round((new Date(b)-new Date(a))/86400e3);}
 function kstToday(){const off=DEMO?(JSON.parse(localStorage.getItem('winter_demo_offset')||'0')):0;return new Date(Date.now()+9*3600e3+off*86400e3).toISOString().slice(0,10);}
@@ -85,7 +90,7 @@ async function load(pw){
     if(DEMO){
       const all=JSON.parse(localStorage.getItem('winter_demo_records')||'{}');
       const records=Object.values(all).flat();
-      const seen={};const students=records.filter(r=>!seen[r.sid]&&(seen[r.sid]=1)).map(r=>({sid:r.sid,name:r.name}));
+      const seen={};const students=records.filter(r=>!seen[r.sid]&&(seen[r.sid]=1)).map(r=>({sid:r.sid,name:r.name,level:r.level||'기초'}));
       DATA={today:kstToday(),students,records};
     }else{
       const r=await fetch(`${URL_}?action=dashboard&pw=${encodeURIComponent(pw)}&t=${Date.now()}`);
@@ -99,7 +104,13 @@ async function load(pw){
 }
 
 function render(){
-  const {students,records,today}=DATA;
+  const today=DATA.today;
+  const lvOf=s=>s.level==='심화'?'심화':'기초';
+  const students=DATA.students.filter(s=>LV==='전체'||lvOf(s)===LV);
+  const keep=new Set(students.map(s=>s.sid));
+  const records=DATA.records.filter(r=>keep.has(r.sid));
+  const hasPlus=DATA.students.some(s=>lvOf(s)==='심화');
+  const lvBar=hasPlus?`<div class="row" style="margin-top:8px">${['전체','기초','심화'].map(v=>`<button class="btn ${LV===v?'':'white'}" style="padding:7px 14px;font-size:14px" onclick="setLV('${v}')">${v}</button>`).join('')}</div>`:'';
   const by={};records.forEach(r=>{(by[r.sid]=by[r.sid]||{})[r.day]=r;});
   const doneToday=new Set(records.filter(r=>r.date===today).map(r=>r.sid));
   const prog=students.map(s=>Object.keys(by[s.sid]||{}).length);
@@ -122,7 +133,7 @@ function render(){
       const cls=r.correct>=8?'g':r.correct>=5?'m':'l';
       cells+=`<td><span class="c ${cls}${r.date===today?' today':''}" onclick="detail('${esc(s.sid)}',${d})" title="${esc(r.date)}">${r.correct}</span></td>`;
     }
-    return`<tr><td class="name">${esc(s.name)}<small>${esc(s.sid)}</small></td><td><b>${days.length}</b>/20</td><td>${state}</td>${cells}</tr>`;
+    return`<tr><td class="name">${esc(s.name)}<small>${esc(s.sid)}${lvOf(s)==='심화'?' · 심화':''}</small></td><td><b>${days.length}</b>/20</td><td>${state}</td>${cells}</tr>`;
   }).join('');
 
   // 자주 틀린 문제
@@ -132,6 +143,7 @@ function render(){
   $('app').innerHTML=`
     <div class="row"><h1 style="flex:1">❄️ 겨울방학 국어 20일 현황판</h1><button class="btn white" onclick="reload()">새로고침</button></div>
     <p class="sub">기준 날짜: ${esc(today)}</p>
+    ${lvBar}
     ${DEMO?'<div class="demo">미리보기: 이 기기에서 풀어 본 기록만 보여요.</div>':''}
     <div class="card"><div class="stats">
       <div class="stat"><b>${students.length}</b><span>학생 수</span></div>
@@ -148,15 +160,15 @@ function render(){
 }
 
 function label(id){
-  const it=WINTER_ITEMS[id];if(!it)return id;
-  if(it.kind==='word')return `[낱말] ${it.word} — ${it.meaning}`;
-  if(it.kind==='read')return `[짧은 글 ${it.day}일] ${it.q} → ${it.a}`;
-  return `[맞춤법] ${it.q.replace(/_{2,}/,'('+it.a+')')}`;
+  const it=ALL_ITEMS[id];if(!it)return id;
+  if(it.kind==='word')return `[${id[0]==='P'?'심화 ':''}낱말] ${it.word} — ${it.meaning}`;
+  if(it.kind==='read')return `[${id[0]==='P'?'심화 ':''}짧은 글 ${it.day}일] ${it.q} → ${it.a}`;
+  return `[${id[0]==='P'?'심화 ':''}맞춤법] ${it.q.replace(/_{2,}/,'('+it.a+')')}`;
 }
 function detail(sid,day){
   const r=DATA.records.find(x=>x.sid===sid&&x.day===day);const s=DATA.students.find(x=>x.sid===sid)||{name:r.name};
   const m=Math.floor((r.seconds||0)/60),sec=(r.seconds||0)%60;
-  const wr=(r.wrong||[]).map(id=>{const it=WINTER_ITEMS[id];if(!it)return'';
+  const wr=(r.wrong||[]).map(id=>{const it=ALL_ITEMS[id];if(!it)return'';
     const q=it.kind==='word'?`'${it.word}'의 뜻`:it.q;const a=it.kind==='word'?it.meaning:it.a;
     return`<div class="witem"><b>${esc(q)}</b>정답: ${esc(a)}</div>`;}).join('');
   $('sheet').innerHTML=`<div class="row"><h1 style="flex:1">${esc(s.name)} · ${day}일차</h1><button class="btn white" onclick="$('modal').classList.remove('show')">닫기</button></div>

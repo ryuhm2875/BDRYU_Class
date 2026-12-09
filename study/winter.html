@@ -133,6 +133,7 @@ h2{font-size:21px;font-weight:900;letter-spacing:-.6px;line-height:1.4}
 <div id="app"></div>
 
 <script src="winter-data.js"></script>
+<script src="winter-data-plus.js"></script>
 <script>
 /* ═════════ 설정 ═════════
    시트 주소는 winter-data.js 맨 위 WINTER_SCRIPT_URL에 넣습니다.
@@ -160,13 +161,15 @@ const Demo={
   all(){return ls('winter_demo_records')||{};},
   async login(sid,name){
     const recs=(this.all()[sid]||[]);const t=this.today();
-    return{ok:true,today:t,records:recs,doneToday:recs.some(r=>r.date===t)};
+    /* 미리보기에서는 주소 끝에 &level=심화 를 붙이면 심화반으로 들어가요 */
+    const level=new URLSearchParams(location.search).get('level')==='심화'?'심화':'기초';
+    return{ok:true,today:t,records:recs,doneToday:recs.some(r=>r.date===t),level};
   },
   async save(p){
     const all=this.all();const recs=all[p.sid]||[];const t=this.today();
     if(recs.some(r=>r.day===p.day))return{ok:true,duplicate:true};
     if(recs.some(r=>r.date===t))return{ok:false,error:'already_today'};
-    recs.push({sid:p.sid,name:p.name,day:p.day,date:t,correct:p.correct,total:p.total,seconds:p.seconds,wrong:p.wrong});
+    recs.push({sid:p.sid,name:p.name,level:S.level,day:p.day,date:t,correct:p.correct,total:p.total,seconds:p.seconds,wrong:p.wrong});
     all[p.sid]=recs;ls('winter_demo_records',all);return{ok:true};
   }
 };
@@ -185,7 +188,14 @@ if(DEMO)document.getElementById('demo-bar').style.display='flex';
 function demoNextDay(){ls('winter_demo_offset',Demo.off()+1);if(S.user)refresh().then(renderHome);}
 
 /* ═════════ 상태 ═════════ */
-const S={user:null,records:[],today:'',doneToday:false,run:null};
+const S={user:null,records:[],today:'',doneToday:false,run:null,level:'기초'};
+/* 과정: 명단 C열이 '심화'면 심화반 문제, 아니면 기초반 문제 */
+let ITEMS=WINTER_ITEMS,DAYS=WINTER_DAYS;
+function setLevel(lv){
+  S.level=(lv==='심화'&&typeof WINTER_ITEMS_PLUS!=='undefined')?'심화':'기초';
+  ITEMS=S.level==='심화'?WINTER_ITEMS_PLUS:WINTER_ITEMS;
+  DAYS=S.level==='심화'?WINTER_DAYS_PLUS:WINTER_DAYS;
+}
 function nextDay(){return S.records.length?Math.max(...S.records.map(r=>r.day))+1:1;}
 
 /* 보내지 못한 기록은 기기에 두었다가 다시 보냄 */
@@ -196,7 +206,7 @@ async function flushPending(){
 async function refresh(){
   const r=await API.login(S.user.sid,S.user.name);
   if(!r.ok)throw new Error(r.error||'login');
-  S.records=(r.records||[]).map(x=>({...x,day:Number(x.day)}));S.today=r.today;S.doneToday=r.doneToday;
+  S.records=(r.records||[]).map(x=>({...x,day:Number(x.day)}));S.today=r.today;S.doneToday=r.doneToday;setLevel(r.level);
 }
 
 /* ═════════ 화면: 로그인 ═════════ */
@@ -245,7 +255,7 @@ function renderHome(){
   const byDay={};S.records.forEach(r=>byDay[r.day]=r);
   let cells='';
   for(let d=1;d<=20;d++){
-    const r=byDay[d],rev=WINTER_DAYS[d].review;
+    const r=byDay[d],rev=DAYS[d].review;
     if(r)cells+=`<div class="cell done${rev?' review':''}"><span class="n">${rev?'🔁':''}${d}일</span><span class="s">${r.correct>=8?'🌟':r.correct>=5?'⭐':'✅'}</span><span class="p">${r.correct}/${r.total}</span></div>`;
     else if(d===n&&!S.doneToday)cells+=`<div class="cell next${rev?' review':''}"><span class="n">${d}일</span><span class="s">✏️</span><span class="p">오늘</span></div>`;
     else cells+=`<div class="cell lock${rev?' review':''}"><span class="n">${d}일</span><span class="s" style="opacity:.35">${rev?'🔁':'·'}</span></div>`;
@@ -256,12 +266,12 @@ function renderHome(){
   }else if(S.doneToday){
     action=`<div class="done-msg"><b>오늘 공부 끝! 🌙</b>${n}일차는 내일 열려요. 내일 또 만나요.</div>`;
   }else{
-    const D=WINTER_DAYS[n];
+    const D=DAYS[n];
     action=`<button class="btn" onclick="startDay(${n})">${n}일차 시작하기 ▶</button>
       <p class="sub center" style="margin-top:8px;font-size:14px">${D.review?'🔁 복습하는 날: '+esc(D.title):'오늘의 맞춤법: '+esc(D.topic)}</p>`;
   }
   $app.innerHTML=`<div class="card">
-    <span class="chip">❄️ 겨울방학 국어 20일</span>
+    <span class="chip">❄️ 겨울방학 국어 20일${S.level==='심화'?' · 심화':''}</span>
     <h2 style="margin-top:10px">${esc(S.user.name)}님, 반가워요!</h2>
     <div class="progress-line"><span>도장 ${doneN}개 / 20개</span><span>${Math.round(doneN/20*100)}%</span></div>
     <div class="bar"><div style="width:${doneN/20*100}%"></div></div>
@@ -274,45 +284,45 @@ function logout(){lsDel('winter_user');S.user=null;renderLogin();}
 
 /* ═════════ 문항 만들기 ═════════ */
 function wordDistractors(item){
-  const pool=Object.values(WINTER_ITEMS).filter(x=>x.kind==='word'&&x.day!==item.day);
+  const pool=Object.values(ITEMS).filter(x=>x.kind==='word'&&x.day!==item.day);
   return shuffle(pool).slice(0,2).map(x=>x.meaning);
 }
 function buildQ(id){
-  const it=WINTER_ITEMS[id];
+  const it=ITEMS[id];
   if(it.kind==='sp')return{id,kind:'sp',tag:'맞춤법',q:it.q,a:it.a,opts:shuffle(it.opts),why:it.why};
-  if(it.kind==='word'&&it.blank)return{id,kind:'word',tag:'낱말 쓰기',q:`빈칸에 알맞은 낱말은?\n${it.blank}`,a:it.word,opts:shuffle(WINTER_DAYS[it.day].words),why:`${it.word}: ${it.meaning}\n예) ${it.ex}`};
+  if(it.kind==='word'&&it.blank)return{id,kind:'word',tag:'낱말 쓰기',q:`빈칸에 알맞은 낱말은?\n${it.blank}`,a:it.word,opts:shuffle(DAYS[it.day].words),why:`${it.word}: ${it.meaning}\n예) ${it.ex}`};
   if(it.kind==='word')return{id,kind:'word',tag:'낱말 뜻',q:`'${it.word}'의 뜻으로 알맞은 것은?`,a:it.meaning,opts:shuffle([it.meaning,...wordDistractors(it)]),why:`${it.word}: ${it.meaning}\n예) ${it.ex}`};
-  const D=WINTER_DAYS[it.day];
+  const D=DAYS[it.day];
   return{id,kind:'read',tag:'짧은 글',q:it.q,a:it.a,opts:shuffle(it.opts),why:it.why,passage:D.reading,ev:it.ev||[]};
 }
 /* **굵게** 표시를 살려서 보여 줌 */
 function rich(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
 function ruleCard(r){return`<div class="rule"><div class="rt">📌 ${esc(r.title)}</div><ul>${r.lines.map(l=>`<li>${rich(l)}</li>`).join('')}</ul></div>`;}
 function reviewIds(day){
-  const from=WINTER_DAYS[day].from;
-  const wrong=[...new Set(S.records.filter(r=>from.includes(r.day)).flatMap(r=>r.wrong||[]))].filter(id=>WINTER_ITEMS[id]);
+  const from=DAYS[day].from;
+  const wrong=[...new Set(S.records.filter(r=>from.includes(r.day)).flatMap(r=>r.wrong||[]))].filter(id=>ITEMS[id]);
   let ids=shuffle(wrong).slice(0,10);
-  const rest=shuffle(from.flatMap(d=>WINTER_DAYS[d].items).filter(id=>!ids.includes(id)));
+  const rest=shuffle(from.flatMap(d=>DAYS[d].items).filter(id=>!ids.includes(id)));
   while(ids.length<10&&rest.length)ids.push(rest.shift());
   // 짧은 글 문제는 같은 글끼리 모아서
   const order={sp:0,word:1,read:2};
-  return ids.sort((a,b)=>order[WINTER_ITEMS[a].kind]-order[WINTER_ITEMS[b].kind]||WINTER_ITEMS[a].day-WINTER_ITEMS[b].day);
+  return ids.sort((a,b)=>order[ITEMS[a].kind]-order[ITEMS[b].kind]||ITEMS[a].day-ITEMS[b].day);
 }
 
 /* ═════════ 하루 학습 ═════════
    1) 오늘 배울 것(규칙 카드 + 낱말) → 2) 10문제 → 3) 틀린 문제를 다 맞힐 때까지 고쳐 풀기 → 4) 도장 + 기록 보내기
    선생님께는 '처음 푼 점수'가 갑니다. 고쳐 풀기 도중에 나가면 그날은 처음부터 다시 풉니다. */
 function startDay(day){
-  const D=WINTER_DAYS[day];
+  const D=DAYS[day];
   const ids=D.review?reviewIds(day):D.items;
   S.run={day,phase:'first',round:0,qs:ids.map(buildQ),i:0,answers:[],first:null,started:Date.now(),seconds:0};
   renderIntro();
 }
 function renderIntro(){
-  const {day}=S.run,D=WINTER_DAYS[day];
+  const {day}=S.run,D=DAYS[day];
   if(D.review){
     const wrongN=S.records.filter(r=>D.from.includes(r.day)).flatMap(r=>r.wrong||[]).length;
-    const rules=D.from.map(d=>WINTER_DAYS[d].rule).filter(Boolean);
+    const rules=D.from.map(d=>DAYS[d].rule).filter(Boolean);
     $app.innerHTML=`<div class="card">
       <span class="chip">🔁 ${day}일차 · 복습하는 날</span>
       <h2 style="margin-top:10px">${esc(D.title)}</h2>
@@ -321,7 +331,7 @@ function renderIntro(){
       <button class="btn" onclick="renderQ()">다 봤어요, 문제 풀기 ▶</button>
     </div>`;return;
   }
-  const words=D.items.filter(id=>WINTER_ITEMS[id].kind==='word').map(id=>WINTER_ITEMS[id]);
+  const words=D.items.filter(id=>ITEMS[id].kind==='word').map(id=>ITEMS[id]);
   $app.innerHTML=`<div class="card">
     <span class="chip">${day}일차 · 오늘 배울 것</span>
     <div class="sec">✏️ 오늘의 맞춤법</div>
@@ -393,7 +403,7 @@ function endRound(){
 async function done(){
   const R=S.run,F=R.first,correct=F.filter(a=>a.ok).length,total=F.length;
   const wrongIds=F.filter(a=>!a.ok).map(a=>a.id);
-  const D=WINTER_DAYS[R.day];
+  const D=DAYS[R.day];
   const sum=D.review?'틀렸던 문제를 다시 풀었어요. 헷갈리는 건 그때마다 규칙 카드를 떠올려요.':D.rule.sum;
   const payload={action:'save',sid:S.user.sid,name:S.user.name,day:R.day,correct,total,
     seconds:R.seconds,wrong:wrongIds,answers:F};

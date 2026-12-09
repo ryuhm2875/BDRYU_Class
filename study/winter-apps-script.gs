@@ -6,6 +6,7 @@
    2) 원래 있던 코드를 다 지우고 이 파일 내용을 통째로 붙여 넣습니다.
    3) 위쪽 함수 목록에서 '처음설정'을 고르고 [실행]을 누릅니다.
       → 시트에 '명단', '기록' 탭이 생깁니다.
+      → '명단' 탭: A 학번, B 이름, C 과정(기초/심화). C가 비어 있으면 기초반입니다.
    4) [프로젝트 설정(톱니바퀴)] → [스크립트 속성]에
       속성 이름 TEACHER_PW, 값에 교사용 현황판 비밀번호를 넣습니다.
    5) [배포] → [새 배포] → 유형 '웹 앱'
@@ -28,9 +29,9 @@ function 처음설정() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let r = ss.getSheetByName(명단탭) || ss.insertSheet(명단탭);
   if (r.getLastRow() === 0) {
-    r.getRange('A:B').setNumberFormat('@');          // 학번·이름을 글자로 저장
-    r.getRange(1, 1, 1, 2).setValues([['학번', '이름']]).setFontWeight('bold');
-    r.getRange(2, 1, 1, 2).setValues([['1101', '홍길동']]);   // 예시 줄 — 지우고 실제 명단을 넣으세요
+    r.getRange('A:C').setNumberFormat('@');          // 학번·이름·과정을 글자로 저장
+    r.getRange(1, 1, 1, 3).setValues([['학번', '이름', '과정']]).setFontWeight('bold');
+    r.getRange(2, 1, 1, 3).setValues([['1101', '홍길동', '기초']]);   // 예시 줄 — 지우고 실제 명단을 넣으세요
     r.setFrozenRows(1);
   }
   let g = ss.getSheetByName(기록탭) || ss.insertSheet(기록탭);
@@ -54,13 +55,14 @@ function 시트(이름) { return SpreadsheetApp.getActiveSpreadsheet().getSheetB
 function 명단읽기() {
   const sh = 시트(명단탭);
   if (!sh || sh.getLastRow() < 2) return [];
-  return sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues()
-    .map(function (r) { return { sid: 다듬기(r[0]), name: 다듬기(r[1]) }; })
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues()
+    .map(function (r) { return { sid: 다듬기(r[0]), name: 다듬기(r[1]), level: 다듬기(r[2]).indexOf('심화') >= 0 ? '심화' : '기초' }; })
     .filter(function (s) { return s.sid && s.name; });
 }
-function 명단에있나(sid, name) {
-  return 명단읽기().some(function (s) { return s.sid === sid && s.name === name; });
+function 명단찾기(sid, name) {
+  return 명단읽기().filter(function (s) { return s.sid === sid && s.name === name; })[0] || null;
 }
+function 명단에있나(sid, name) { return !!명단찾기(sid, name); }
 function 기록읽기() {
   const sh = 시트(기록탭);
   if (!sh || sh.getLastRow() < 2) return [];
@@ -80,10 +82,11 @@ function doGet(e) {
   try {
     if (p.action === 'login') {
       const sid = 다듬기(p.sid), name = 다듬기(p.name);
-      if (!명단에있나(sid, name)) return 응답({ ok: false, error: 'not_in_roster' });
+      const me = 명단찾기(sid, name);
+      if (!me) return 응답({ ok: false, error: 'not_in_roster' });
       const t = 오늘();
       const recs = 기록읽기().filter(function (r) { return r.sid === sid; });
-      return 응답({ ok: true, today: t, records: recs, doneToday: recs.some(function (r) { return r.date === t; }) });
+      return 응답({ ok: true, today: t, level: me.level, records: recs, doneToday: recs.some(function (r) { return r.date === t; }) });
     }
     if (p.action === 'dashboard') {
       const pw = PropertiesService.getScriptProperties().getProperty('TEACHER_PW');

@@ -58,6 +58,7 @@ th.name{background:var(--primary-light);z-index:2}
 
 <script src="winter-data.js"></script>
 <script src="winter-data-plus.js"></script>
+<script src="winter-data-h1.js"></script>
 <script>
 const URL_=typeof WINTER_SCRIPT_URL!=='undefined'?WINTER_SCRIPT_URL:'';
 const DEMO=!URL_||new URLSearchParams(location.search).has('demo');
@@ -65,7 +66,9 @@ const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let DATA=null;
 /* 기초·심화 문항을 함께 찾아볼 수 있게 합침 (심화 id는 P로 시작) */
-const ALL_ITEMS=Object.assign({},WINTER_ITEMS,typeof WINTER_ITEMS_PLUS!=='undefined'?WINTER_ITEMS_PLUS:{});
+const ALL_ITEMS=Object.assign({},WINTER_ITEMS,typeof WINTER_ITEMS_PLUS!=='undefined'?WINTER_ITEMS_PLUS:{},typeof WINTER_ITEMS_H1!=='undefined'?WINTER_ITEMS_H1:{});
+const lvOf=s=>{const v=String((s&&s.level)||'');return v.includes('고1')?'고1':v.includes('심화')?'심화':'기초';};
+const LV_NAME=id=>id[0]==='P'?'심화 ':id[0]==='H'?'고1 ':'';
 let LV='전체';
 function setLV(v){LV=v;render();}
 
@@ -105,12 +108,11 @@ async function load(pw){
 
 function render(){
   const today=DATA.today;
-  const lvOf=s=>s.level==='심화'?'심화':'기초';
   const students=DATA.students.filter(s=>LV==='전체'||lvOf(s)===LV);
   const keep=new Set(students.map(s=>s.sid));
   const records=DATA.records.filter(r=>keep.has(r.sid));
-  const hasPlus=DATA.students.some(s=>lvOf(s)==='심화');
-  const lvBar=hasPlus?`<div class="row" style="margin-top:8px">${['전체','기초','심화'].map(v=>`<button class="btn ${LV===v?'':'white'}" style="padding:7px 14px;font-size:14px" onclick="setLV('${v}')">${v}</button>`).join('')}</div>`:'';
+  const LVS=['기초','심화','고1'].filter(v=>DATA.students.some(s=>lvOf(s)===v));const hasPlus=LVS.length>1||(LVS.length===1&&LVS[0]!=='기초');
+  const lvBar=hasPlus?`<div class="row" style="margin-top:8px">${['전체',...LVS].map(v=>`<button class="btn ${LV===v?'':'white'}" style="padding:7px 14px;font-size:14px" onclick="setLV('${v}')">${v}</button>`).join('')}</div>`:'';
   const by={};records.forEach(r=>{(by[r.sid]=by[r.sid]||{})[r.day]=r;});
   const doneToday=new Set(records.filter(r=>r.date===today).map(r=>r.sid));
   const prog=students.map(s=>Object.keys(by[s.sid]||{}).length);
@@ -133,7 +135,7 @@ function render(){
       const cls=r.correct>=8?'g':r.correct>=5?'m':'l';
       cells+=`<td><span class="c ${cls}${r.date===today?' today':''}" onclick="detail('${esc(s.sid)}',${d})" title="${esc(r.date)}">${r.correct}</span></td>`;
     }
-    return`<tr><td class="name">${esc(s.name)}<small>${esc(s.sid)}${lvOf(s)==='심화'?' · 심화':''}</small></td><td><b>${days.length}</b>/20</td><td>${state}</td>${cells}</tr>`;
+    return`<tr><td class="name">${esc(s.name)}<small>${esc(s.sid)}${lvOf(s)!=='기초'?' · '+lvOf(s):''}</small></td><td><b>${days.length}</b>/20</td><td>${state}</td>${cells}</tr>`;
   }).join('');
 
   // 자주 틀린 문제
@@ -161,9 +163,10 @@ function render(){
 
 function label(id){
   const it=ALL_ITEMS[id];if(!it)return id;
-  if(it.kind==='word')return `[${id[0]==='P'?'심화 ':''}낱말] ${it.word} — ${it.meaning}`;
-  if(it.kind==='read')return `[${id[0]==='P'?'심화 ':''}짧은 글 ${it.day}일] ${it.q} → ${it.a}`;
-  return `[${id[0]==='P'?'심화 ':''}맞춤법] ${it.q.replace(/_{2,}/,'('+it.a+')')}`;
+  if(it.kind==='word')return `[${LV_NAME(id)}낱말] ${it.word} — ${it.meaning}`;
+  if(it.fixed)return `[고1 ${({read:'독서',lit:'문학',gram:'문법',voc:'어휘'})[it.kind]} ${it.day}일] ${it.q} → ${it.a}`;
+  if(it.kind==='read')return `[${LV_NAME(id)}짧은 글 ${it.day}일] ${it.q} → ${it.a}`;
+  return `[${LV_NAME(id)}맞춤법] ${it.q.replace(/_{2,}/,'('+it.a+')')}`;
 }
 function detail(sid,day){
   const r=DATA.records.find(x=>x.sid===sid&&x.day===day);const s=DATA.students.find(x=>x.sid===sid)||{name:r.name};
@@ -172,7 +175,7 @@ function detail(sid,day){
     const q=it.kind==='word'?`'${it.word}'의 뜻`:it.q;const a=it.kind==='word'?it.meaning:it.a;
     return`<div class="witem"><b>${esc(q)}</b>정답: ${esc(a)}</div>`;}).join('');
   $('sheet').innerHTML=`<div class="row"><h1 style="flex:1">${esc(s.name)} · ${day}일차</h1><button class="btn white" onclick="$('modal').classList.remove('show')">닫기</button></div>
-    <p class="sub" style="margin-top:6px">${esc(r.date)} · ${r.correct}/${r.total}개 맞힘 · 걸린 시간 ${m}분 ${sec}초${(r.seconds||0)<120?' <span class="warn">(너무 빨라요)</span>':''}</p>
+    <p class="sub" style="margin-top:6px">${esc(r.date)} · ${r.correct}/${r.total}개 맞힘 · 걸린 시간 ${m}분 ${sec}초${(r.seconds||0)<(lvOf(s)==='고1'?300:120)?' <span class="warn">(너무 빨라요)</span>':''}</p>
     ${WINTER_DAYS[day].review?'<p class="sub">🔁 복습하는 날</p>':''}
     <div style="margin-top:10px"><b>틀린 문제 ${(r.wrong||[]).length}개</b>${wr||'<p class="sub">다 맞혔어요 🎉</p>'}</div>`;
   $('modal').classList.add('show');

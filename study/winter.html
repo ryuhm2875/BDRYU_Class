@@ -86,10 +86,25 @@ h2{font-size:21px;font-weight:900;letter-spacing:-.6px;line-height:1.4}
 .qhead .grow{flex:1}
 .tag{border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;background:#fff}
 .tag.sp{background:#DCEEFF}.tag.word{background:var(--yellow-light)}.tag.read{background:#D9F7E8}
+.tag.lit{background:#FFE3EC}.tag.gram{background:#DCEEFF}.tag.voc{background:var(--yellow-light)}
 .passage{background:var(--surface2);border:2px dashed #C9C2EE;border-radius:var(--rs);padding:14px 14px;margin-bottom:14px}
 .passage .t{font-size:14px;font-weight:900;color:var(--primary);margin-bottom:6px}
 .passage p{font-size:17px;font-weight:600;line-height:1.75;border-radius:6px;transition:background .3s}
-.passage p.hl{background:var(--yellow);box-shadow:0 0 0 3px var(--yellow)}
+.passage [data-s]{border-radius:6px;transition:background .3s}
+.passage [data-s].hl{background:var(--yellow);box-shadow:0 0 0 3px var(--yellow)}
+/* 고1: 긴 지문은 접었다 펼 수 있게, 문단 들여쓰기 */
+.passage summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+.passage summary::-webkit-details-marker{display:none}
+.passage summary .fold{margin-left:auto;font-size:12px;color:var(--ink3);font-weight:800}
+.passage details:not([open]) .fold::after{content:'펼치기 ▼'}
+.passage details[open] .fold::after{content:'접기 ▲'}
+.passage .by{font-size:13px;color:var(--ink3);font-weight:700;margin:-2px 0 8px}
+.passage p.para{text-indent:1em;margin-bottom:8px;font-size:16px}
+.passage p.line{font-size:17px;line-height:1.9}
+.passage p.gap{height:10px}
+.passage .note{font-size:13px;color:var(--ink3);font-weight:600;margin-top:10px;border-top:1px dashed #C9C2EE;padding-top:8px}
+.qbox{border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:-4px 0 14px;font-size:15px;font-weight:600;line-height:1.65;background:#fff}
+.qbox b{display:block;text-align:center;margin-bottom:4px}
 .qtext{font-size:21px;font-weight:900;line-height:1.5;letter-spacing:-.4px;margin-bottom:16px}
 .qtext .blank{display:inline-block;min-width:56px;border-bottom:3px solid var(--primary);text-align:center;color:var(--primary)}
 .opts{display:flex;flex-direction:column;gap:12px}
@@ -134,6 +149,7 @@ h2{font-size:21px;font-weight:900;letter-spacing:-.6px;line-height:1.4}
 
 <script src="winter-data.js"></script>
 <script src="winter-data-plus.js"></script>
+<script src="winter-data-h1.js"></script>
 <script>
 /* ═════════ 설정 ═════════
    시트 주소는 winter-data.js 맨 위 WINTER_SCRIPT_URL에 넣습니다.
@@ -148,7 +164,7 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 function clean(s){return String(s||'').replace(/\s+/g,'');}
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch{return null;}}
 function lsDel(k){try{localStorage.removeItem(k);}catch{}}
-const NUM=['①','②','③'];
+const NUM=['①','②','③','④','⑤'];
 
 /* ═════════ 서버 (시트) / 미리보기 저장소 ═════════ */
 function kstDate(offsetDays=0){
@@ -161,8 +177,8 @@ const Demo={
   all(){return ls('winter_demo_records')||{};},
   async login(sid,name){
     const recs=(this.all()[sid]||[]);const t=this.today();
-    /* 미리보기에서는 주소 끝에 &level=심화 를 붙이면 심화반으로 들어가요 */
-    const level=new URLSearchParams(location.search).get('level')==='심화'?'심화':'기초';
+    /* 미리보기에서는 주소 끝에 &level=심화 또는 &level=고1 을 붙이면 그 과정으로 들어가요 */
+    const level=new URLSearchParams(location.search).get('level')||'기초';
     return{ok:true,today:t,records:recs,doneToday:recs.some(r=>r.date===t),level};
   },
   async save(p){
@@ -192,9 +208,11 @@ const S={user:null,records:[],today:'',doneToday:false,run:null,level:'기초'};
 /* 과정: 명단 C열이 '심화'면 심화반 문제, 아니면 기초반 문제 */
 let ITEMS=WINTER_ITEMS,DAYS=WINTER_DAYS;
 function setLevel(lv){
-  S.level=(lv==='심화'&&typeof WINTER_ITEMS_PLUS!=='undefined')?'심화':'기초';
-  ITEMS=S.level==='심화'?WINTER_ITEMS_PLUS:WINTER_ITEMS;
-  DAYS=S.level==='심화'?WINTER_DAYS_PLUS:WINTER_DAYS;
+  lv=String(lv||'');
+  S.level=(lv.includes('고1')&&typeof WINTER_ITEMS_H1!=='undefined')?'고1'
+    :(lv.includes('심화')&&typeof WINTER_ITEMS_PLUS!=='undefined')?'심화':'기초';
+  ITEMS=S.level==='고1'?WINTER_ITEMS_H1:S.level==='심화'?WINTER_ITEMS_PLUS:WINTER_ITEMS;
+  DAYS=S.level==='고1'?WINTER_DAYS_H1:S.level==='심화'?WINTER_DAYS_PLUS:WINTER_DAYS;
 }
 function nextDay(){return S.records.length?Math.max(...S.records.map(r=>r.day))+1:1;}
 
@@ -271,7 +289,7 @@ function renderHome(){
       <p class="sub center" style="margin-top:8px;font-size:14px">${D.review?'🔁 복습하는 날: '+esc(D.title):'오늘의 맞춤법: '+esc(D.topic)}</p>`;
   }
   $app.innerHTML=`<div class="card">
-    <span class="chip">❄️ 겨울방학 국어 20일${S.level==='심화'?' · 심화':''}</span>
+    <span class="chip">❄️ 겨울방학 국어 20일${S.level!=='기초'?' · '+S.level:''}</span>
     <h2 style="margin-top:10px">${esc(S.user.name)}님, 반가워요!</h2>
     <div class="progress-line"><span>도장 ${doneN}개 / 20개</span><span>${Math.round(doneN/20*100)}%</span></div>
     <div class="bar"><div style="width:${doneN/20*100}%"></div></div>
@@ -287,8 +305,15 @@ function wordDistractors(item){
   const pool=Object.values(ITEMS).filter(x=>x.kind==='word'&&x.day!==item.day);
   return shuffle(pool).slice(0,2).map(x=>x.meaning);
 }
+const TAG={read:'독서',lit:'문학',gram:'문법',voc:'어휘'};
 function buildQ(id){
   const it=ITEMS[id];
+  if(it.fixed){
+    const D=DAYS[it.day];
+    const passage=it.kind==='read'?{title:D.reading.title,text:D.reading.text,paraStart:D.reading.paraStart}
+      :it.kind==='lit'?{title:D.lit.title,by:D.lit.by,text:D.lit.lines,poem:!D.lit.prose,note:D.lit.note}:null;
+    return{id,kind:it.kind,tag:TAG[it.kind],q:it.q,a:it.a,opts:it.opts.slice(),why:it.why,passage,ev:it.ev||[],box:it.box||''};
+  }
   if(it.kind==='sp')return{id,kind:'sp',tag:'맞춤법',q:it.q,a:it.a,opts:shuffle(it.opts),why:it.why};
   if(it.kind==='word'&&it.blank)return{id,kind:'word',tag:'낱말 쓰기',q:`빈칸에 알맞은 낱말은?\n${it.blank}`,a:it.word,opts:shuffle(DAYS[it.day].words),why:`${it.word}: ${it.meaning}\n예) ${it.ex}`};
   if(it.kind==='word')return{id,kind:'word',tag:'낱말 뜻',q:`'${it.word}'의 뜻으로 알맞은 것은?`,a:it.meaning,opts:shuffle([it.meaning,...wordDistractors(it)]),why:`${it.word}: ${it.meaning}\n예) ${it.ex}`};
@@ -305,7 +330,7 @@ function reviewIds(day){
   const rest=shuffle(from.flatMap(d=>DAYS[d].items).filter(id=>!ids.includes(id)));
   while(ids.length<10&&rest.length)ids.push(rest.shift());
   // 짧은 글 문제는 같은 글끼리 모아서
-  const order={sp:0,word:1,read:2};
+  const order={sp:0,word:1,read:2,lit:3,gram:4,voc:5};
   return ids.sort((a,b)=>order[ITEMS[a].kind]-order[ITEMS[b].kind]||ITEMS[a].day-ITEMS[b].day);
 }
 
@@ -331,6 +356,17 @@ function renderIntro(){
       <button class="btn" onclick="renderQ()">다 봤어요, 문제 풀기 ▶</button>
     </div>`;return;
   }
+  if(D.lit){   // 고1(수능형)
+    $app.innerHTML=`<div class="card">
+      <span class="chip">${day}일차 · 오늘 배울 것</span>
+      <div class="sec">📐 오늘의 문법</div>
+      ${ruleCard(D.rule)}
+      <div class="sec">📚 오늘 풀 것 (20분쯤)</div>
+      <div class="word-card"><div class="m">독서 「${esc(D.reading.title)}」 4문항</div><div class="m">문학 「${esc(D.lit.title)}」 3문항</div><div class="m">문법 2문항 · 어휘 1문항</div></div>
+      <p class="sub" style="margin-top:14px;font-size:14px">지문은 처음부터 끝까지 한 번 읽고 문제로 가요. 문제를 풀다 지문을 접었다 펼 수 있어요.</p>
+      <button class="btn" onclick="renderQ()">시작하기 ▶</button>
+    </div>`;return;
+  }
   const words=D.items.filter(id=>ITEMS[id].kind==='word').map(id=>ITEMS[id]);
   $app.innerHTML=`<div class="card">
     <span class="chip">${day}일차 · 오늘 배울 것</span>
@@ -342,10 +378,27 @@ function renderIntro(){
     <button class="btn" onclick="renderQ()">다 읽었어요, 문제 풀기 ▶</button>
   </div>`;
 }
+function renderPassage(P){
+  const head=`<div class="t">📖 ${esc(P.title)}</div>`;
+  if(!P.paraStart&&!P.poem&&!P.by)  // 기초·심화반 짧은 글
+    return`<div class="passage">${head}${P.text.map((t,k)=>`<p data-s="${k}">${esc(t)}</p>`).join('')}</div>`;
+  let body='';
+  if(P.paraStart){        // 독서: 문단마다 [1] [2] … 문장마다 칠할 수 있게
+    P.paraStart.forEach((st,n)=>{const en=P.paraStart[n+1]??P.text.length;
+      body+=`<p class="para"><b>[${n+1}]</b> ${P.text.slice(st,en).map((t,k)=>`<span data-s="${st+k}">${esc(t)}</span>`).join(' ')}</p>`;});
+  }else if(P.poem){       // 시: 한 줄씩
+    body=P.text.map((t,k)=>t?`<p class="line" data-s="${k}">${esc(t)}</p>`:'<p class="gap"></p>').join('');
+  }else{                  // 소설·수필: 한 문단으로
+    body=`<p class="para">${P.text.map((t,k)=>`<span data-s="${k}">${esc(t)}</span>`).join(' ')}</p>`;
+  }
+  return`<div class="passage"><details open><summary>${head}<span class="fold"></span></summary>
+    ${P.by?`<div class="by">${esc(P.by)}</div>`:''}${body}${P.note?`<div class="note">${esc(P.note)}</div>`:''}</details></div>`;
+}
 function renderQ(){
   const R=S.run,q=R.qs[R.i],total=R.qs.length;
   const qtext=esc(q.q).replace(/_{2,}/,'<span class="blank">?</span>').replace(/\n/g,'<br>');
-  const passage=q.passage?`<div class="passage"><div class="t">📖 ${esc(q.passage.title)}</div>${q.passage.text.map((t,k)=>`<p data-s="${k}">${esc(t)}</p>`).join('')}</div>`:'';
+  const passage=q.passage?renderPassage(q.passage):'';
+  const box=q.box?`<div class="qbox"><b>〈보기〉</b>${esc(q.box).replace(/\n/g,'<br>')}</div>`:'';
   const head=R.phase==='fix'?`🔧 고쳐 풀기 ${R.i+1} / ${total}`:`${R.i+1} / ${total}`;
   $app.innerHTML=`
     <div class="qhead"><span>${head}</span><span class="grow"></span><span class="tag ${q.kind}">${q.tag}</span></div>
@@ -353,6 +406,7 @@ function renderQ(){
     <div class="card">
       ${passage}
       <div class="qtext">${qtext}</div>
+      ${box}
       <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="no">${NUM[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
       <div class="fb" id="fb"><div class="h" id="fbh"></div><div class="why" id="fbw"></div></div>
       <button class="btn" id="next" style="display:none">${R.i+1>=total?'다 풀었어요 ▶':'다음 문제 ▶'}</button>
@@ -370,14 +424,15 @@ function answer(i){
   if(!ok)document.querySelector(`.opt[data-i="${i}"]`).classList.add('ng');
   let why=q.why;
   if(!ok&&q.ev&&q.ev.length){
-    q.ev.forEach(k=>{const p=document.querySelector(`.passage p[data-s="${k}"]`);if(p)p.classList.add('hl');});
+    const det=document.querySelector('.passage details');if(det)det.open=true;
+    q.ev.forEach(k=>{const p=document.querySelector(`.passage [data-s="${k}"]`);if(p)p.classList.add('hl');});
     why='👆 글에서 노랗게 칠한 문장을 다시 읽어 보세요.\n'+why;
   }
   const fb=document.getElementById('fb');fb.className='fb show '+(ok?'ok':'ng');
   document.getElementById('fbh').textContent=ok?'⭕ 맞았어요!':`❌ 정답은 "${q.a}"`;
   document.getElementById('fbw').textContent=why;
   document.getElementById('next').style.display='block';
-  const target=(!ok&&q.ev&&q.ev.length)?document.querySelector('.passage p.hl'):fb;
+  const target=(!ok&&q.ev&&q.ev.length)?document.querySelector('.passage .hl'):fb;
   (target||fb).scrollIntoView({behavior:'smooth',block:target===fb?'nearest':'center'});
 }
 

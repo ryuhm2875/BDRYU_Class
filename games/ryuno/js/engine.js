@@ -21,8 +21,8 @@
    · 파산: 손패가 24장 이상이 되면 카드를 모두 더미에 돌려놓고 그 판은 구경(참관)
      한 명만 남으면 그 사람이 승리
    ────────────────────────────────────────────────────────────── */
-import { DECK, CONS, COLORS, findCombo } from "./cards.js?v=202612080948";
-import { shuffle, cryptoInt } from "./rng.js?v=202612080948";
+import { DECK, CONS, COLORS, findCombo } from "./cards.js?v=202612110913";
+import { shuffle, cryptoInt } from "./rng.js?v=202612110913";
 
 export const RULES = {
   hand: 7,

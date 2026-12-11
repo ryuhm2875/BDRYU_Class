@@ -1,7 +1,7 @@
 /* ──────────────────────────────────────────────────────────────
    RYUNO · 칠판과 학생 화면이 함께 쓰는 그림·글
    ────────────────────────────────────────────────────────────── */
-import { DECK, CONS, COLOR_INFO, ACTION_NAME } from "./cards.js?v=202612080948";
+import { DECK, CONS, COLOR_INFO, ACTION_NAME } from "./cards.js?v=202612110913";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const 이가 = w => /[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? "이" : "가";
@@ -144,6 +144,12 @@ export function rulesHTML() {
       <li><b>소리 세기</b> — ㄷ 위에 ㅈ (둘 다 예사소리)</li>
       <li>같은 글자, 같은 특수 카드</li></ul>
     ${chartHTML()}
+    <h3>소리 세기로 잇기</h3>
+    <p>같은 세기끼리는 색이나 위치가 달라도 이어서 낼 수 있어요.</p>
+    ${strengthHTML()}
+    <p class="note">ㄴ ㄹ ㅁ ㅇ(울림소리)와 ㅎ은 세기를 나누지 않아서, 세기로는 이어지지 않아요.<br>그래서 ㅈ 위에 ㅁ은 낼 수 없어요. (ㅁ은 초록 · 입술소리)</p>
+    <h3>카드 구성 (${DECK.length}장)</h3>
+    ${deckHTML()}
     <h3>특수 카드</h3>
     <ul><li>⊘ 건너뛰기 · ⇄ 방향 반대 · +2 다음 사람 2장</li>
       <li>단모음 와일드 — 아무 데나 내고 색을 골라요</li>
@@ -156,6 +162,30 @@ export function rulesHTML() {
     <h3>💥 파산</h3><p>손에 든 카드가 <b>24장</b>이 되면 파산! 카드를 모두 내려놓고 그 판은 구경만 해요. 별도 1개 줄어요. 다른 친구가 모두 파산하면 혼자 남은 사람이 이겨요.</p>
     <h3>시간</h3><p>차례마다 20초. 지나면 저절로 1장 뽑고 넘어가요.</p>
     <h3>별 ⭐</h3><p>승리 3개 · 방어 성공 1개 · 선생님 깜짝 문제 정답 1개 · 파산하면 1개 줄어요</p></div>`;
+}
+
+/* 소리 세기 표: 카드 정보(CONS)에서 바로 만듦 */
+function strengthHTML() {
+  const ex = { 예사: "ㅈ 위에 ㅅ", 된: "ㄸ 위에 ㅆ", 거센: "ㅊ 위에 ㅋ" };
+  return `<table class="rtab"><tr><th>세기</th><th>카드</th><th>예</th></tr>${["예사", "된", "거센"].map(s =>
+    `<tr><td>${s}소리</td><td class="j">${Object.keys(CONS).filter(j => CONS[j].s === s).join(" ")}</td><td>${ex[s]}</td></tr>`).join("")}</table>`;
+}
+/* 카드 구성표: 덱(DECK)을 세어서 만듦 → 카드를 바꾸면 규칙 설명도 같이 바뀜 */
+function deckHTML() {
+  const count = f => DECK.filter(f).length;
+  const rows = Object.entries(COLOR_INFO).map(([c, info]) => {
+    const js = [...new Set(DECK.filter(x => x.k === "n" && x.c === c).map(x => x.j))];
+    const each = js.map(j => `<span class="cj">${j}<small>×${count(x => x.k === "n" && x.j === j)}</small></span>`).join("");
+    const sp = count(x => x.k !== "n" && x.c === c);
+    return `<tr><td class="cn"><i class="dot" style="background:${info.hex}"></i>${info.name}<small>${info.manner}</small></td><td class="j">${each}</td><td>${count(x => x.c === c)}장</td></tr>
+      <tr class="sub"><td></td><td>⊘ 건너뛰기 · ⇄ 방향 · +2 각 ${count(x => x.k === "skip" && x.c === c)}장</td><td>${sp}장</td></tr>`;
+  }).join("");
+  const vw = DECK.filter(x => x.k === "wild").map(x => x.j).join(" ");
+  return `<table class="rtab deck"><tr><th>색</th><th>카드</th><th>합</th></tr>${rows}
+    <tr><td>단모음 와일드</td><td class="j">${vw}</td><td>${count(x => x.k === "wild")}장</td></tr>
+    <tr><td>+4</td><td>방어 문제가 걸린 공격</td><td>${count(x => x.k === "w4")}장</td></tr>
+    <tr><td>🤝 맞바꿈</td><td>손패 통째로 바꾸기</td><td>${count(x => x.k === "swap")}장</td></tr>
+    <tr class="tot"><td>모두</td><td>자음 ${count(x => x.k === "n")} · 색 특수 ${count(x => ["skip", "rev", "d2"].includes(x.k))} · 색 없는 카드 ${count(x => x.c == null)}</td><td>${DECK.length}장</td></tr></table>`;
 }
 
 /* 남은 시간(초) */

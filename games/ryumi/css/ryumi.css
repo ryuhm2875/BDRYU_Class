@@ -1,0 +1,978 @@
+@font-face{font-family:'NSK';font-weight:500;font-display:swap;src:url(../fonts/nsk-500.woff2) format('woff2')}
+@font-face{font-family:'NSK';font-weight:700;font-display:swap;src:url(../fonts/nsk-700.woff2) format('woff2')}
+@font-face{font-family:'NSK';font-weight:900;font-display:swap;src:url(../fonts/nsk-900.woff2) format('woff2')}
+
+:root{
+  --ink:#1C1B19;--y:#FFD84A;--dark:#0b1020;--d2:#141b2e;--d3:#1e2740;--gray:#8E95A8;
+  --gold:#E7C877;--line:rgba(231,200,119,.26);   /* 밤하늘 남색 · 카드 뒷면 금테 */
+  --ok:#1E9E57;--bad:#ED4956;
+  --red:#E5322D;--blue:#1F6FD1;--yel:#F2B705;--grn:#22A447;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--dark);color:#fff}
+body{font-family:'NSK',"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:break-word;line-height:1.5;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button,input{font-family:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+.y{color:var(--y)}
+.muted{color:var(--gray);font-size:14px}
+.small{font-size:13px}
+
+/* ================= 공통 ================= */
+.wrap{max-width:960px;margin:0 auto;padding:24px 20px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo{font-weight:900;font-size:28px;letter-spacing:-1px;color:var(--y);font-style:italic}
+.logo small{font-size:14px;color:var(--gray);font-weight:700;letter-spacing:0;margin-left:8px;font-style:normal}
+.conn{margin-left:auto;font-size:14px;color:var(--gray);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);display:inline-block;flex:none}
+.dot.off{background:var(--bad)}
+h1{font-size:44px;font-weight:900;letter-spacing:-2px;line-height:1.15;margin-bottom:12px}
+h2{font-size:22px;font-weight:900;margin:28px 0 12px}
+.lead{color:#cfcfcf;font-size:18px;margin-bottom:24px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 24px;border-radius:30px;font-size:17px;font-weight:900;background:var(--d3);color:#fff;white-space:nowrap;text-decoration:none}
+.pill.y{background:var(--y);color:var(--ink)}
+.pill.r{background:var(--bad)}
+.pill.sm{padding:8px 16px;font-size:14px}
+.pill.xl{padding:18px 40px;font-size:24px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.box{background:var(--d2);border-radius:16px;padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}}
+.inp{width:100%;padding:14px 16px;border-radius:12px;border:2px solid var(--d3);background:#0d0d0d;font-size:20px;font-weight:700}
+.inp:focus{outline:none;border-color:var(--y)}
+.inp.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-size:28px;font-weight:900}
+.res{margin-top:10px;padding:12px 14px;border-radius:10px;font-size:15px;font-weight:700}
+.res.bad{background:rgba(237,73,86,.18);color:#ff9aa3}
+.err{max-width:560px;margin:12vh auto;padding:0 20px}
+.err h1{font-size:30px}
+
+/* 처음 화면 */
+.hero{position:relative;margin-bottom:28px}
+.hcards{position:absolute;right:10px;top:-10px;width:220px;height:170px}
+.hcards i{position:absolute;width:86px;height:128px;border-radius:12px;border:5px solid #fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.hcards .c1{background:var(--red);left:0;top:30px;transform:rotate(-14deg)}
+.hcards .c2{background:var(--grn);left:60px;top:8px;transform:rotate(-2deg)}
+.hcards .c3{background:var(--yel);left:120px;top:24px;transform:rotate(12deg);color:#3a2a00}
+@media (max-width:720px){.hcards{display:none}}
+
+/* ================= 카드 =================
+   크기: 감싸는 곳의 --cw. 모든 글자는 em 이라 카드 크기를 따라감
+   isolation: 카드마다 쌓임 맥락을 따로 둠 — 안쪽 z-index(원판·배지)가
+   카드 밖으로 새어 손패에서 옆 카드 위로 올라오지 않게 */
+.card{width:var(--cw,100px);height:calc(var(--cw,100px)*1.5);font-size:calc(var(--cw,100px)/10);
+  --art:linear-gradient(transparent,transparent);--tint:0,0,0;--tintA:0;
+  border-radius:.9em;border:.4em solid #fff;position:relative;isolation:isolate;flex:none;color:#fff;overflow:hidden;
+  box-shadow:0 .25em .9em rgba(0,0,0,.45);transition:transform .15s ease,box-shadow .15s ease,opacity .15s}
+/* 테두리는 조음방법 색 그대로 — 한눈에 4색이 갈리게 */
+.card.red{background:var(--red);--tint:229,50,45;--tintA:.32;border-color:#F2544E}
+.card.blue{background:var(--blue);--tint:31,111,209;--tintA:.32;border-color:#4A8FE6}
+.card.grn{background:var(--grn);--tint:34,164,71;--tintA:.32;border-color:#3CC066}
+.card.yel{background:var(--yel);--tint:242,183,5;--tintA:.28;border-color:#F8CF4A}
+.card.blk{background:#151515;--tint:10,12,20;--tintA:.14;border-color:#EDEDED}
+/* 카드 그림(35종) — 색 기운을 살짝 얹어 조음방법 색이 그림 위에서도 남게 */
+.card::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(var(--tint),var(--tintA)),rgba(var(--tint),var(--tintA))),var(--art);
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  box-shadow:inset 0 0 .7em rgba(var(--tint),.5)}
+.card::before{content:"";position:absolute;inset:.3em;border-radius:.6em;border:.1em solid rgba(255,255,255,.42);z-index:1;pointer-events:none}
+.card .cm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}
+/* 가운데 글자: 어두운 원판 + 흰 글자 + 그림자 → 그림 위에서도 0.1초에 읽힘 */
+.card .cm span{width:64%;aspect-ratio:1/1;border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,rgba(14,16,24,.42),rgba(8,10,16,.66));
+  border:.04em solid rgba(255,255,255,.52);
+  display:flex;align-items:center;justify-content:center;font-size:4.6em;font-weight:900;line-height:1;
+  transform:rotate(-8deg);color:#fff;
+  text-shadow:0 .025em .05em rgba(0,0,0,.95),0 0 .12em rgba(0,0,0,.85);
+  box-shadow:0 .08em .3em rgba(0,0,0,.5),inset 0 0 .45em rgba(0,0,0,.35)}
+.card .cm span.sym{font-size:3.3em}
+.card .ck{position:absolute;top:.45em;left:.6em;font-size:1.7em;font-weight:900;line-height:1;z-index:3;
+  color:#fff;text-shadow:0 .04em .07em rgba(0,0,0,.95),0 0 .22em rgba(0,0,0,.8)}
+.card .ck.r{top:auto;left:auto;bottom:1.95em;right:.6em;transform:rotate(180deg)}
+/* 아래 배지(조음 위치 · 세기): 어두운 알약 위 흰 글자 */
+.card .cb{position:absolute;left:.3em;right:.3em;bottom:.5em;z-index:3;text-align:center;font-style:normal;
+  font-size:.98em;font-weight:700;white-space:nowrap;color:#fff;padding:.1em .25em;letter-spacing:-.01em;border-radius:1em;
+  background:rgba(8,10,14,.6);text-shadow:0 .04em .07em rgba(0,0,0,.9);overflow:hidden;text-overflow:ellipsis}
+.card.back{background:#0d1424;border-color:#E7D6A2}
+/* 뒷면은 그림이 카드 안을 꽉 채움 — 글자는 그림의 문장(紋章)을 가려서 숨김 */
+.card.back .cm{display:none}
+.card.back::before{border-color:rgba(254,229,0,.45)}
+.card.land{animation:land .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes land{from{transform:translateY(-40%) rotate(-12deg) scale(1.15);opacity:.2}to{transform:none;opacity:1}}
+
+/* ================= 칠판 (1280×720 화면을 창 크기에 맞춤) ================= */
+body.board{overflow:hidden;background:#070b16}
+#fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.stage{width:1280px;height:720px;position:relative;overflow:hidden;flex:none;transform-origin:center center;
+  background:radial-gradient(ellipse at 50% 42%,#1b2647 0,#0b1020 64%)}
+.bhd{position:absolute;top:18px;left:36px;right:36px;display:flex;align-items:center;gap:18px;z-index:5}
+.bhd .logo{font-size:30px}
+.bcode{font-size:16px;color:var(--gray);font-weight:700}.bcode b{color:#fff;letter-spacing:3px;font-size:20px}
+.bround{font-size:16px;color:#cfcfcf;font-weight:700}
+.wait{font-size:14px;color:var(--y);font-weight:700}
+.bbar{position:absolute;right:36px;bottom:16px;display:flex;gap:10px;z-index:20}
+.bbar .pill{background:rgba(255,255,255,.08);color:#bbb}
+
+/* 대기실 */
+.lobby .lb-left{position:absolute;left:60px;top:96px;width:400px;text-align:center}
+.qr{background:#fff;border-radius:16px;padding:8px}
+.qr svg{width:100%;height:100%;display:block}
+.qr.big{width:300px;height:300px;margin:0 auto 18px}
+.codebig{font-size:68px;font-weight:900;letter-spacing:10px;color:var(--y);line-height:1.05;margin-bottom:6px}
+.lobby .lb-right{position:absolute;left:520px;right:60px;top:96px;bottom:84px;display:flex;flex-direction:column;gap:14px}
+.lobby h2{margin:0;font-size:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:210px;overflow:hidden;align-content:flex-start}
+.chip{background:var(--d3);border-radius:20px;padding:6px 14px;font-size:17px;font-weight:700}
+.chip.off{opacity:.4;text-decoration:line-through}
+.opt{display:flex;align-items:center;gap:16px;font-size:18px;font-weight:700}
+.opt>span{width:140px;color:#cfcfcf}
+.seg{display:flex;background:var(--d2);border-radius:24px;padding:4px}
+.seg button{padding:8px 20px;border-radius:20px;font-size:17px;font-weight:900;color:#aaa}
+.seg button.on{background:var(--y);color:var(--ink)}
+.lobby .go{margin-top:auto;display:flex;align-items:center;justify-content:flex-end;gap:20px}
+
+/* 테이블 하나 */
+.one .dir{position:absolute;left:50%;top:330px;transform:translate(-50%,-50%);font-size:420px;line-height:1;color:rgba(255,255,255,.035);pointer-events:none}
+.one .dir.cw{animation:spin 14s linear infinite}.one .dir.ccw{animation:spin 14s linear infinite reverse}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.one .pile{position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center;align-items:center;gap:70px}
+.one .deck{--cw:130px;position:relative}
+.one .deck b{position:absolute;left:0;right:0;bottom:-34px;text-align:center;color:var(--gray);font-size:18px}
+.one .disc{--cw:200px;filter:drop-shadow(0 0 28px var(--glow));transition:filter .3s}
+.one .cname{position:absolute;left:0;right:0;top:438px;text-align:center;font-size:22px;font-weight:900}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.one .seats{position:absolute;left:36px;right:36px;bottom:70px;display:flex;justify-content:center;gap:14px}
+.seat{width:180px;background:rgba(255,255,255,.06);border-radius:16px;padding:12px 14px 14px;position:relative;transition:transform .2s,background .2s;overflow:hidden}
+.seat.now{background:rgba(254,229,0,.14);transform:translateY(-10px);box-shadow:0 0 0 3px var(--y)}
+.seat.gone{opacity:.45}
+.seat .sn{font-size:20px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .sc{font-size:15px;color:#cfcfcf;display:flex;align-items:center;gap:6px}
+.seat .sc b{font-size:30px;color:#fff;font-weight:900}
+.fan{display:flex;margin-right:4px}.fan i{width:12px;height:18px;border-radius:3px;background:#2a2a2a;border:2px solid #fff;margin-left:-6px}
+.fan i:first-child{margin-left:0}
+.tags{min-height:24px;display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-style:normal;font-size:13px;font-weight:900;padding:2px 8px;border-radius:10px;background:var(--d3)}
+.tag.uno{background:var(--y);color:var(--ink)}.tag.warn{background:var(--bad);animation:blink .6s steps(2) infinite}
+.tag.q{background:var(--blue)}.tag.win{background:var(--ok)}.tag.off{background:#444}
+@keyframes blink{50%{opacity:.4}}
+.bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.08)}
+.bar i{display:block;height:100%;background:var(--y);transition:width .25s linear}
+.quizbox{position:absolute;right:36px;top:110px;width:330px;background:rgba(31,111,209,.18);border:2px solid var(--blue);border-radius:16px;padding:16px 18px;display:none}
+.quizbox.on{display:block}
+.qhd{font-size:16px;font-weight:900;color:#9cc4ff;display:flex;justify-content:space-between}
+.qq{font-size:22px;font-weight:900;margin:8px 0}
+.quizbox ol{padding-left:22px;font-size:18px;color:#ddd}
+
+/* 알림 */
+.toastwrap{position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;pointer-events:none;z-index:30}
+.toast{background:rgba(10,10,10,.88);border-radius:22px;padding:16px 34px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6);border:3px solid #333}
+.toast b{display:block;font-size:54px;font-weight:900;line-height:1.15;letter-spacing:-1px}
+.toast span{display:block;font-size:20px;color:#ddd;font-weight:700}
+.toast.link{border-color:#fff}.toast.act b{color:#7fb6ff}.toast.hit b{color:#ff7b86}.toast.combo{border-color:var(--grn)}.toast.combo b{color:#7fe0a8}
+.toast.uno{border-color:var(--y)}.toast.uno b{color:var(--y);font-size:72px}.toast.good b{color:#7fe0a8}.toast.win b{color:var(--y)}.toast.wild b{background:linear-gradient(90deg,#ff6b6b,#ffd84d,#5fe08a,#6aa8ff);-webkit-background-clip:text;color:transparent}
+.toast.dim{border-color:#222}.toast.dim span{color:#aaa;font-size:16px}
+.show .toast{animation:pop .25s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+/* 테이블 여러 개 */
+.many .grid{position:absolute;left:36px;right:36px;top:76px;bottom:66px;display:grid;gap:14px}
+.many .grid.g2{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+.many .grid.g3{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:1fr}
+.panel{background:rgba(255,255,255,.05);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden;transition:background .3s}
+.panel.flash{background:rgba(254,229,0,.12)}
+.panel.done{opacity:.75}
+.ph{display:flex;align-items:center;gap:8px;font-size:18px}.ph .dirs{color:var(--gray)}
+.ph .bar{top:auto}
+.pb{display:flex;gap:22px;flex:1;min-height:0;margin-top:6px;align-items:center}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ptc{--cw:var(--pcw,74px);filter:drop-shadow(0 0 14px var(--glow))}
+.g3 .ptc .cb{display:none}
+.pcn{font-size:14px;font-weight:900;white-space:nowrap}
+.pb ul{list-style:none;flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pb li{display:flex;align-items:center;gap:6px;font-size:var(--pfs,16px);padding:3px 10px;border-radius:10px}
+.many .g2{--pcw:132px;--pfs:24px}.many .g3{--pcw:84px;--pfs:17px}
+.many .g2 .pb li b{font-size:28px}
+.pb li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.pb li i{font-style:normal;font-size:12px;color:var(--y);font-weight:900}
+.pb li b{font-size:18px}
+.pb li.now{background:var(--y);color:var(--ink)}.pb li.now i{color:var(--bad)}
+.pb li.gone{opacity:.4}
+.pline{font-size:14px;color:#cfcfcf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+
+/* 결과 */
+.end .etitle{position:absolute;left:0;right:0;top:90px;text-align:center;font-size:54px;color:var(--y)}
+.results{position:absolute;left:80px;right:80px;top:180px;bottom:120px;display:grid;gap:16px;grid-auto-rows:min-content}
+.results.g1{grid-template-columns:minmax(0,520px);justify-content:center}.results.g2{grid-template-columns:1fr 1fr}.results.g3{grid-template-columns:1fr 1fr 1fr}
+.res-t{background:rgba(255,255,255,.06);border-radius:16px;padding:14px 18px}
+.rt{font-weight:900;color:var(--gray);margin-bottom:6px}
+.res-t ol{list-style:none}
+.res-t li{display:flex;gap:10px;align-items:center;font-size:19px;padding:3px 0}
+.res-t li span{width:30px;text-align:center;color:var(--gray);font-weight:900}
+.res-t li b{margin-left:auto;color:var(--gray);font-size:16px}
+.res-t li.w{font-size:24px;font-weight:900;color:var(--y)}
+.ego{position:absolute;left:0;right:0;bottom:36px;display:flex;justify-content:center;gap:14px}
+
+/* ================= 학생 화면 ================= */
+body.player{overflow:hidden}
+.pl{position:fixed;inset:0;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at 50% 30%,#1a2544 0,#0b1020 72%);padding-bottom:env(safe-area-inset-bottom)}
+.ptop{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:15px}
+.ptop .logo{font-size:20px}
+.pname{font-weight:900;white-space:nowrap}.ptbl{color:var(--gray);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.status{margin:0 12px;padding:10px 14px;border-radius:14px;background:var(--d2);font-size:18px;font-weight:900;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.status b{font-size:22px;min-width:28px;text-align:right}
+.status.mine{background:var(--y);color:var(--ink);animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 22px rgba(254,229,0,.55)}}
+.status.quiz{background:var(--blue)}
+.status.win{background:var(--ok)}
+.status.wait{color:#cfcfcf;font-size:16px;font-weight:700}
+.opps{display:flex;gap:6px;padding:8px 12px 0;overflow-x:auto;scrollbar-width:none}
+.opps::-webkit-scrollbar{display:none}
+.opp{flex:none;background:var(--d2);border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.opp b{font-size:18px}
+.opp.now{background:#3a3412;box-shadow:inset 0 0 0 2px var(--y)}
+.opp.gone{opacity:.4}
+.mid{flex:1;display:flex;align-items:center;justify-content:center;gap:18px;min-height:0;padding:6px 12px}
+.deckbtn{--cw:min(19vw,98px);position:relative}
+.deckbtn b{position:absolute;left:0;right:0;bottom:-22px;text-align:center;color:var(--gray);font-size:13px}
+.deckbtn:not(:disabled) .card{box-shadow:0 0 0 3px var(--y),0 .25em .9em rgba(0,0,0,.45)}
+.deckbtn:disabled{opacity:.6}
+.mid .topc{--cw:min(27vw,140px);filter:drop-shadow(0 0 18px var(--glow))}
+.minfo{font-size:14px;font-weight:900;max-width:30vw}
+.dirp{color:var(--gray);font-weight:700;margin-top:4px}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:4px 12px;min-height:56px;align-items:center}
+.acts .pill{font-size:18px;padding:12px 22px}
+.pill.uno{background:var(--y);color:var(--ink)}
+.pill.hot{animation:shake .5s ease-in-out infinite}
+@keyframes shake{25%{transform:rotate(-3deg) scale(1.06)}75%{transform:rotate(3deg) scale(1.06)}}
+.acts .ok{color:var(--y);font-weight:900}
+.desc{text-align:center;font-size:14px;color:#cfcfcf;min-height:22px;padding:0 14px}
+.handwrap{padding:22px 0 14px;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch}
+.hand{display:flex;gap:0;padding:0 14px;width:max-content;min-width:100%;justify-content:center;--cw:min(21vw,104px)}
+.hand .card{cursor:pointer;position:relative}
+.hand .card+.card{margin-left:calc(var(--ov,0px) * -1 + 6px)}
+.hand .card.sel{z-index:3}
+.hand .card.can{transform:translateY(-16px);box-shadow:0 0 0 .3em var(--y),0 .3em 1em rgba(0,0,0,.5)}
+.hand .card.no{opacity:.5;filter:saturate(.6)}
+.hand .card.sel{transform:translateY(-26px) scale(1.06)}
+.hand .card.no.sel{opacity:.8}
+.hand .card.new{animation:land .3s ease}
+.ptoast{position:fixed;left:0;right:0;top:34%;display:flex;justify-content:center;pointer-events:none;z-index:40;opacity:0}
+.ptoast.show{animation:fadeout 1.6s ease forwards}
+@keyframes fadeout{0%,75%{opacity:1}100%{opacity:0}}
+.ptoast .toast{padding:12px 22px;max-width:90vw}
+.ptoast .toast b{font-size:38px}.ptoast .toast span{font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.mbox{background:#1f1f1f;border-radius:20px;padding:20px;width:min(460px,100%);text-align:center}
+.mh{font-size:18px;font-weight:900;margin-bottom:12px;display:flex;justify-content:center;gap:10px}
+.mbox.quiz .mh{color:#9cc4ff}
+.mq{font-size:24px;font-weight:900;margin-bottom:14px;line-height:1.35}
+.mo{display:grid;gap:8px}
+.mo button{background:var(--d3);border-radius:14px;padding:14px;font-size:22px;font-weight:900}
+.mo button.picked{background:var(--y);color:var(--ink)}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.colors button{border-radius:16px;padding:22px 8px;font-size:22px;font-weight:900;display:flex;flex-direction:column;align-items:center}
+.colors button small{font-size:14px;opacity:.9}
+@media (min-width:700px){.status{font-size:22px}.opp{font-size:16px}.desc{font-size:16px}}
+@media (max-height:620px){.handwrap{padding-top:16px}.hand{--cw:min(17vw,84px)}.mid .topc{--cw:min(22vw,110px)}}
+
+/* ================= 6~8단계 추가 ================= */
+/* 바닥 카드: 낸 사람 자리에서 날아옴 */
+.card.fly{animation:fly .42s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes fly{from{transform:translate(var(--fx,0),var(--fy,-200px)) rotate(-25deg) scale(.45);opacity:.3}60%{opacity:1}to{transform:none}}
+.tag.st{background:#3a3412;color:var(--y)}
+.chip i{font-style:normal;color:var(--y);font-size:14px}
+.tbtn{background:var(--y)!important;color:var(--ink)!important}
+
+/* 자음 체계표 */
+.chart{border-collapse:separate;border-spacing:3px;font-weight:900;width:100%}
+.chart th{font-size:13px;color:#aaa;font-weight:700;text-align:center;padding:2px 4px;white-space:nowrap}
+.chart th small{display:block;font-size:10px;color:#777}
+.chart tr th:first-child{text-align:right;color:#ddd}
+.chart td{background:rgba(255,255,255,.04);border-radius:7px;text-align:center;font-size:19px;letter-spacing:2px;padding:2px 4px;min-width:56px}
+.chart tr.red td.on{background:var(--red)}.chart tr.blue td.on{background:var(--blue)}.chart tr.grn td.on{background:var(--grn)}
+.chart tr.yel td.on{background:var(--yel);color:#3a2a00}
+.chart-k{font-size:12px;color:var(--gray);margin-top:4px;text-align:center}
+.lobby .lb-chart{background:rgba(255,255,255,.04);border-radius:14px;padding:8px 10px}
+
+/* 결과의 별 순위 */
+.stars{position:absolute;left:80px;right:80px;bottom:120px;display:flex;gap:18px;justify-content:center;align-items:center;font-size:19px;flex-wrap:wrap}
+.stars b{color:var(--y)}.stars i{font-style:normal;color:var(--y);font-weight:900}
+.results.withstars{bottom:170px;overflow:hidden}
+
+/* 칠판 위에 겹쳐 뜨는 것 */
+.ov{display:none}
+.ov.on{display:flex;position:absolute;inset:0;z-index:40;align-items:center;justify-content:center;background:rgba(0,0,0,.62)}
+.pausebox{font-size:72px;font-weight:900;text-align:center;line-height:1.2}
+.pausebox span{display:block;font-size:22px;color:#ccc;font-weight:700}
+.popbox{width:900px;background:#17202e;border:3px solid #6aa8ff;border-radius:24px;padding:28px 36px}
+.pophd{display:flex;justify-content:space-between;font-size:22px;font-weight:900;color:#9cc4ff}
+.pophd b{font-size:34px;color:#fff}
+.popq{font-size:44px;font-weight:900;margin:12px 0 18px;line-height:1.25}
+.popo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.popo div{background:rgba(255,255,255,.08);border-radius:16px;padding:14px 18px;font-size:28px;font-weight:900;display:flex;gap:14px;align-items:center}
+.popo i{font-style:normal;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.popo .right{background:var(--ok)}.popo .dim{opacity:.35}
+.popr{margin-top:16px;font-size:20px;color:#ddd}.popr b{color:var(--y)}
+
+/* 선생님 판 */
+.tp{position:absolute;top:0;right:0;bottom:0;width:470px;z-index:60;background:#191919;box-shadow:-20px 0 60px rgba(0,0,0,.6);
+  padding:18px 20px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.tp-hd{display:flex;justify-content:space-between;align-items:center;font-size:22px}
+.tp-sec{background:rgba(255,255,255,.04);border-radius:14px;padding:10px 12px}
+.tp-sec.grow{flex:1;min-height:0;display:flex;flex-direction:column}
+.tp-sec h4{font-size:15px;margin-bottom:6px}.tp-sec h4 .muted{font-size:12px;font-weight:500;margin-left:6px}
+.tp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tp .pill{padding:9px 16px;font-size:15px}
+.seg.sm button{padding:6px 11px;font-size:14px}
+.tp-list{overflow:auto;flex:1;display:flex;flex-direction:column;gap:4px}
+.tp-p{display:flex;align-items:center;gap:6px;font-size:15px;padding:4px 6px;border-radius:8px;background:rgba(255,255,255,.03)}
+.tp-p.gone{opacity:.45}
+.tp-p .nm{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.tp-p .info{color:var(--gray);font-size:13px;margin-right:auto;white-space:nowrap}
+.tp-p button{font-size:13px;font-weight:700;background:var(--d3);border-radius:8px;padding:4px 8px}
+.tp-p button.r{background:rgba(237,73,86,.25);color:#ff9aa3}
+.tp-stars{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}.tp-stars b{color:var(--y)}
+.tp-hist{font-size:14px;color:#ccc;display:flex;flex-direction:column;gap:2px}
+
+/* 문제 관리 (화면 전체) */
+.qm{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px}
+.qm-box{width:min(980px,100%);height:min(92vh,860px);background:var(--d2);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.qm-hd{display:flex;align-items:center;gap:14px;font-size:22px}.qm-hd .pill{margin-left:auto}
+.qm-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qm-tools label{cursor:pointer}
+.qm-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.qm-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border-radius:12px;padding:8px 12px}
+.qm-row.off{opacity:.45}
+.qm-lv{width:30px;height:30px;border-radius:50%;background:var(--d3);display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.qm-t{flex:1;min-width:0;display:flex;flex-direction:column}.qm-t b{font-size:16px}.qm-t span{font-size:13px;color:var(--gray)}
+.qm-form{background:var(--d3);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.qm-f{display:flex;align-items:center;gap:10px}.qm-f>span{width:44px;flex:none;color:#ccc;font-weight:700}
+.qm-f .inp{font-size:16px;padding:9px 12px}
+.qm-wr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:1}
+
+/* 학생 화면 추가 */
+.pstar{color:var(--y);font-weight:900;font-size:15px}
+.hbtn{width:32px;height:32px;border-radius:50%;background:var(--d3);font-size:15px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.pause{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.75);display:none;flex-direction:column;align-items:center;justify-content:center;font-size:40px;font-weight:900;text-align:center}
+.pause.on{display:flex}
+.pause span{font-size:16px;color:#ccc;font-weight:700;margin-top:8px}
+#pop{z-index:55}
+.mbox.good{box-shadow:0 0 0 3px var(--ok)}
+.rulesbox{text-align:left;max-height:88vh;overflow:auto;width:min(560px,100%)}
+.rules h3{font-size:17px;color:var(--y);margin:14px 0 4px}.rules h3:first-child{margin-top:0}
+.rules p,.rules li{font-size:15px;color:#ddd}.rules ul{padding-left:18px}
+.rules .chart{margin:8px 0 2px}.rules .chart td{font-size:15px;min-width:0;letter-spacing:1px}
+.rulesbox>.pill{margin-top:14px;width:100%}
+/* 판 시작: 카드 나눠 주기 */
+.hand.deal .card{animation:deal .45s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--k,0) * 70ms)}
+@keyframes deal{from{transform:translateY(-60vh) rotate(-30deg) scale(.5);opacity:0}to{opacity:1}}
+
+/* =====================================================================
+   디자인 개선 (2026-11) — 이 블록만 지우면 이전 모습으로 돌아갑니다
+   ===================================================================== */
+
+/* ---------- 처음 화면 ---------- */
+/* 변경: 규칙 보기를 학생도 볼 수 있게 제목 아래로 옮기고, 보조 버튼(테두리만)으로 위계를 낮춤 */
+.pill.ghost{background:none;box-shadow:inset 0 0 0 2px #3a3a3a;color:#ddd;padding:10px 20px;font-size:15px}
+.pill.ghost:active{box-shadow:inset 0 0 0 2px var(--y)}
+/* 변경: 각 상자의 주요 버튼은 상자 폭을 꽉 채워 '여기를 누르면 된다'가 바로 보이게 */
+.pill.big{width:100%;padding:17px 24px;font-size:20px;box-shadow:0 6px 0 #b8a400,0 10px 24px rgba(254,229,0,.18);transition:transform .08s,box-shadow .08s}
+.pill.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b8a400}
+/* 변경: 상자를 세로로 늘려 버튼이 아래쪽에 나란히 맞춰지게 */
+.homegrid .box{display:flex;flex-direction:column;border:1px solid #2a2a2a}
+.homegrid .box .pill.big{margin-top:auto}
+.homegrid .join{border-color:rgba(254,229,0,.35);background:linear-gradient(180deg,rgba(254,229,0,.06),var(--d2) 60%)}
+/* 변경: 휴대폰에서는 학생 참가를 맨 위로. 학생은 폰, 선생님은 PC를 쓰므로 스크롤 없이 바로 입력 */
+@media (max-width:720px){
+  .homegrid .join{order:-1}
+  .home h1{font-size:30px;letter-spacing:-1.2px}
+  .home .lead{font-size:16px;margin-bottom:14px}
+  .home .top{margin-bottom:16px}
+}
+
+/* 변경: 방 번호 6칸 입력 (실제 input은 하나, 투명하게 위에 겹침) */
+.otp{position:relative;display:block;margin-bottom:16px;cursor:text}
+.otp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;caret-color:transparent}
+.otp .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.otp .slots i{font-style:normal;aspect-ratio:4/5;max-height:72px;border-radius:12px;background:#0d0d0d;border:2px solid var(--d3);
+  display:flex;align-items:center;justify-content:center;font-size:clamp(24px,7vw,34px);font-weight:900;color:#fff;transition:border-color .15s,transform .15s}
+.otp .slots i:not(:empty){border-color:#555}
+.otp .slots i.cur{border-color:var(--y);box-shadow:0 0 0 3px rgba(254,229,0,.2)}
+.otp .slots i.cur:empty::after{content:"";width:2px;height:40%;background:var(--y);animation:caret 1s steps(2) infinite}
+@keyframes caret{50%{opacity:0}}
+
+/* 변경: 처음 화면 카드 미리보기를 휴대폰에서도 작게 보여 줌 (게임이라는 게 첫눈에 보이게) */
+@media (max-width:720px){
+  .hcards{display:block;position:relative;right:auto;top:auto;width:150px;height:92px;margin:0 0 8px 2px}
+  .hcards i{width:52px;height:76px;font-size:28px;border-width:3px;border-radius:9px}
+  .hcards .c1{left:0;top:14px}.hcards .c2{left:44px;top:0}.hcards .c3{left:88px;top:10px}
+}
+/* 변경: 미리보기 카드도 실제 카드와 같은 광택 */
+.hcards i{background-image:linear-gradient(155deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%,rgba(0,0,0,.16))}
+.hcards .c2{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -6px}}
+
+/* ---------- 카드 ---------- */
+/* 그림 위에 아주 옅은 광택만 남김 (색은 테두리·색기운이 맡음) */
+.card.red,.card.blue,.card.grn,.card.yel{background-image:
+  radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}
+.card.blk{background-image:radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 55%)}
+.card.back{background-image:radial-gradient(ellipse at 50% 40%,#1b2740,#0a1120 78%)}
+/* 변경: 흰 테두리 안쪽에 아주 얇은 그림자를 둬 테두리가 종이처럼 살짝 떠 보이게 */
+.card{box-shadow:inset 0 0 0 .08em rgba(0,0,0,.12),0 .25em .9em rgba(0,0,0,.45)}
+/* 변경: 낼 수 있는 카드는 노란 테두리가 숨쉬듯 빛남 (학생이 고를 카드를 바로 찾게) */
+.hand .card.can{animation:canpulse 1.4s ease-in-out infinite}
+@keyframes canpulse{50%{box-shadow:0 0 0 .3em var(--y),0 0 1.4em rgba(254,229,0,.7),0 .3em 1em rgba(0,0,0,.5)}}
+.hand .card.sel{animation:none;box-shadow:0 0 0 .35em #fff,0 .5em 1.4em rgba(0,0,0,.6)}
+
+/* ---------- 칠판 ---------- */
+/* 변경: 지금 차례인 자리를 노란 빛이 맥박처럼 감싸고, 위에 ▼ 표시 */
+.seat{overflow:visible}
+.seat .bar{border-radius:0 0 16px 16px;overflow:hidden}
+.seat.now{background:linear-gradient(180deg,rgba(254,229,0,.26),rgba(254,229,0,.10));transform:translateY(-14px) scale(1.06);
+  animation:seatglow 1.1s ease-in-out infinite alternate;z-index:2}
+@keyframes seatglow{from{box-shadow:0 0 0 3px var(--y),0 0 12px rgba(254,229,0,.35)}to{box-shadow:0 0 0 4px var(--y),0 0 38px rgba(254,229,0,.75)}}
+.seat.now::before{content:"▼";position:absolute;left:50%;top:-30px;transform:translateX(-50%);color:var(--y);font-size:20px;animation:bob 1s ease-in-out infinite}
+.seat.now .sn{color:var(--y)}
+/* 변경: 여러 테이블 화면에서도 지금 차례 줄이 빛나게 */
+.pb li.now{box-shadow:0 0 16px rgba(254,229,0,.55)}
+
+/* 변경: 시간 막대가 30% 아래로 줄면 빨갛게 깜빡임 (JS가 .low를 붙임) */
+.bar{height:6px}
+.bar.low i{background:var(--bad);animation:blink .5s steps(2) infinite}
+
+/* ---------- 학생 화면 ---------- */
+/* 변경: 내 차례면 상태 줄이 더 크게 맥박치고, 화면 가장자리 전체가 노랗게 빛남 (폰을 내려놓고 있어도 보임) */
+.status.mine{font-size:22px;animation:minepulse .9s ease-in-out infinite alternate}
+@keyframes minepulse{from{box-shadow:0 0 0 0 rgba(254,229,0,.0);transform:scale(1)}to{box-shadow:0 0 28px 4px rgba(254,229,0,.7);transform:scale(1.02)}}
+.pl:has(.status.mine)::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:35;
+  box-shadow:inset 0 0 0 5px var(--y),inset 0 0 60px rgba(254,229,0,.35);animation:edge 1.1s ease-in-out infinite alternate}
+@keyframes edge{from{opacity:.55}to{opacity:1}}
+/* 변경: 5초 남으면 상태 줄과 가장자리가 빨간색으로 바뀜 (JS가 .low를 붙임) */
+.status.mine.low,.status.quiz.low{background:var(--bad);color:#fff;animation:minepulse .35s ease-in-out infinite alternate}
+.pl:has(.status.mine.low)::after{box-shadow:inset 0 0 0 5px var(--bad),inset 0 0 60px rgba(237,73,86,.4)}
+/* 변경: 방어 문제도 파란 테두리로 화면 전체 표시 */
+.status.quiz{animation:minepulse .9s ease-in-out infinite alternate}
+.pl:has(.status.quiz)::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:35;box-shadow:inset 0 0 0 5px var(--blue)}
+
+/* 변경: 움직임을 줄이도록 설정한 기기에서는 반복 애니메이션 끄기 */
+@media (prefers-reduced-motion:reduce){
+  .seat.now,.status.mine,.status.quiz,.hand .card.can,.hcards .c2,.seat.now::before,.pl::after,.bar.low i{animation:none!important}
+}
+
+/* =====================================================================
+   여러 장 내기 · 받아치기 · 대기실 이름 (2026-11)
+   ===================================================================== */
+/* 변경: 대기실 이름 칸이 자음 체계표에 밀려 높이 0이 되던 문제. 이름 칸이 먼저 자리를 차지하고, 체계표는 조금 작게 */
+.lobby .lb-right{gap:10px}
+.lobby .chips{flex:1 1 auto;min-height:96px;max-height:none;overflow:auto;gap:10px;align-content:flex-start;
+  background:rgba(255,255,255,.03);border-radius:14px;padding:10px}
+.lobby .chip{font-size:22px;padding:8px 18px;background:#2f2f2f;box-shadow:inset 0 0 0 2px rgba(254,229,0,.25);animation:chipin .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes chipin{from{transform:scale(.4);opacity:0}}
+.lobby .lb-chart{flex:none;padding:4px 8px}
+.lobby .lb-chart .chart{border-spacing:2px}
+.lobby .lb-chart .chart td{font-size:15px;padding:0 4px;line-height:1.55}
+.lobby .lb-chart .chart th{font-size:12px;padding:0 4px}
+.lobby .lb-chart .chart th small,.lobby .lb-chart .chart-k{display:none}
+
+/* 변경: 함께 낼 수 있는 같은 카드는 점선, 함께 내려고 고른 카드는 고른 카드와 같은 높이로 */
+.hand .card.twin{box-shadow:0 0 0 .3em rgba(254,229,0,.0),0 0 0 .3em var(--y);outline:.25em dashed var(--y);outline-offset:.15em}
+.hand .card.sel2{z-index:3;transform:translateY(-26px) scale(1.06);animation:none;box-shadow:0 0 0 .35em #fff,0 .5em 1.4em rgba(0,0,0,.6)}
+
+/* 변경: 공격이 걸린 내 차례는 빨간 상태 줄 + 빨간 가장자리 */
+.status.mine.atk{background:var(--bad);color:#fff}
+.pl:has(.status.mine.atk)::after{box-shadow:inset 0 0 0 5px var(--bad),inset 0 0 60px rgba(237,73,86,.4)}
+/* 변경: 칠판 색 이름 옆에 쌓인 공격 장수 */
+.atkb{display:inline-block;margin-left:10px;padding:2px 12px;border-radius:14px;background:var(--bad);color:#fff;font-size:.9em;animation:blink .8s steps(2) infinite}
+
+/* =====================================================================
+   카드 나눠 주기 · 우승 장면 (2026-11)
+   ===================================================================== */
+/* 칠판: 더미에서 각 자리로 날아가는 카드 */
+.dealfx{position:absolute;inset:0;pointer-events:none;z-index:6}
+.dfly{position:absolute;--cw:96px;animation-name:dfly;animation-timing-function:cubic-bezier(.3,.7,.4,1);animation-fill-mode:both}
+@keyframes dfly{
+  0%{transform:translate(-50%,-50%) rotate(0) scale(1);opacity:1}
+  88%{opacity:1}
+  100%{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) rotate(var(--rt)) scale(.42);opacity:0}}
+.seat.got .sc b{animation:gotpop .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gotpop{from{transform:scale(1.6);color:var(--y)}}
+/* 나눠 준 뒤 첫 바닥 카드가 뒤집힘 */
+.card.flipin{animation:flipin .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes flipin{from{transform:perspective(600px) rotateY(90deg) scale(1.25)}to{transform:none}}
+
+/* 학생: 칠판 박자에 맞춰 한 장씩 들어오는 손패 (지연은 JS가 카드마다 붙임) */
+.hand.dealin .card{animation:dealcard .32s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes dealcard{from{transform:translateY(-55vh) rotate(-24deg) scale(.5);opacity:0}to{opacity:1}}
+
+/* 색종이 */
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:8}
+.confetti i{position:absolute;top:-6%;animation-name:cf;animation-timing-function:cubic-bezier(.25,.4,.6,1);animation-fill-mode:both}
+@keyframes cf{0%{top:-6%;transform:translateX(0) rotate(0)}100%{top:106%;transform:translateX(var(--dx)) rotate(var(--rot))}}
+
+/* 칠판 우승 장면 */
+.stage.win{background:radial-gradient(ellipse at 50% 35%,#3a2f12 0,#0b1020 66%)}
+.wglow{position:absolute;left:50%;top:250px;width:760px;height:760px;transform:translate(-50%,-50%);border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(254,229,0,.16) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);
+  animation:wspin 18s linear infinite}
+@keyframes wspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.wcard{position:absolute;left:50%;top:84px;--cw:210px;transform:translateX(-50%);filter:drop-shadow(0 0 40px var(--glow));animation:wland .9s cubic-bezier(.2,1.25,.35,1) both}
+@keyframes wland{0%{transform:translateX(-50%) translateY(-120px) scale(2.3) rotate(-18deg);opacity:0}60%{opacity:1}100%{transform:translateX(-50%)}}
+.wtitle{position:absolute;left:0;right:0;top:420px;text-align:center;font-size:64px;font-weight:900;letter-spacing:-2px;animation:wpop .6s .5s cubic-bezier(.2,1.6,.4,1) both}
+.wtitle b{color:var(--y);margin-right:14px}
+.wtro{display:inline-block;margin-right:14px;animation:wtro 1.6s 1.1s ease-in-out infinite}
+@keyframes wtro{50%{transform:translateY(-8px) rotate(-8deg)}}
+@keyframes wpop{from{transform:scale(.3);opacity:0}}
+.wsub{position:absolute;left:0;right:0;top:510px;text-align:center;font-size:24px;color:#ddd;font-weight:700;animation:wpop .5s .8s both}
+.stage.win:not(:has(.wcard)) .wtitle{top:150px}
+.wlist{position:absolute;left:120px;right:120px;top:260px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px;animation:wpop .5s .8s both}
+.wlist div{background:rgba(254,229,0,.12);border:2px solid rgba(254,229,0,.5);border-radius:18px;padding:16px 26px;text-align:center;min-width:200px}
+.wlist i{display:block;font-style:normal;color:var(--gray);font-weight:700;font-size:18px}
+.wlist b{font-size:36px;color:var(--y)}
+.stage.win .ego{z-index:9}
+
+/* 테이블 여러 개: 이긴 테이블 칸 */
+.panel.done{opacity:1;box-shadow:inset 0 0 0 3px rgba(254,229,0,.6)}
+.panel .confetti i{top:-10%}
+
+/* 학생: 내가 이겼을 때 화면 가득 */
+.winfx{position:fixed;inset:0;z-index:70;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(254,229,0,.28),rgba(0,0,0,.55) 70%);
+  display:flex;align-items:center;justify-content:center;transition:opacity .8s}
+.winfx.out{opacity:0}
+.winfx .wbox{text-align:center;animation:wpop .6s cubic-bezier(.2,1.6,.4,1) both;z-index:9}
+.winfx .wbox span{display:block;font-size:110px;line-height:1.1;animation:wtro 1.4s .6s ease-in-out infinite}
+.winfx .wbox b{font-size:38px;color:var(--y);font-weight:900;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+
+@media (prefers-reduced-motion:reduce){.confetti,.wglow{display:none}.dfly{animation-duration:1ms!important}}
+/* 변경: 대기실 [방 정리] 버튼은 제목 옆에 작게 */
+.lobby h2 .tidy{vertical-align:middle;margin-left:12px;font-size:14px;padding:6px 14px;background:rgba(255,255,255,.08);color:#ccc}
+
+/* =====================================================================
+   CCTV 관제 화면 · 선생님 판 정리 · 손패 바꾸기 (2026-11)
+   ===================================================================== */
+/* 격자: 칸을 누르면 크게 */
+.many .panel{cursor:pointer;transition:background .3s,box-shadow .3s,transform .15s;border:2px solid transparent}
+.many .panel:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.18)}
+.many .panel.paused{opacity:.6}
+.many .ph .tag{margin-left:4px}
+.ghint{position:absolute;left:36px;bottom:24px;font-size:14px;color:#777}
+/* 칸 알림: 류노·잡았다(노랑), 공격·손패 바꾸기(빨강), 우승(금색) */
+.panel.al-uno{border-color:var(--y);animation:alp .5s ease-in-out 4 alternate}
+.panel.al-hot{border-color:var(--bad);animation:alh .5s ease-in-out 4 alternate}
+.panel.al-win{border-color:var(--y)}
+@keyframes alp{to{box-shadow:0 0 30px rgba(254,229,0,.6)}}
+@keyframes alh{to{box-shadow:0 0 30px rgba(237,73,86,.65)}}
+/* 끝난 칸: 우승자 크게 + 다음 판 */
+.panel.done{background:radial-gradient(ellipse at 50% 40%,rgba(254,229,0,.16),rgba(255,255,255,.04) 70%)}
+.pwin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0}
+.pwin span{font-size:46px;line-height:1}
+.pwin b{font-size:32px;color:var(--y);font-weight:900}
+.pwin i{font-style:normal;font-size:16px;color:#ccc}
+.many .g3 .pwin span{font-size:34px}.many .g3 .pwin b{font-size:24px}
+.pend{display:flex;justify-content:center;padding-bottom:4px;position:relative;z-index:9}
+.pend .pill{padding:8px 22px;font-size:16px}
+
+/* 크게 보는 화면: 몇 번 테이블인지, 순회 진행 막대 */
+.tno{color:var(--y);font-size:20px}
+.tour{position:absolute;left:0;right:0;top:0;height:4px;background:rgba(255,255,255,.06);z-index:6}
+.tour i{display:block;height:100%;width:0;background:var(--y);transition:width .25s linear}
+.bbar .pill.back{background:var(--y)!important;color:var(--ink)!important}
+.bbar .pill.on{box-shadow:inset 0 0 0 2px var(--y);color:var(--y)}
+
+/* 선생님 판: 자주 쓰는 것만 위에, 설정·기록은 접기 */
+.tp{width:440px;gap:8px}
+.tp-main{gap:6px}
+.tp-main .pill{padding:9px 14px;font-size:15px}
+.tp-sec h4{display:flex;align-items:baseline;gap:6px}
+.tp .seg.sm button{min-width:34px}
+.tp-t{background:rgba(255,255,255,.03);border-radius:12px;padding:6px 8px;margin-bottom:6px}
+.tp-th{display:flex;align-items:center;gap:8px;padding:2px 2px 6px;font-size:14px}
+.tp-th b{font-size:16px;color:var(--y)}
+.tp-th span{color:var(--gray);margin-right:auto;font-size:13px}
+.tp-th .pill{padding:4px 12px;font-size:13px}
+.tp-p .nm{background:none!important;padding:0!important;font-size:15px!important;font-weight:900!important;color:#fff;text-align:left;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-p .nm:hover{text-decoration:underline}
+.tp-p select{background:var(--d3);color:#ddd;border:0;border-radius:8px;padding:4px 4px;font:inherit;font-size:13px;font-weight:700}
+.tp details>summary{cursor:pointer;font-size:15px;font-weight:900;list-style:none;display:flex;gap:6px;align-items:baseline}
+.tp details>summary::-webkit-details-marker{display:none}
+.tp details>summary::before{content:"▸";color:var(--gray)}
+.tp details[open]>summary::before{content:"▾"}
+.tp details[open]>summary{margin-bottom:8px}
+.tp details .tp-row{margin-top:6px}
+.tp-l{width:96px;color:#bbb;font-size:13px;font-weight:700}
+.tp-foot{text-align:center}
+
+/* 학생: 방금 일어난 일 한 줄 */
+.lastl{text-align:center;font-size:14px;color:#bbb;font-weight:700;min-height:20px;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 학생: 친구 목록은 줄을 바꿔서라도 한 화면에 */
+.opps{flex-wrap:wrap;justify-content:center;overflow:visible}
+.opp{padding:5px 9px;font-size:13px;gap:4px}
+.opp b{font-size:16px}
+.opp .tag{font-size:11px;padding:1px 6px}
+/* 손패 바꾸기: 바꿀 친구 고르기 */
+.mo.swapto button{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.mo.swapto b{color:var(--y);font-size:20px}
+/* 변경: 격자 칸에서 바닥 카드가 칸 제목·아래 줄을 덮지 않게 크기 줄임 */
+.many .g2{--pcw:100px;--pfs:24px}.many .g3{--pcw:70px;--pfs:17px}
+.many .pb{overflow:hidden}
+.many .ph{position:relative;z-index:2}
+.many .grid.r1{--pcw:170px;--pfs:30px}
+.many .grid.r1 .pb li b{font-size:36px}
+
+/* =====================================================================
+   새로 섞기: 모두 끝났을 때 버튼 · 새 테이블 발표 (2026-11)
+   ===================================================================== */
+.allend{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;background:rgba(14,14,14,.92);border:2px solid var(--y);
+  border-radius:24px;padding:22px 34px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:wpop .5s cubic-bezier(.2,1.5,.4,1) both}
+.allend b{font-size:26px}
+.allend span{font-size:14px;color:#aaa}
+.allend .pill{animation:canpulse 1.4s ease-in-out infinite;--cw:20px}
+.stage.reveal{background:radial-gradient(ellipse at 50% 30%,#2e2814 0,#0b1020 66%)}
+.rvt{position:absolute;left:0;right:0;top:70px;text-align:center;font-size:46px;font-weight:900;letter-spacing:-1px;animation:wpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.rvd{display:inline-block;margin-right:12px;animation:rvspin .6s ease-in-out 3}
+@keyframes rvspin{50%{transform:rotate(180deg) scale(1.2)}to{transform:rotate(360deg)}}
+.rvg{position:absolute;left:60px;right:60px;top:150px;bottom:110px;display:grid;gap:16px}
+.rvg.g2{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}.rvg.g3{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:1fr}
+.rvb{background:rgba(255,255,255,.05);border:2px solid rgba(254,229,0,.35);border-radius:18px;padding:14px 18px;animation:wpop .4s both}
+.rvb>b{display:block;color:var(--y);font-size:22px;margin-bottom:10px}
+.rvb>div{display:flex;flex-wrap:wrap;gap:8px}
+.rvb span{background:#2f2f2f;border-radius:20px;padding:6px 16px;font-size:22px;font-weight:900;animation:rvin .45s cubic-bezier(.2,1.6,.4,1) both}
+.rvg.r1 .rvb span{font-size:28px;padding:8px 20px}
+@keyframes rvin{from{transform:translateY(-40px) scale(.3);opacity:0;background:var(--y);color:var(--ink)}60%{background:var(--y);color:var(--ink)}}
+.rvs{position:absolute;left:0;right:0;bottom:74px;text-align:center;font-size:18px;color:#bbb;font-weight:700}
+.rvb span{font-size:26px;padding:8px 20px}
+.rvb>div{gap:10px}
+
+/* ================================================================
+   밤하늘 · 금빛 테마 — 카드 그림(남색 바탕 · 금테 뒷면 · 빛나는 젤리)과 결 맞추기
+   바탕·노랑은 :root 변수에서 바꿈. 여기는 판·단추·알림의 질감만.
+   ================================================================ */
+html{background:
+  radial-gradient(1200px 700px at 50% 32%,#17223f 0%,rgba(11,16,32,0) 70%),
+  radial-gradient(circle at 12% 88%,rgba(70,110,230,.10),transparent 42%),
+  radial-gradient(circle at 88% 12%,rgba(190,110,255,.08),transparent 42%),
+  var(--dark);background-attachment:fixed;min-height:100%}
+body:not(.board){background:transparent}
+/* 판·창·상자: 금빛 실선 + 안쪽 얇은 테 (카드 뒷면 테두리와 같은 말투) */
+.mbox,.box,.res-t,.seat,.opp,.status:not(.mine):not(.quiz):not(.win){
+  background:linear-gradient(180deg,#19223c,#111829);border:1px solid var(--line)}
+.mbox,.box,.res-t{box-shadow:inset 0 0 0 4px rgba(11,16,32,.85),inset 0 0 0 5px rgba(231,200,119,.12),0 14px 44px rgba(0,0,0,.55)}
+.mh{color:var(--gold)}
+.mbox.quiz .mh{color:#9fd0ff}
+/* 단추: 납작 → 젤리처럼 볼록 */
+.pill{background:linear-gradient(180deg,#28324f,#1a2238);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #070b16}
+.pill.ghost{background:rgba(255,255,255,.03);border:1px solid var(--line);box-shadow:none}
+.pill.y,.pill.uno{background:linear-gradient(180deg,#FFE58A,#F3BB28);color:#2a1c00;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #9C700F,0 0 24px rgba(255,200,60,.32)}
+.mo button{background:linear-gradient(180deg,#232c47,#1a2138);border:1px solid rgba(255,255,255,.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 0 #070b16}
+.mo button.picked{background:linear-gradient(180deg,#FFE58A,#F3BB28);color:#2a1c00}
+.seg{background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.seg button.on{background:linear-gradient(180deg,#FFE58A,#F3BB28);color:#2a1c00;box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+/* 색 고르기: 카드처럼 빛나는 젤리 단추 */
+.colors button{border-radius:18px;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -8px 14px rgba(0,0,0,.25),0 0 20px currentColor;
+  text-shadow:0 1px 2px rgba(0,0,0,.6)}
+/* 상태 띠 */
+.status.mine{background:linear-gradient(90deg,#F3BB28,#FFE58A,#F3BB28);color:#2a1c00}
+.status.quiz{background:linear-gradient(90deg,#1d4fa0,#2f73d6)}
+.status.win{background:linear-gradient(90deg,#1c8a45,#2fbf66)}
+/* 칠판 자리 */
+.seat.now{background:linear-gradient(180deg,rgba(255,216,74,.18),#19223c);box-shadow:0 0 0 3px var(--y),0 0 28px rgba(255,200,60,.35)}
+.logo{text-shadow:0 0 18px rgba(255,200,60,.45)}
+.codebig,.etitle{text-shadow:0 0 30px rgba(255,200,60,.4)}
+/* 처음 화면: 납작 카드 → 새 카드 그림 */
+.hcards i{background-size:cover;background-position:center;color:#fff;border-color:var(--c);
+  text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.8);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px var(--c)}
+.hcards .c1{--c:#F2544E;background-image:linear-gradient(rgba(229,50,45,.25),rgba(229,50,45,.25)),url(../img/cons_d.webp)}
+.hcards .c2{--c:#3CC066;background-image:linear-gradient(rgba(34,164,71,.25),rgba(34,164,71,.25)),url(../img/cons_n.webp)}
+.hcards .c3{--c:#F8CF4A;background-image:linear-gradient(rgba(242,183,5,.2),rgba(242,183,5,.2)),url(../img/cons_j.webp)}
+.hcards :is(.c1,.c2,.c3){background-size:cover;background-position:center;background-repeat:no-repeat}  /* 위쪽 background 줄임꼴이 크기를 되돌리지 않게 */
+.hcards .c3{color:#fff}
+.home h1 .y{text-shadow:0 0 22px rgba(255,200,60,.45)}
+/* 결과 화면: 마지막으로 낸 카드 */
+.ecard{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:14px;--cw:92px}
+.ecard .card{transform:rotate(-6deg);box-shadow:0 0 0 2px var(--gold),0 0 50px rgba(255,200,60,.35),0 16px 40px rgba(0,0,0,.6)}
+.ecard small{color:var(--gold);font-size:16px;font-weight:700;letter-spacing:.04em}
+/* 알림 상자: 검은 상자 → 금테 + 은은한 빛 (콤보 초록 · 공격 빨강) */
+.toast{background:linear-gradient(180deg,rgba(25,34,60,.95),rgba(12,17,32,.95));border:2px solid var(--gold);
+  box-shadow:inset 0 0 0 5px rgba(11,16,32,.9),inset 0 0 0 6px rgba(231,200,119,.25),0 0 40px rgba(255,200,60,.22),0 14px 40px rgba(0,0,0,.6)}
+.toast.combo{border-color:#3CC066;box-shadow:inset 0 0 0 5px rgba(11,16,32,.9),0 0 40px rgba(60,192,102,.3),0 14px 40px rgba(0,0,0,.6)}
+.toast.hit{border-color:#F2544E;box-shadow:inset 0 0 0 5px rgba(11,16,32,.9),0 0 40px rgba(242,84,78,.3),0 14px 40px rgba(0,0,0,.6)}
+.toast.act{border-color:#4A8FE6}
+/* 작은 자리용 금빛 아이콘 */
+.ic{display:inline-block;width:1em;height:1em;vertical-align:-.12em;color:var(--gold);filter:drop-shadow(0 0 .2em rgba(255,200,60,.45))}
+.mbox.quiz .ic,.status .ic{color:#9fd0ff;filter:drop-shadow(0 0 .2em rgba(120,180,255,.5))}
+.pill.y .ic{color:#2a1c00;filter:none}
+
+/* ================================================================
+   파산 · 별 순위 · 게임 마무리 (2026-12)
+   ================================================================ */
+/* 파산 위험 막대: 24장까지 얼마나 찼는지 */
+.seat .bm{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:6px 0 2px;overflow:hidden}
+.seat .bm i{display:block;height:100%;background:linear-gradient(90deg,#4A8FE6,#9fd0ff);border-radius:3px;transition:width .35s}
+.seat .bm.risk i{background:linear-gradient(90deg,#F3BB28,#ED4956);animation:riskb .7s ease-in-out infinite alternate}
+@keyframes riskb{to{filter:brightness(1.5)}}
+.seat.risk:not(.now){box-shadow:0 0 0 2px rgba(237,73,86,.55),0 0 18px rgba(237,73,86,.3)}
+/* 파산한 자리 */
+.seat.bust{opacity:.75;background:repeating-linear-gradient(135deg,#1a1420 0 10px,#211826 10px 20px);border:1px dashed rgba(237,73,86,.6)}
+.seat.bust .sn{color:#bbb;text-decoration:line-through;text-decoration-color:rgba(237,73,86,.8)}
+.seat.bust .sc b{font-size:26px}
+.seat.bust .sc{color:#ff9aa3;font-weight:900}
+.panel li.bust{opacity:.6}.panel li.bust span{text-decoration:line-through}.panel li.bust i{color:#ff9aa3;font-style:normal}
+.res-t li.bust{opacity:.7}.res-t li.bust b{color:#ff9aa3}
+.opp.bust{opacity:.55;border-style:dashed}
+.pl .status.bust{background:linear-gradient(90deg,#5a1a24,#8a2433)!important;border-color:rgba(237,73,86,.6)!important;color:#fff}
+.pl .status.final{background:linear-gradient(90deg,#F3BB28,#FFE58A,#F3BB28)!important;color:#2a1c00}
+
+.desc .bad{color:#ff8a95}
+/* 파산 연출: 화면 가운데 큰 폭발 */
+.bustfx{position:absolute;inset:0;z-index:55;display:none;align-items:center;justify-content:center;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(120,20,34,.92),rgba(8,10,20,.9) 65%)}
+.bustfx.on{display:flex;animation:bustbg 2.6s ease-out both}
+.bustfx .bbox{text-align:center;animation:bustin .55s cubic-bezier(.2,1.7,.4,1) both}
+.bustfx .bbox span{display:block;font-size:120px;line-height:1;animation:bustshake .4s .5s 3}
+.bustfx .bbox b{display:block;font-size:84px;font-weight:900;color:#ff5a66;letter-spacing:-2px;text-shadow:0 0 30px rgba(237,73,86,.8),0 6px 0 #4a0d14}
+.bustfx .bbox i{display:block;font-style:normal;font-size:30px;font-weight:900;color:#fff}
+.bustfx .bbox small{display:block;font-size:18px;color:#ffc2c8;margin-top:6px}
+@keyframes bustin{from{transform:scale(2.6);opacity:0}}
+@keyframes bustshake{25%{transform:translateX(-8px) rotate(-6deg)}75%{transform:translateX(8px) rotate(6deg)}}
+@keyframes bustbg{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+/* 크게 쌓인 공격 */
+.atkb.big{display:inline-block;font-size:1.35em;color:#fff;background:linear-gradient(90deg,#b3202d,#ED4956);padding:2px 14px;border-radius:999px;
+  box-shadow:0 0 24px rgba(237,73,86,.7);animation:atkpulse .6s ease-in-out infinite alternate}
+@keyframes atkpulse{to{transform:scale(1.08);box-shadow:0 0 40px rgba(237,73,86,.95)}}
+/* 대기실 규칙 띠 */
+.lobby .lb-sub{display:flex;align-items:center;gap:10px;margin-top:-4px}
+.lobby .lb-rules{display:flex;gap:6px;margin-left:auto;flex:none}
+.lobby .lb-rules span{font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#ddd;white-space:nowrap}
+.lobby .lb-rules span.hot{border-color:rgba(237,73,86,.6);color:#ffb3ba}
+/* 선생님 판: 지금 별 순위 */
+.tp-rank h4{flex-wrap:wrap}
+.tp-rank .fin{margin-left:auto;padding:5px 12px!important;font-size:13px!important}
+.tp-rk{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;max-height:168px;overflow:auto;padding-right:4px}
+.tp-rk span{display:flex;align-items:center;gap:6px;font-size:15px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.03);white-space:nowrap;overflow:hidden}
+.tp-rk span i{font-style:normal;width:22px;text-align:center;color:var(--gray);font-weight:900;flex:none}
+.tp-rk span b{margin-left:auto;color:var(--y)}
+.tp-rk .m1{background:rgba(255,216,74,.16);box-shadow:inset 0 0 0 1px rgba(255,216,74,.5)}
+.tp-rk .m2{background:rgba(200,210,230,.10)}.tp-rk .m3{background:rgba(205,127,50,.12)}
+/* 최종 별 순위 */
+.stage.final{background:radial-gradient(ellipse at 50% 30%,#3a2f12 0,#0b1020 70%)}
+.final .ftitle{position:absolute;left:0;right:0;top:78px;text-align:center;font-size:52px;font-weight:900;color:var(--y);
+  text-shadow:0 0 30px rgba(255,200,60,.5);animation:wpop .7s cubic-bezier(.2,1.6,.4,1) both}
+.final .podium{position:absolute;left:0;right:0;top:160px;height:360px;display:flex;justify-content:center;align-items:flex-end;gap:22px}
+.final .pd{width:260px;display:flex;flex-direction:column;align-items:center;animation:rise .8s cubic-bezier(.2,1.4,.4,1) both}
+.final .pd.empty{visibility:hidden}
+.final .pdn{font-size:34px;font-weight:900;white-space:nowrap;position:relative}
+.final .pdn i{font-style:normal;position:absolute;left:50%;top:-46px;transform:translateX(-50%);font-size:40px;animation:wtro 1.4s ease-in-out infinite}
+.final .fnone{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:26px;color:var(--gray)}
+.final .pds{font-size:26px;font-weight:900;color:var(--y);margin-bottom:8px}
+.final .pdb{width:100%;border-radius:16px 16px 0 0;display:flex;justify-content:center;padding-top:12px;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 0 40px rgba(0,0,0,.4)}
+.final .pdb b{font-size:64px;font-weight:900;color:rgba(0,0,0,.45);line-height:1}
+.final .p1 .pdb{height:200px;background:linear-gradient(180deg,#FFE58A,#E0A514)}
+.final .p2 .pdb{height:140px;background:linear-gradient(180deg,#eef2fa,#9aa6bf)}
+.final .p3 .pdb{height:100px;background:linear-gradient(180deg,#f0b27a,#b06a2c)}
+.final .p1 .pdn{font-size:44px;color:var(--y);text-shadow:0 0 24px rgba(255,200,60,.7)}
+.final .frest{position:absolute;left:80px;right:80px;top:540px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;animation:fadein .6s both}
+.final .frest span{font-size:19px;font-weight:700;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.final .frest i{font-style:normal;color:var(--gray);margin-right:8px}
+.final .frest b{color:var(--y);margin-left:8px}
+.final .fconf{position:absolute;inset:0;animation:fadein .1s both;pointer-events:none}
+.final .fgo{position:absolute;left:0;right:0;bottom:84px;display:flex;justify-content:center;gap:14px;z-index:9}
+@keyframes rise{from{transform:translateY(260px);opacity:0}}
+@keyframes fadein{from{opacity:0}}
+/* 처음 화면: 칠판 상자 설명 · 규칙 네 칸 */
+.hostlist{list-style:none;margin:0 0 18px;display:flex;flex-direction:column;gap:6px}
+.hostlist li{font-size:14px;color:#cfd5e4;padding-left:20px;position:relative}
+.hostlist li::before{content:"✦";position:absolute;left:2px;color:var(--gold)}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.feats .ft{border-radius:16px;padding:14px 14px 12px;background:linear-gradient(180deg,#19223c,#111829);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:2px}
+.feats .ft span{font-size:28px;line-height:1.1}
+.feats .ft b{font-size:17px}
+.feats .ft i{font-style:normal;font-size:13px;color:var(--gray)}
+.feats .ft.hot{border-color:rgba(237,73,86,.55);box-shadow:0 0 22px rgba(237,73,86,.18)}
+.feats .ft.hot b{color:#ff8a95}
+@media (max-width:720px){.feats{grid-template-columns:1fr 1fr;gap:8px}.feats .ft{padding:10px}.feats .ft span{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.bustfx .bbox,.bustfx .bbox span,.atkb.big,.seat .bm.risk i,.final .pd{animation:none!important}}
+.pl .status.final .rk{font-style:normal;font-size:1.25em;font-weight:900;margin:0 4px}
+.stage:has(.bustfx.on) .toastwrap{opacity:0}
+/* 다시 들어오기 QR */
+.bhd .qrb{margin-left:10px;padding:5px 14px!important;font-size:14px!important;background:rgba(255,216,74,.12);border:1px solid rgba(255,216,74,.5);color:var(--y)}
+.qrov{position:absolute;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;background:rgba(5,8,18,.8);animation:fadein .2s both}
+.qrbox{text-align:center;background:linear-gradient(180deg,#19223c,#111829);border:2px solid var(--gold);border-radius:24px;padding:22px 40px 24px;
+  box-shadow:0 0 50px rgba(255,200,60,.25),0 20px 60px rgba(0,0,0,.6);animation:wpop .35s cubic-bezier(.2,1.5,.4,1) both}
+.qrbox .qrt{font-size:30px;font-weight:900;color:var(--y);margin-bottom:12px}
+.qrbox .qr.big{width:340px;height:340px;margin:0 auto 10px}
+.qrbox .qrc{font-size:20px;color:var(--gray);font-weight:700}.qrbox .qrc b{color:#fff;font-size:34px;letter-spacing:6px;margin-left:8px}
+.qrbox p{font-size:17px;color:#d6dbea;margin:8px 0 10px;line-height:1.55}.qrbox p b{color:var(--y)}
+.qrbox .qrg{font-size:15px;color:#ff9aa3;margin-bottom:12px}
+.qrbox .qrc{margin-bottom:16px}
+
+/* ================================================================
+   선생님 판 (2026-12): 따로 겹친 층 · 탭 세 개 · 밤하늘 테마
+   ================================================================ */
+#fit{display:grid;place-items:center}
+#fit>.stage,#fit>.layer{grid-area:1/1}
+.layer{width:1280px;height:720px;position:relative;pointer-events:none;flex:none;transform-origin:center center;z-index:5}
+.layer>*{pointer-events:auto}
+.tp{width:450px;gap:10px;padding:16px 18px;background:linear-gradient(180deg,#151d33,#0e1426);border-left:1px solid var(--line);
+  box-shadow:-24px 0 60px rgba(0,0,0,.65);animation:tpin .22s ease-out both}
+@keyframes tpin{from{transform:translateX(40px);opacity:0}}
+.tp-hd{gap:10px;font-size:22px}
+.tp-hd>b{color:var(--gold)}
+.tp-code{font-size:14px;color:var(--gray);font-weight:700;margin-right:auto}.tp-code b{color:#fff;letter-spacing:2px}
+.tp-x{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.07);font-size:18px;font-weight:900;color:#ccc}
+.tp-x:hover{background:rgba(255,255,255,.14);color:#fff}
+.tp-main .pill{flex:1;padding:9px 8px!important;font-size:15px!important;white-space:nowrap}
+.tp-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:rgba(0,0,0,.28);border-radius:14px;padding:4px;border:1px solid var(--line)}
+.tp-tabs button{padding:8px 4px;border-radius:10px;font-size:15px;font-weight:900;color:#aab2c6;transition:background .15s,color .15s}
+.tp-tabs button i{font-style:normal;font-size:12px;background:rgba(255,255,255,.12);border-radius:999px;padding:0 7px;margin-left:2px}
+.tp-tabs button.on{background:linear-gradient(180deg,#FFE58A,#F3BB28);color:#2a1c00;box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+.tp-tabs button.on i{background:rgba(0,0,0,.15)}
+.tp-pane{display:none;flex:1;min-height:0;flex-direction:column;gap:8px}
+.tp-pane.on{display:flex}
+.tp-scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.tp-sec{background:rgba(255,255,255,.035);border:1px solid rgba(231,200,119,.12);border-radius:14px;padding:10px 12px}
+.tp-sec h4{color:#e8ecf6}
+.tp-list{padding-right:2px}
+.tp-t{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05)}
+.tp-t.done{border-color:rgba(255,216,74,.35)}
+.tp-p{gap:6px;padding:5px 6px;transition:background .2s}
+.tp-p.now{background:rgba(255,216,74,.12);box-shadow:inset 3px 0 0 var(--y)}
+.tp-p .tn{width:10px;color:var(--y);font-size:11px;flex:none}
+.tp-p .cnt{font-size:13px;font-weight:900;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#dfe4f0;white-space:nowrap}
+.tp-p .cnt.risk{background:rgba(237,73,86,.25);color:#ffb3ba}
+.tp-p .cnt.bust{background:rgba(237,73,86,.18);color:#ff9aa3}
+.tp-p .st{font-size:13px;font-weight:900;color:var(--y);white-space:nowrap}
+.tp-p .off{font-size:12px;color:var(--gray);white-space:nowrap}
+.tp-p .sp{flex:1}
+.tp-p .info{display:none}
+.tp-tip{text-align:center;margin-top:4px}
+.tp-empty{color:var(--gray);text-align:center;padding:24px 0;font-size:15px}
+/* 별 순위 탭 */
+.tp-rkhd{display:flex;align-items:center;gap:8px}
+.tp-rkhd .fin{margin-left:auto;padding:8px 14px!important;font-size:14px!important}
+.tp .tp-rk{max-height:none;grid-template-columns:1fr 1fr;overflow:visible}
+.tp-rk span.z{opacity:.5}
+.tp-rk span.m1{font-size:16px}
+.tp-h{font-size:15px;margin-top:6px}
+.tp-hist b{color:var(--y);font-weight:700}
+/* 설정 탭 */
+.tp .tgl{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(255,255,255,.06);font-size:15px;font-weight:700;color:#ccc}
+.tp .tgl i{width:36px;height:20px;border-radius:999px;background:#3a4258;position:relative;transition:background .2s}
+.tp .tgl i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.tp .tgl.on{color:#fff}.tp .tgl.on i{background:var(--ok)}.tp .tgl.on i::after{left:18px}
+.tp-rules{display:flex;flex-wrap:wrap;gap:6px}
+.tp-rules span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#ddd}
+.tp-sec.danger{border-color:rgba(237,73,86,.25)}
+.tp .pill.r{background:linear-gradient(180deg,#7a2430,#5a1a24);color:#ffd0d5}
+.tp .tgl i{flex:none;display:block}
+/* 규칙: 소리 세기 표 · 카드 구성표 */
+.rules .rtab{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:14px}
+.rules .rtab th{text-align:left;font-size:12px;color:var(--gray);font-weight:700;padding:4px 8px;border-bottom:1px solid var(--line)}
+.rules .rtab td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.05);color:#ddd;vertical-align:middle}
+.rules .rtab td:last-child,.rules .rtab th:last-child{text-align:right;white-space:nowrap}
+.rules .rtab td.j{font-size:16px;font-weight:900;color:#fff;letter-spacing:1px}
+.rules .rtab .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.rules .rtab tr.sub td{font-size:12px;color:var(--gray);padding-top:0}
+.rules .rtab tr.tot td{font-weight:900;color:var(--y);border-bottom:0}
+.rules .note{font-size:13px;color:var(--gray);margin-top:2px}
+.rules .rtab .cj{display:inline-block;margin:1px 8px 1px 0;white-space:nowrap}
+.rules .rtab .cj small{font-size:11px;color:var(--gray);font-weight:700;margin-left:1px}
+.rules .rtab td.cn{white-space:nowrap;font-weight:700}
+.rules .rtab td.cn small{display:block;font-size:11px;color:var(--gray);margin-left:16px;font-weight:500}
+
+/* ================================================================
+   RYUMI 류미큐브 · 타일과 바닥
+   ================================================================ */
+.tile{--tw:44px;width:var(--tw);height:calc(var(--tw)*1.34);flex:none;position:relative;border-radius:calc(var(--tw)*.16);
+  background:linear-gradient(180deg,#fffaf0,#efe4c8);box-shadow:0 calc(var(--tw)*.06) 0 #b9a77c,0 calc(var(--tw)*.1) calc(var(--tw)*.2) rgba(0,0,0,.45);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--tw)*.6);line-height:1;user-select:none;-webkit-user-select:none;
+  transition:transform .15s,box-shadow .15s}
+.tile b{font-weight:900;font-size:1em}
+.tile i{font-style:normal;font-size:.36em;font-weight:900;opacity:.75;margin-top:.12em}
+.tile.red{color:#D3261F}.tile.blue{color:#1559B8}.tile.yel{color:#C98A00}.tile.grn{color:#178A3A}
+.tile.jk b{background:linear-gradient(135deg,#E5322D,#F2B705 35%,#22A447 65%,#1F6FD1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile.jk i{color:#555}
+.tile.bk{background:linear-gradient(180deg,#1e2740,#0d1424);box-shadow:0 0 0 2px var(--gold) inset,0 4px 10px rgba(0,0,0,.5);color:var(--gold)}
+.tile.new{box-shadow:0 0 0 calc(var(--tw)*.07) var(--y),0 calc(var(--tw)*.1) calc(var(--tw)*.3) rgba(254,229,0,.6);animation:land .35s cubic-bezier(.2,1.4,.4,1)}
+.tile.sel{transform:translateY(calc(var(--tw)*-.22));box-shadow:0 0 0 calc(var(--tw)*.08) #fff,0 0 0 calc(var(--tw)*.15) var(--y),0 calc(var(--tw)*.2) calc(var(--tw)*.3) rgba(0,0,0,.5)}
+.tile.mine{outline:calc(var(--tw)*.06) dashed rgba(254,229,0,.9);outline-offset:calc(var(--tw)*.04)}
+.tile.lock{filter:saturate(.5) brightness(.8)}
+.tw{display:flex;gap:4px}.tw .tile{--tw:34px}
+.rex{display:flex;align-items:center;gap:12px;font-size:15px;color:#ddd}.rex b{color:var(--y);margin-right:4px}
+.rules .rjamo{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
+.rules .rjamo span{display:flex;flex-direction:column;align-items:center;background:#f4ead2;color:#222;border-radius:6px;width:30px;padding:3px 0}
+.rules .rjamo b{font-size:17px}.rules .rjamo i{font-size:11px;font-style:normal;font-weight:900;color:#777}
+.rules .rex{margin:6px 0}
+
+/* 바닥 */
+.bd{display:flex;flex-wrap:wrap;gap:calc(var(--tw,44px)*.4) calc(var(--tw,44px)*.55);align-content:flex-start;justify-content:center}
+.bd .set{display:flex;gap:calc(var(--tw,44px)*.07);padding:calc(var(--tw,44px)*.14);border-radius:calc(var(--tw,44px)*.2);background:rgba(255,255,255,.05)}
+.bd .tile{--tw:inherit}
+.bd.empty{color:var(--gray);font-size:20px;align-items:center;height:100%}
+.bd.mini{--tw:14px;gap:5px 6px}
+.bd.mini .tile{box-shadow:none;border-radius:2px}
+.bd.mini .tile i{display:none}
+
+/* 칠판: 테이블 하나 */
+.stage.rm.one .rboard{position:absolute;left:36px;right:36px;top:84px;height:420px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.stage.rm.one .rboard>.bd{max-height:100%;width:100%}
+.stage.rm .rpool{position:absolute;right:40px;top:70px;display:flex;align-items:center;gap:10px;font-size:16px;color:#cfcfcf;z-index:4}
+.stage.rm .rpool .tile{--tw:26px;font-size:14px}.stage.rm .rpool b{color:#fff;font-size:20px}
+.stage.rm.one .seats{bottom:66px}
+.stage.rm .seat{width:170px}
+.tag.ok{background:var(--ok)}
+.rclock{margin-left:10px;font-size:18px;color:#cfcfcf;white-space:nowrap}.rclock b{color:#fff}.rclock .low,.rclock b.low{color:var(--bad)}
+/* 칠판: 격자 */
+.pb.rmp{align-items:stretch;gap:12px}
+.pb.rmp .pbd{flex:1.3;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.18);border-radius:10px;padding:6px}
+.pb.rmp .pbd .bd.empty{font-size:12px;text-align:center}
+.pb.rmp ul{flex:1}
+.ph .rclock{font-size:14px;margin-left:auto}
+/* 우승·결과 */
+.stage.win.rm .wboard{position:absolute;left:80px;right:80px;top:96px;height:300px;overflow:hidden;display:flex;align-items:center;justify-content:center;opacity:.9}
+.stage.win.rm .wboard .bd{--tw:30px}
+.res-t li em{font-style:normal;color:var(--y);font-size:15px;margin-left:8px}
+/* 대기실 예시 */
+.lb-ex{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px;padding:12px 14px;background:rgba(255,255,255,.04);border-radius:14px}
+.lb-ex .pill{align-self:flex-start}
+/* 처음 화면 */
+.hcards.rmh{display:flex;gap:6px;align-items:flex-end;width:auto;height:auto;top:10px}
+.hcards.rmh .tile{--tw:58px}
+.hcards.rmh .tile:nth-child(2){transform:translateY(-12px)}.hcards.rmh .tile:nth-child(4){transform:rotate(8deg)}
+
+/* ================================================================ 학생 화면 */
+.rmpl .rmboard{flex:1;min-height:0;overflow:auto;padding:10px 10px 6px;display:flex;flex-wrap:wrap;gap:10px 10px;align-content:flex-start;justify-content:center;--tw:min(9.6vw,44px)}
+.rmboard .set{display:flex;gap:3px;padding:5px;border-radius:10px;background:rgba(255,255,255,.06);position:relative;align-items:center}
+.rmboard .set.ok{box-shadow:inset 0 0 0 2px var(--ok)}
+.rmboard .set.bad{box-shadow:inset 0 0 0 2px var(--bad);background:rgba(237,73,86,.12)}
+.rmboard .set.empty{display:none}
+.rmboard .set em{position:absolute;top:-9px;right:-6px;background:var(--ok);color:#fff;font-style:normal;font-weight:900;font-size:12px;border-radius:9px;padding:1px 6px}
+.rmboard .tile{--tw:inherit;cursor:pointer}
+.rmboard .sadd{width:calc(var(--tw)*.8);height:calc(var(--tw)*1.34);border-radius:8px;border:2px dashed var(--y);color:var(--y);font-size:22px;font-weight:900;background:rgba(254,229,0,.08)}
+.rmboard .snew{padding:0 16px;height:calc(var(--tw)*1.34 + 10px);border-radius:10px;border:2px dashed var(--y);color:var(--y);font-size:16px;font-weight:900;background:rgba(254,229,0,.08)}
+.rmboard .bempty{color:var(--gray);font-size:15px;align-self:center;margin:auto;text-align:center;padding:20px}
+.rmpl .acts{min-height:52px;padding:2px 10px}
+.rmpl .acts .pill{font-size:17px;padding:11px 20px}.rmpl .acts .pill.sm{font-size:14px;padding:9px 14px}
+.rmpl .acts .pill:disabled{opacity:.4}
+.rmpl .desc b.ok{color:#5fe08f}.rmpl .desc b.bad{color:#ff8a94}
+.rmhandwrap{background:rgba(255,255,255,.04);border-top:1px solid rgba(255,255,255,.08);padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+.rmhandhd{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#cfcfcf;padding:0 4px 6px}
+.rmhandhd b{color:#fff}
+.hsort{font-size:13px;font-weight:900;background:var(--d3);border-radius:10px;padding:5px 10px}
+.rmhand{display:flex;flex-wrap:wrap;gap:6px 4px;justify-content:center;max-height:calc(var(--tw)*1.34*3 + 36px);overflow-y:auto;padding-top:10px;--tw:min(10vw,46px)}
+.rmhand .tile{cursor:pointer}
+.rmpl .status .rclock{font-size:14px;margin-left:auto;margin-right:10px}
+.rmpl .status.mine .rclock{color:var(--ink)}.rmpl .status.mine .rclock b{color:var(--ink)}
+@media (min-width:700px){.rmpl .rmboard{--tw:40px}.rmhand{--tw:48px}}
+.stage.rm .toastwrap{top:66px}
+.stage.rm .toast{padding:8px 26px;border-radius:16px}
+.stage.rm .toast b{font-size:30px;display:inline;margin-right:10px}.stage.rm .toast span{display:inline;font-size:18px}
+.stage.rm.one .rboard{top:118px;height:386px}
+.rmpl .status>b[data-dl]{margin-left:10px;margin-right:auto}

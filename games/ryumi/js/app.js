@@ -5,10 +5,10 @@
    ?local=1           → 인터넷 없이 한 브라우저 탭끼리 시험
    ?tab=1             → 탭마다 다른 사람으로 접속 (PC 한 대로 시험할 때)
    ────────────────────────────────────────────────────────────── */
-import { Net, P, CODE_RE } from "./net.js?v=202612151610";
-import { Board } from "./board.js?v=202612151610";
-import { Player } from "./player.js?v=202612151610";
-import { esc, rulesHTML, ic, tileHTML } from "./ui.js?v=202612151610";
+import { Net, P, CODE_RE } from "./net.js?v=202612240925";
+import { Board } from "./board.js?v=202612240925";
+import { Player } from "./player.js?v=202612240925";
+import { esc, rulesHTML, ic, tileHTML } from "./ui.js?v=202612240925";
 
 const QS = new URLSearchParams(location.search);
 const $app = document.getElementById("app");
@@ -73,7 +73,7 @@ function Home() {
     <div class="feats">
       <div class="ft"><span>🔤</span><b>자음 = 숫자</b><i>ㄱ 1점 … ㅎ 14점</i></div>
       <div class="ft"><span>🧩</span><b>처음 30점</b><i>내 타일로만 세트를 만들어 30점</i></div>
-      <div class="ft"><span>⏱</span><b>차례 45초</b><i>못 내면 1장 뽑기</i></div>
+      <div class="ft"><span>⏱</span><b>차례 1분</b><i>못 내면 1장 뽑기</i></div>
       <div class="ft"><span>⭐</span><b>별 모으기</b><i>판마다 1등 3 · 2등 2 · 3등 1</i></div>
     </div></div>`;
   watchConn();

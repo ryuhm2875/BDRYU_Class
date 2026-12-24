@@ -58,7 +58,7 @@ const p0 = E.curPid(T);
 ok(E.act(T, p0, { t: "draw", seq: T.seq }, 1).ok && T.hands[p0].length === 15, "뽑기");
 ok(!E.act(T, p0, { t: "draw" }, 2).ok, "남의 차례 X");
 const p1 = E.curPid(T);
-ok(E.tick(T, T.deadline + 1) && T.hands[p1].length === 15 && E.curPid(T) !== p1, "45초 지나면 뽑고 넘김");
+ok(E.tick(T, T.deadline + 1) && T.hands[p1].length === 15 && E.curPid(T) !== p1, "1분 지나면 뽑고 넘김");
 
 /* 4. 자동 대전: 욕심쟁이 봇 (손에서 만들 수 있는 세트를 찾아 냄 + 바닥 세트에 붙이기) */
 function findSets(hand) {
@@ -99,7 +99,7 @@ function botMove(T, pid) {
 let games = 0, wins = 0, byScore = 0, turns = 0, errs = 0;
 const R = seeded(42); E.useRng(R);
 for (let g = 0; g < 400; g++) {
-  const n = 2 + (g % 5);
+  const n = 2 + (g % 3);
   const pids = Array.from({ length: n }, (_, k) => "p" + k);
   const T = E.newTable("x", pids, 0);
   let now = 0, guard = 0;

@@ -4,12 +4,12 @@
    선생님 판(진행 · 별 순위 · 설정) · 게임 마무리(최종 별 순위)
    학생 요청은 신호함(inbox)으로 받아 도착 순서대로 하나씩 처리합니다.
    ────────────────────────────────────────────────────────────── */
-import { Net, P, newCode } from "./net.js?v=202612151610";
-import { STALE_MS } from "./firebase-config.js?v=202612151610";
-import * as E from "./engine.js?v=202612151610";
-import { shuffle } from "./rng.js?v=202612151610";
-import { esc, tileHTML, backHTML, evText, toaster, secLeft, confettiHTML, fsOK, fsOn, fsToggle, ic, rulesHTML } from "./ui.js?v=202612151610";
-import { Sound, fxOf } from "./sound.js?v=202612151610";
+import { Net, P, newCode } from "./net.js?v=202612240925";
+import { STALE_MS } from "./firebase-config.js?v=202612240925";
+import * as E from "./engine.js?v=202612240925";
+import { shuffle } from "./rng.js?v=202612240925";
+import { esc, tileHTML, backHTML, evText, toaster, secLeft, confettiHTML, fsOK, fsOn, fsToggle, ic, rulesHTML } from "./ui.js?v=202612240925";
+import { Sound, fxOf } from "./sound.js?v=202612240925";
 
 const LS = "ryumi-host-v1";
 const STAR_BY_RANK = [3, 2, 1];                 // 판마다 1등 3 · 2등 2 · 3등 1 (꼴찌는 받지 않음)
@@ -20,6 +20,8 @@ const ls = {
 };
 
 let H = null, code = null, seats = {}, ctx = null;
+/* 생각 중인 판: 차례인 학생이 폰에서 짜 보는 바닥 (테이블 번호 → { seq, board }). 저장하지 않고 칠판에만 보여 줌 */
+const DR = {};
 let $stage, $layer, $tp = null, toast, lastEv = {}, flash = {}, alertK = {}, won = {}, tpOpen = false;
 const TOUR_MS = 10000, REVEAL_MS = 2600;
 
@@ -42,10 +44,12 @@ export async function Board(context) {
       try { await Net.set(P.room(c), { meta: { host: Net.uid, at: Net.TS, v: 1 } }); code = c; } catch (e) {}
     }
     if (!code) { $app.innerHTML = `<div class="err"><h1>방을 열지 못했어요</h1><p class="lead">새로 고침해 주세요.</p></div>`; return; }
-    H = { code, phase: "lobby", cfg: { size: 4, limit: 15 }, round: 0, tables: {} };
+    H = { code, phase: "lobby", cfg: { size: 4, limit: 0, v: 2 }, round: 0, tables: {} };
   }
   H = Object.assign({ stars: {}, history: [], awarded: {}, paused: null, view: "grid", tour: false }, H);
-  H.cfg = Object.assign({ size: 4, limit: 15 }, H.cfg);
+  H.cfg = Object.assign({ size: 4, limit: 0 }, H.cfg);
+  if (H.cfg.v !== 2) H.cfg = { size: 4, limit: 0, v: 2 };           // 예전 설정(15분·6명)은 새 기본값으로
+  H.cfg.size = Math.min(H.cfg.size, E.RULES.maxPlayers);
   save();
 
   const beat = () => Net.update(P.meta(code), { at: Net.TS }).catch(() => {});
@@ -97,13 +101,15 @@ function listenInbox() {
     const list = [];
     for (const [u, msgs] of Object.entries(box)) for (const [k, m] of Object.entries(msgs || {})) if (!done.has(k)) list.push([k, u, m]);
     list.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-    let changed = false;
+    let changed = false, drew = false;
     for (const [k, u, m] of list) {
       done.add(k);
       Net.remove(`${P.mail(code, u)}/${k}`).catch(() => {});
+      if (m && m.t === "draft") { if (draft(u, m)) drew = true; continue; }
       if (handle(u, m)) changed = true;
     }
     if (changed) afterChange();
+    else if (drew) render();
   });
 }
 const tableOf = pid => Object.values(H.tables).find(T => T.players.includes(pid)) || null;
@@ -116,6 +122,18 @@ function handle(u, m) {
   if (!r.ok && m.t === "commit") Net.update(P.seat(code, u), { err: r.err + "|" + Date.now() }).catch(() => {});
   return r.ok;
 }
+
+/* 학생이 보낸 '짜는 중' 판. 지금 차례인 학생의 것만, 이번 차례(seq) 것만 받음 */
+function draft(u, m) {
+  if (H.phase !== "play") return false;
+  const T = tableOf(u); if (!T || T.phase === "end" || E.curPid(T) !== u || m.seq !== T.seq) return false;
+  let b = null;
+  try { b = m.board ? JSON.parse(m.board) : null; } catch (e) { return false; }
+  if (b && !(Array.isArray(b) && b.every(x => Array.isArray(x) && x.every(Number.isInteger)))) return false;
+  DR[T.id] = b ? { seq: T.seq, board: b } : null;
+  return true;
+}
+const draftOf = T => { const d = DR[T.id]; return d && d.seq === T.seq && T.phase !== "end" ? d.board : null; };
 
 function afterChange() {
   for (const T of Object.values(H.tables)) {
@@ -228,7 +246,7 @@ function moveTo(pid, to) {
   const from = tableOf(pid), now = Net.now();
   if (from && from.id === to) return;
   const dst = H.tables[to];
-  if (dst && dst.phase !== "end" && dst.players.length >= E.RULES.maxPlayers) return alert("그 테이블은 6명이 꽉 찼어요.");
+  if (dst && dst.phase !== "end" && dst.players.length >= E.RULES.maxPlayers) return alert(`그 테이블은 ${E.RULES.maxPlayers}명이 꽉 찼어요.`);
   if (from) {
     if (from.phase !== "end") E.removePlayer(from, pid, now);
     else { from.players = from.players.filter(u => u !== pid); delete from.hands[pid]; }
@@ -385,9 +403,8 @@ function renderLobby() {
     <div class="lb-right">
       <h2>들어온 사람 <b class="y">${on.length}</b>명${ids.length > on.length || H.round || Object.keys(H.stars).length ? ` <button class="pill sm tidy" data-b="tidy">${ic("tidy")} 방 정리</button>` : ""}</h2>
       <div class="chips">${ids.length ? ids.map(u => `<span class="chip ${seats[u].on ? "" : "off"}">${esc(seats[u].name)}${H.stars[u] ? ` <i>⭐${H.stars[u]}</i>` : ""}</span>`).join("") : `<span class="muted">QR을 찍거나 방 번호를 넣어 들어오세요.</span>`}</div>
-      <div class="opt"><span>한 테이블 인원</span><div class="seg">${[3, 4, 5, 6].map(n => `<button data-size="${n}" class="${H.cfg.size === n ? "on" : ""}">${n}명</button>`).join("")}</div></div>
-      <div class="opt"><span>판 시간</span><div class="seg">${LIMITS.map(n => `<button data-lim="${n}" class="${H.cfg.limit === n ? "on" : ""}">${n ? n + "분" : "제한 없음"}</button>`).join("")}</div></div>
-      <div class="lb-sub"><span class="muted small">${H.cfg.limit ? `${H.cfg.limit}분이 지나면 손에 남은 점수가 적은 순서로 순위를 매겨요` : "누군가 타일을 다 낼 때까지 해요 (30분 넘게 걸릴 수 있어요)"}</span>
+      <div class="opt"><span>한 테이블 인원</span><div class="seg">${[2, 3, 4].map(n => `<button data-size="${n}" class="${H.cfg.size === n ? "on" : ""}">${n}명</button>`).join("")}</div></div>
+      <div class="lb-sub"><span class="muted small">${H.cfg.limit ? `판 시간 ${H.cfg.limit}분 · 지나면 남은 점수가 적은 순서로 순위` : "누군가 타일을 다 낼 때까지 해요 · 판 시간 제한은 선생님 설정에서"}</span>
         <span class="lb-rules"><span>⏱ 차례 ${E.RULES.turnMs / 1000}초</span><span>🧩 처음 ${E.RULES.firstMeld}점</span><span>⭐ 3·2·1</span></span></div>
       <div class="lb-ex">
         <div class="rex"><div class="tw">${tileHTML(0)}${tileHTML(1)}${tileHTML(2)}</div><span><b>줄</b> 같은 색 · 자음 순서대로</span></div>
@@ -402,8 +419,16 @@ function renderLobby() {
 }
 
 /* 바닥 세트들 그리기 (칠판·결과 공용). last = 방금 낸 타일 */
-function boardHTML(T, cls = "") {
+function boardHTML(T, cls = "", dr = null) {
   const last = new Set(T.last || []);
+  if (dr) {
+    const base = new Set(T.board.flat());
+    if (!dr.length) return `<div class="bd ${cls} empty"><span>✏ 생각 중…</span></div>`;
+    return `<div class="bd ${cls} drafting">${dr.map(s => {
+      const a = E.analyze(s), fresh = s.some(i => !base.has(i));
+      return `<div class="set ${a ? (fresh ? "dok" : "") : "dbad"}">${s.map(i => tileHTML(i, { jv: a && a.jv[i], cls: base.has(i) ? "" : "draft" })).join("")}</div>`;
+    }).join("")}</div>`;
+  }
   if (!T.board.length) return `<div class="bd ${cls} empty"><span>아직 바닥이 비었어요 · 처음 내려놓기는 ${E.RULES.firstMeld}점 이상</span></div>`;
   return `<div class="bd ${cls}">${T.board.map(s => {
     const a = E.analyze(s) || { jv: {} };
@@ -421,7 +446,7 @@ function renderOne(T) {
     $stage.innerHTML = `${head(`<span class="bround">${multi ? `<b class="tno">${T.id}번 테이블</b> · ` : ""}${T.rnd || 1}판</span><span id="rclock"></span><span class="wait" id="wait"></span>`)}
       ${H.tour ? `<div class="tour"><i id="tourbar"></i></div>` : ""}
       <div class="rpool" id="rpool"></div>
-      <div class="rboard" id="rboard"></div>
+      <div class="rboard" id="rboard"></div><div class="dlabel" id="dlabel"></div>
       <div class="seats" id="seats"></div>
       <div class="toastwrap" id="toast"></div>${zoomBar(T)}`;
     toast = toaster(document.getElementById("toast"));
@@ -434,8 +459,11 @@ function renderOne(T) {
   g("wait").textContent = waiting ? `대기 ${waiting}명` : "";
   g("rclock").innerHTML = clockHTML(T);
   g("rpool").innerHTML = `${backHTML()}<span>더미 <b>${V.pool}</b>장</span>`;
-  const bk = JSON.stringify(T.board) + T.evn;
-  if (g("rboard").dataset.k !== bk) { g("rboard").dataset.k = bk; g("rboard").innerHTML = boardHTML(T, "big"); fitBoard(g("rboard")); }
+  const dr = draftOf(T);
+  const bk = JSON.stringify(dr || T.board) + T.evn + (dr ? "d" : "");
+  if (g("rboard").dataset.k !== bk) { g("rboard").dataset.k = bk; g("rboard").innerHTML = boardHTML(T, "big", dr); fitBoard(g("rboard")); }
+  g("dlabel").innerHTML = dr ? `✏ <b>${esc(nm(V.turn))}</b> 짜는 중…` : "";
+  g("dlabel").classList.toggle("on", !!dr);
   g("seats").innerHTML = V.p.map(p => seatHTML(T, V, p)).join("");
   let best = null;
   newEvents(T, e => { toast(evText(e, nm)); const f = fxOf(e); if (f && (!best || f !== "card")) best = f; });
@@ -502,7 +530,7 @@ function renderMany(ts) {
   const waiting = online().filter(u => !tableOf(u)).length, done = ts.filter(T => T.phase === "end").length;
   let best = null;
   $stage.innerHTML = `${head(`<span class="bround">테이블 ${ts.length}개${done ? ` · 🏆 ${done}개 끝남` : ""}</span>${waiting ? `<span class="wait">대기 ${waiting}명</span>` : ""}`)}
-    <div class="grid g${ts.length <= 4 ? 2 : 3} ${ts.length <= 2 ? "r1" : ""}">${ts.map(T => panelHTML(T, f => { if (!best || f === "win") best = f; })).join("")}</div>
+    <div class="grid g${ts.length <= 4 ? 2 : 3} ${ts.length <= 2 ? "r1" : ""} ${ts.length > 6 ? "dense" : ""}">${ts.map(T => panelHTML(T, f => { if (!best || f === "win") best = f; })).join("")}</div>
     ${done === ts.length ? `<div class="allend"><b>🏁 모든 테이블이 끝났어요</b><button class="pill y xl" data-b="reshuffle">🔀 새로 섞어서 다음 판</button><span>칸마다 [다음 판]을 누르면 같은 친구들끼리 한 판 더</span></div>` : ""}
     <div class="ghint">칸을 누르면 그 테이블을 크게 봐요</div>
     ${bbar(`<button class="pill sm" data-b="tour">⏵ 자동 순회</button><button class="pill sm" data-b="pause">${H.paused ? "▶ 모두 다시" : "⏸ 모두 멈춤"}</button>`)}`;
@@ -536,7 +564,7 @@ function panelHTML(T, onFx) {
   return `<div class="panel ${fl} ${al} ${T.paused ? "paused" : ""}" data-tid="${T.id}">
     <div class="ph"><b>${T.id}번 테이블</b><span class="dirs">${T.rnd || 1}판 · 더미 ${V.pool}</span>${T.paused ? `<span class="tag off">멈춤</span>` : ""}${clockHTML(T)}
       ${V.turn ? `<div class="bar" data-dl="${V.dl}" data-tot="${E.RULES.turnMs}"><i></i></div>` : ""}</div>
-    <div class="pb rmp"><div class="pbd">${boardHTML(T, "mini")}</div>
+    <div class="pb rmp"><div class="pbd ${draftOf(T) ? "dr" : ""}">${boardHTML(T, "mini", draftOf(T))}${draftOf(T) ? `<span class="pdl">✏ 짜는 중</span>` : ""}</div>
       <ul>${V.p.map(p => `<li class="${V.turn === p ? "now" : ""} ${seats[p] && seats[p].on ? "" : "gone"}"><span>${esc(nm(p))}</span><i>${V.op.includes(p) ? "" : "준비"}</i><b>${V.n[p]}</b></li>`).join("")}</ul></div>
     <div class="pline">${esc(flash[T.id + "l"] || `세트 ${T.board.length}개`)}</div></div>`;
 }

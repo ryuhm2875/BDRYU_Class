@@ -1,8 +1,8 @@
 /* ──────────────────────────────────────────────────────────────
    RYUMI · 칠판과 학생 화면이 함께 쓰는 그림·글
    ────────────────────────────────────────────────────────────── */
-import { TILES, COLOR_INFO, jamo } from "./tiles.js?v=202612151610";
-import { RULES } from "./engine.js?v=202612151610";
+import { TILES, COLOR_INFO, jamo } from "./tiles.js?v=202612240925";
+import { RULES } from "./engine.js?v=202612240925";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

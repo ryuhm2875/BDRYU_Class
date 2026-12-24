@@ -13,21 +13,21 @@
    · 처음 내려놓은 뒤에는 바닥 세트를 쪼개고 붙이고 다시 짜도 됨
      단, 차례가 끝날 때 바닥의 모든 세트가 올바르고, 바닥 타일은 하나도 손으로 가져갈 수 없음
    · 한 차례에 타일을 하나도 못 내면 1장 뽑고 끝
-   · 차례마다 45초. 지나면 1장 뽑고 넘어감 (학생 화면이 올바르게 짜 둔 상태면 마지막 순간에 자동으로 냄)
+   · 차례마다 1분. 지나면 1장 뽑고 넘어감 (학생 화면이 올바르게 짜 둔 상태면 마지막 순간에 자동으로 냄)
    · 손의 타일을 먼저 다 내면 승리
    · 선생님이 판 시간(10·15·20분)을 정했으면 그 시간이 지날 때 판 끝
    · 더미가 떨어진 뒤 모두가 한 바퀴 동안 못 내면 판 끝. 손에 남은 점수가 적은 순서로 순위
      (조커는 30점)
    ────────────────────────────────────────────────────────────── */
-import { TILES, MAXV, isJoker, penalty } from "./tiles.js?v=202612151610";
-import { shuffle, cryptoInt } from "./rng.js?v=202612151610";
+import { TILES, MAXV, isJoker, penalty } from "./tiles.js?v=202612240925";
+import { shuffle, cryptoInt } from "./rng.js?v=202612240925";
 
 export const RULES = {
   hand: 14,
   firstMeld: 30,
-  turnMs: 45000,
+  turnMs: 60000,
   minPlayers: 2,
-  maxPlayers: 6
+  maxPlayers: 4
 };
 
 let RINT = cryptoInt;

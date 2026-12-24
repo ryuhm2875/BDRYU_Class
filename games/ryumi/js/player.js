@@ -5,11 +5,11 @@
      [완료]를 누르면 바뀐 바닥 전체를 칠판에 보냅니다. 판정은 칠판이 합니다.
    - 타일 옮기기: 타일을 눌러 고르고(여러 장 가능) → 세트 끝의 [＋] 또는 [＋ 새 세트]
    ────────────────────────────────────────────────────────────── */
-import { Net, P } from "./net.js?v=202612151610";
-import { TILES, COLORS } from "./tiles.js?v=202612151610";
-import { analyze, check, RULES } from "./engine.js?v=202612151610";
-import { esc, tileHTML, evText, toaster, secLeft, rulesHTML, confettiHTML, fsOK, fsToggle, lastLine, ic } from "./ui.js?v=202612151610";
-import { Sound, fxOf } from "./sound.js?v=202612151610";
+import { Net, P } from "./net.js?v=202612240925";
+import { TILES, COLORS } from "./tiles.js?v=202612240925";
+import { analyze, check, RULES } from "./engine.js?v=202612240925";
+import { esc, tileHTML, evText, toaster, secLeft, rulesHTML, confettiHTML, fsOK, fsToggle, lastLine, ic } from "./ui.js?v=202612240925";
+import { Sound, fxOf } from "./sound.js?v=202612240925";
 
 const CI = Object.fromEntries(COLORS.map((c, k) => [c, k]));
 const SORTS = {
@@ -26,6 +26,10 @@ export function Player(code, name, ctx) {
   let pub = null, hand = null, seats = {}, lastN = 0, lastRound = null, pending = 0, sortBy = ls.get("ryumi-sort", "color");
   /* 내 차례 작업판: base = 차례 시작 때 바닥, sets = 내가 고쳐 보는 바닥, sel = 고른 타일 */
   let work = null, sel = new Set(), autoSent = null;
+  /* 내 타일 묶음: 남의 차례에도 손 타일을 세트끼리 묶어 둠 (이 폰에만 저장) */
+  let rack = [], rackKey = null, draftKey = null, draftT = null;
+  const saveRack = () => rackKey && ls.set("ryumi-rack", { k: rackKey, g: rack });
+  const keepHandSel = () => { const hs = new Set(myTiles()); sel = new Set([...sel].filter(i => hs.has(i))); };
 
   document.body.classList.add("player", "rmp");
   const $app = document.getElementById("app");
@@ -90,7 +94,7 @@ export function Player(code, name, ctx) {
   function resetWork(V) {
     const base = boardOf(V);
     work = { seq: V.seq, base, sets: base.map(s => s.slice()) };
-    sel.clear();
+    keepHandSel();
   }
   const placedSet = () => new Set(work ? work.sets.flat() : []);
   const handLeft = () => { const on = placedSet(); return myTiles().filter(i => !on.has(i)); };
@@ -109,6 +113,27 @@ export function Player(code, name, ctx) {
     const keepIdx = k === -1 ? work.sets.length - 1 : k;
     work.sets = work.sets.filter((s, j) => s.length || j === keepIdx);
     sel.clear(); Sound.fx("card"); draw();
+  }
+  /* 고른 손 타일을 한 묶음으로 */
+  function groupSel() {
+    const left = new Set(work ? handLeft() : myTiles());
+    const ids = [...sel].filter(i => left.has(i));
+    if (ids.length < 2) { toast({ big: null, small: "두 장 이상 골라야 묶을 수 있어요", tone: "dim" }); return; }
+    rack = rack.map(g => g.filter(i => !ids.includes(i))).filter(g => g.length);
+    const a = analyze(ids);
+    rack.push(a ? a.order : ids.sort((x, y) => SORTS[sortBy](x) - SORTS[sortBy](y)));
+    ids.forEach(i => sel.delete(i)); saveRack(); Sound.fx("card"); draw();
+  }
+  /* 칠판에 '짜는 중' 판 보내기 (0.3초 모아서) */
+  function sendDraft(V) {
+    const ch = changed(), b = ch ? JSON.stringify(work.sets.filter(x => x.length)) : "";
+    const key = V.seq + ":" + b;
+    if (key === draftKey) return;
+    const first = !draftKey || !draftKey.startsWith(V.seq + ":");
+    draftKey = key;
+    if (first && !ch) return;
+    clearTimeout(draftT);
+    draftT = setTimeout(() => Net.push(P.mail(code, me), { at: Net.TS, t: "draft", seq: V.seq, board: b }).catch(() => {}), 300);
   }
   function toHand() {
     const base = baseSet();
@@ -133,7 +158,12 @@ export function Player(code, name, ctx) {
       return;
     }
     g("sort").style.visibility = "";
-    if (V.rk !== lastRound) { lastRound = V.rk; lastN = 0; work = null; sel.clear(); Sound.fx("draw"); }
+    if (V.rk !== lastRound) {
+      lastRound = V.rk; lastN = 0; work = null; sel.clear(); Sound.fx("draw");
+      const saved = ls.get("ryumi-rack", null);
+      rackKey = code + "/" + V.rk; rack = saved && saved.k === rackKey ? saved.g : [];
+    }
+    { const hs = new Set(myTiles()); const nr = rack.map(x => x.filter(i => hs.has(i))).filter(x => x.length); if (JSON.stringify(nr) !== JSON.stringify(rack)) { rack = nr; saveRack(); } }
     if (V.seq !== draw.seq) { draw.seq = V.seq; pending = 0; autoSent = null; }
 
     /* 새 사건 알림 */
@@ -147,7 +177,7 @@ export function Player(code, name, ctx) {
 
     const mine = mineNow(V), opened = (V.op || []).includes(me);
     if (mine && (!work || work.seq !== V.seq)) { resetWork(V); if (!fx) fx = "turn"; }
-    if (!mine) { work = null; sel.clear(); }
+    if (!mine) { work = null; keepHandSel(); }
     if (fx) Sound.fx(fx);
 
     /* 상태 띠 */
@@ -186,6 +216,8 @@ export function Player(code, name, ctx) {
       btns.push(`<button class="pill ${ch ? "sm" : ""}" data-a="draw" ${busy() ? "disabled" : ""}>${ch ? "되돌리고 " : ""}1장 뽑기</button>`);
       btns.push(`<button class="pill y" data-a="done" ${vd && vd.ok && !busy() ? "" : "disabled"}>완료</button>`);
     }
+    const selHand = [...sel].filter(i => !(work && placedSet().has(i)));
+    if (V.phase === "play" && selHand.length >= 2) btns.unshift(`<button class="pill sm" data-a="group">🔗 묶기</button>`);
     g("acts").innerHTML = btns.join("");
     let desc = "";
     if (V.phase === "end") desc = V.sc ? `남은 점수 · ${V.p.map(p => `${esc(nm(p))} ${V.sc[p]}`).join(" · ")}` : "";
@@ -195,14 +227,22 @@ export function Player(code, name, ctx) {
       else if (!changed()) desc = opened ? "타일을 눌러 고르고 바닥에 놓아요. 낼 게 없으면 [1장 뽑기]." : `처음 내려놓기: 내 타일로 세트를 만들어 <b>${RULES.firstMeld}점 이상</b>`;
       else if (vd && vd.ok) desc = `<b class="ok">좋아요!</b> ${opened ? "" : `${meld}점 · `}[완료]를 누르세요.`;
       else desc = `<b class="bad">${esc(vd ? vd.err : "")}</b>`;
-    } else desc = opened ? "" : `아직 처음 내려놓기 전이에요 (${RULES.firstMeld}점)`;
+    } else if (V.phase === "play" && sel.size) desc = `<b class="y">${sel.size}장 골랐어요.</b> [🔗 묶기]로 묶어 두면 내 차례에 ▶ 한 번으로 내요.`;
+    else if (V.phase === "play") desc = rack.length ? "묶음은 내 차례에 ▶를 눌러 바로 내요." : `기다리는 동안 타일을 골라 [🔗 묶기]로 세트를 미리 짜 두세요.${opened ? "" : ` (처음 ${RULES.firstMeld}점)`}`;
     g("desc").innerHTML = desc;
 
     /* 손 */
     const left = (work ? handLeft() : myTiles()).sort((a, b) => SORTS[sortBy](a) - SORTS[sortBy](b));
     g("hcount").innerHTML = `내 타일 <b>${left.length}</b>장`;
     g("sort").textContent = sortBy === "color" ? "색깔순 ⇄" : "자음순 ⇄";
-    g("hand").innerHTML = left.map(i => tileHTML(i, { cls: sel.has(i) ? "sel" : "", attr: `data-h="${i}"` })).join("");
+    const leftSet = new Set(left), inG = new Set(rack.flat());
+    const tileH = i => tileHTML(i, { cls: sel.has(i) ? "sel" : "", attr: `data-h="${i}"` });
+    g("hand").innerHTML = rack.map((gr, k) => {
+      const vis = gr.filter(i => leftSet.has(i)); if (!vis.length) return "";
+      const a = analyze(vis);
+      return `<div class="grp ${a ? "ok" : ""}">${(a ? a.order : vis).map(tileH).join("")}<span class="gbtn">${mine && a ? `<button data-gp="${k}" aria-label="바닥에 내기">▶</button>` : ""}<button data-gx="${k}" aria-label="묶음 풀기">✕</button></span>${a ? `<em>${a.value}</em>` : ""}</div>`;
+    }).join("") + left.filter(i => !inG.has(i)).map(tileH).join("");
+    if (mine && work) sendDraft(V);
 
     if (V.phase === "end" && V.winner === me && draw.won !== V.rk) {
       draw.won = V.rk;
@@ -266,9 +306,18 @@ export function Player(code, name, ctx) {
     if (e.target.closest("[data-rules]")) return openRules();
     if (e.target.closest("[data-close]")) { g("modal").className = "modal"; return; }
     if (e.target.closest("#sort")) { sortBy = sortBy === "color" ? "jamo" : "color"; ls.set("ryumi-sort", sortBy); return draw(); }
-    if (!V || !mineNow(V) || !work) return;
     const h = e.target.closest("[data-h]"), b = e.target.closest("[data-b]"), to = e.target.closest("[data-to]"), a = e.target.closest("[data-a]");
+    const gx = e.target.closest("[data-gx]"), gp = e.target.closest("[data-gp]");
+    if (gx) { rack.splice(+gx.dataset.gx, 1); saveRack(); return draw(); }
+    if (a && a.dataset.a === "group") return groupSel();
+    if (!V || V.phase !== "play") return;
     if (h) { const i = +h.dataset.h; sel.has(i) ? sel.delete(i) : sel.add(i); return draw(); }
+    if (!mineNow(V) || !work) return;
+    if (gp) {
+      const left = new Set(handLeft());
+      sel = new Set((rack[+gp.dataset.gp] || []).filter(i => left.has(i)));
+      return moveSel(-1);
+    }
     if (b) {
       const i = +b.dataset.b, opened = (V.op || []).includes(me);
       if (!opened && baseSet().has(i)) { toast({ big: null, small: `처음 내려놓기 전에는 바닥 타일을 못 움직여요`, tone: "dim" }); return; }
